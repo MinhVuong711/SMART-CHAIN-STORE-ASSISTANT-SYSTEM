@@ -23,7 +23,7 @@ Never commit `.env`, credentials, API keys, database dumps, `node_modules`, or r
 
 ## Database setup
 
-Create the MySQL databases named by the service `.env.example` files (including `auth_db` and `store_db`), then start the services. The current demo uses the existing service startup/bootstrap logic for the default admin and store records; no local database files are part of this repository.
+Create the MySQL databases named by the service `.env.example` files (including `auth_db` and `store_db`), then load the sanitized demo schema/seed files in `database/demo/`. The current demo uses the existing service startup/bootstrap logic for the default admin; no production database dump or credentials are part of this repository.
 
 ## Install
 

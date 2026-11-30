@@ -1,0 +1,44 @@
+CREATE DATABASE IF NOT EXISTS order_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE order_db;
+
+CREATE TABLE IF NOT EXISTS orders (
+  id INT NOT NULL AUTO_INCREMENT,
+  created_by INT NULL,
+  customer_id INT NULL,
+  store_id INT NOT NULL,
+  total_price DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+  status VARCHAR(50) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS order_details (
+  order_id INT NOT NULL,
+  product_id INT NOT NULL,
+  price DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+  quantity INT NOT NULL DEFAULT 1,
+  KEY idx_order_id (order_id),
+  KEY idx_product_id (product_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO orders (id, created_by, customer_id, store_id, total_price, status, created_at) VALUES
+  (9001, NULL, 101, 1, 25.00, 'completed', '2026-01-05 10:00:00'),
+  (9002, NULL, 102, 1, 15.40, 'completed', '2026-01-06 11:30:00'),
+  (9003, NULL, 201, 2, 12.20, 'completed', '2026-01-07 09:15:00'),
+  (9004, NULL, 301, 3, 16.10, 'completed', '2026-01-08 14:20:00'),
+  (9005, NULL, 401, 4, 14.80, 'completed', '2026-01-09 16:45:00'),
+  (9006, NULL, 501, 5, 19.20, 'completed', '2026-01-10 12:00:00'),
+  (9007, NULL, 601, 6, 25.00, 'completed', '2026-01-11 13:10:00')
+ON DUPLICATE KEY UPDATE total_price=VALUES(total_price), status=VALUES(status), created_at=VALUES(created_at);
+
+INSERT INTO order_details (order_id, product_id, price, quantity) VALUES
+  (9001, 1001, 12.50, 2),
+  (9002, 1002, 8.90, 1),
+  (9002, 1003, 6.50, 1),
+  (9003, 2001, 4.20, 2),
+  (9003, 2002, 3.80, 1),
+  (9004, 3001, 5.10, 1),
+  (9004, 3002, 11.00, 1),
+  (9005, 4001, 7.40, 2),
+  (9006, 5001, 9.60, 2),
+  (9007, 6001, 25.00, 1);
