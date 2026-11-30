@@ -1,0 +1,1048 @@
+{
+  "generatedAt": "2026-11-07T11:15:20.162Z",
+  "sourceFiles": {
+    "RULE_ONLY": "C:\\Users\\Admin\\Documents\\Doandemo\\SMART-CHAIN-STORE-ASSISTANT-SYSTEM\\experiment\\results\\rule-only-full.jsonl",
+    "STATIC_HYBRID": "C:\\Users\\Admin\\Documents\\Doandemo\\SMART-CHAIN-STORE-ASSISTANT-SYSTEM\\experiment\\results\\static-hybrid-full.jsonl",
+    "ADAPTIVE_RULE_LLM": "C:\\Users\\Admin\\Documents\\Doandemo\\SMART-CHAIN-STORE-ASSISTANT-SYSTEM\\experiment\\results\\adaptive-full-v4.jsonl"
+  },
+  "nullCountsByMode": {
+    "RULE_ONLY": 5,
+    "STATIC_HYBRID": 16,
+    "ADAPTIVE_RULE_LLM": 17
+  },
+  "intentDistribution": {
+    "cause_analysis": 3,
+    "comparison": 1,
+    "customers": 5,
+    "orders": 2,
+    "planning": 1,
+    "summary": 3,
+    "top_products": 3,
+    "trend": 3
+  },
+  "nullAudit": [
+    {
+      "queryId": "Q014",
+      "intent": "orders",
+      "categories": [
+        "CLAIM_CONTRACT_FAILURE",
+        "INSUFFICIENT_OUTPUT"
+      ],
+      "modes": [
+        {
+          "mode": "ADAPTIVE_RULE_LLM",
+          "category": "INSUFFICIENT_OUTPUT",
+          "answerCorrect": null,
+          "evaluationReason": "NON_DETERMINISTIC"
+        },
+        {
+          "mode": "RULE_ONLY",
+          "category": "CLAIM_CONTRACT_FAILURE",
+          "answerCorrect": null,
+          "evaluationReason": "structured numeric value unavailable"
+        },
+        {
+          "mode": "STATIC_HYBRID",
+          "category": "CLAIM_CONTRACT_FAILURE",
+          "answerCorrect": null,
+          "evaluationReason": "NON_DETERMINISTIC"
+        }
+      ]
+    },
+    {
+      "queryId": "Q017",
+      "intent": "summary",
+      "categories": [
+        "CLAIM_CONTRACT_FAILURE"
+      ],
+      "modes": [
+        {
+          "mode": "ADAPTIVE_RULE_LLM",
+          "category": "CLAIM_CONTRACT_FAILURE",
+          "answerCorrect": null,
+          "evaluationReason": "NON_DETERMINISTIC"
+        },
+        {
+          "mode": "RULE_ONLY",
+          "category": "CLAIM_CONTRACT_FAILURE",
+          "answerCorrect": null,
+          "evaluationReason": "structured numeric value unavailable"
+        },
+        {
+          "mode": "STATIC_HYBRID",
+          "category": "CLAIM_CONTRACT_FAILURE",
+          "answerCorrect": null,
+          "evaluationReason": "NON_DETERMINISTIC"
+        }
+      ]
+    },
+    {
+      "queryId": "Q018",
+      "intent": "summary",
+      "categories": [
+        "CLAIM_CONTRACT_FAILURE"
+      ],
+      "modes": [
+        {
+          "mode": "ADAPTIVE_RULE_LLM",
+          "category": "CLAIM_CONTRACT_FAILURE",
+          "answerCorrect": null,
+          "evaluationReason": "NON_DETERMINISTIC"
+        },
+        {
+          "mode": "RULE_ONLY",
+          "category": "CLAIM_CONTRACT_FAILURE",
+          "answerCorrect": null,
+          "evaluationReason": "structured numeric value unavailable"
+        },
+        {
+          "mode": "STATIC_HYBRID",
+          "category": "CLAIM_CONTRACT_FAILURE",
+          "answerCorrect": null,
+          "evaluationReason": "NON_DETERMINISTIC"
+        }
+      ]
+    },
+    {
+      "queryId": "Q030",
+      "intent": "orders",
+      "categories": [
+        "CLAIM_CONTRACT_FAILURE"
+      ],
+      "modes": [
+        {
+          "mode": "ADAPTIVE_RULE_LLM",
+          "category": "CLAIM_CONTRACT_FAILURE",
+          "answerCorrect": null,
+          "evaluationReason": "structured numeric value unavailable"
+        },
+        {
+          "mode": "RULE_ONLY",
+          "category": "CLAIM_CONTRACT_FAILURE",
+          "answerCorrect": null,
+          "evaluationReason": "structured numeric value unavailable"
+        },
+        {
+          "mode": "STATIC_HYBRID",
+          "category": "CLAIM_CONTRACT_FAILURE",
+          "answerCorrect": null,
+          "evaluationReason": "structured numeric value unavailable"
+        }
+      ]
+    },
+    {
+      "queryId": "Q032",
+      "intent": "summary",
+      "categories": [
+        "CLAIM_CONTRACT_FAILURE"
+      ],
+      "modes": [
+        {
+          "mode": "ADAPTIVE_RULE_LLM",
+          "category": "CLAIM_CONTRACT_FAILURE",
+          "answerCorrect": null,
+          "evaluationReason": "NON_DETERMINISTIC"
+        },
+        {
+          "mode": "RULE_ONLY",
+          "category": "CLAIM_CONTRACT_FAILURE",
+          "answerCorrect": null,
+          "evaluationReason": "structured numeric value unavailable"
+        },
+        {
+          "mode": "STATIC_HYBRID",
+          "category": "CLAIM_CONTRACT_FAILURE",
+          "answerCorrect": null,
+          "evaluationReason": "NON_DETERMINISTIC"
+        }
+      ]
+    },
+    {
+      "queryId": "Q005",
+      "intent": "comparison",
+      "categories": [
+        "CLAIM_CONTRACT_FAILURE"
+      ],
+      "modes": [
+        {
+          "mode": "STATIC_HYBRID",
+          "category": "CLAIM_CONTRACT_FAILURE",
+          "answerCorrect": null,
+          "evaluationReason": "NON_DETERMINISTIC"
+        }
+      ]
+    },
+    {
+      "queryId": "Q007",
+      "intent": "trend",
+      "categories": [
+        "CLAIM_CONTRACT_FAILURE",
+        "INSUFFICIENT_OUTPUT"
+      ],
+      "modes": [
+        {
+          "mode": "ADAPTIVE_RULE_LLM",
+          "category": "INSUFFICIENT_OUTPUT",
+          "answerCorrect": null,
+          "evaluationReason": "NON_DETERMINISTIC"
+        },
+        {
+          "mode": "STATIC_HYBRID",
+          "category": "CLAIM_CONTRACT_FAILURE",
+          "answerCorrect": null,
+          "evaluationReason": "NON_DETERMINISTIC"
+        }
+      ]
+    },
+    {
+      "queryId": "Q008",
+      "intent": "trend",
+      "categories": [
+        "CLAIM_CONTRACT_FAILURE",
+        "INSUFFICIENT_OUTPUT"
+      ],
+      "modes": [
+        {
+          "mode": "ADAPTIVE_RULE_LLM",
+          "category": "INSUFFICIENT_OUTPUT",
+          "answerCorrect": null,
+          "evaluationReason": "NON_DETERMINISTIC"
+        },
+        {
+          "mode": "STATIC_HYBRID",
+          "category": "CLAIM_CONTRACT_FAILURE",
+          "answerCorrect": null,
+          "evaluationReason": "NON_DETERMINISTIC"
+        }
+      ]
+    },
+    {
+      "queryId": "Q016",
+      "intent": "customers",
+      "categories": [
+        "CLAIM_CONTRACT_FAILURE"
+      ],
+      "modes": [
+        {
+          "mode": "STATIC_HYBRID",
+          "category": "CLAIM_CONTRACT_FAILURE",
+          "answerCorrect": null,
+          "evaluationReason": "structured claims unavailable"
+        }
+      ]
+    },
+    {
+      "queryId": "Q019",
+      "intent": "cause_analysis",
+      "categories": [
+        "QUALITATIVE_ANALYSIS"
+      ],
+      "modes": [
+        {
+          "mode": "ADAPTIVE_RULE_LLM",
+          "category": "QUALITATIVE_ANALYSIS",
+          "answerCorrect": null,
+          "evaluationReason": "structured claims unavailable"
+        },
+        {
+          "mode": "STATIC_HYBRID",
+          "category": "QUALITATIVE_ANALYSIS",
+          "answerCorrect": null,
+          "evaluationReason": "NON_DETERMINISTIC"
+        }
+      ]
+    },
+    {
+      "queryId": "Q020",
+      "intent": "cause_analysis",
+      "categories": [
+        "QUALITATIVE_ANALYSIS"
+      ],
+      "modes": [
+        {
+          "mode": "ADAPTIVE_RULE_LLM",
+          "category": "QUALITATIVE_ANALYSIS",
+          "answerCorrect": null,
+          "evaluationReason": "NON_DETERMINISTIC"
+        },
+        {
+          "mode": "STATIC_HYBRID",
+          "category": "QUALITATIVE_ANALYSIS",
+          "answerCorrect": null,
+          "evaluationReason": "NON_DETERMINISTIC"
+        }
+      ]
+    },
+    {
+      "queryId": "Q021",
+      "intent": "planning",
+      "categories": [
+        "PLANNING"
+      ],
+      "modes": [
+        {
+          "mode": "ADAPTIVE_RULE_LLM",
+          "category": "PLANNING",
+          "answerCorrect": null,
+          "evaluationReason": "NON_DETERMINISTIC"
+        },
+        {
+          "mode": "STATIC_HYBRID",
+          "category": "PLANNING",
+          "answerCorrect": null,
+          "evaluationReason": "NON_DETERMINISTIC"
+        }
+      ]
+    },
+    {
+      "queryId": "Q023",
+      "intent": "customers",
+      "categories": [
+        "CLAIM_CONTRACT_FAILURE"
+      ],
+      "modes": [
+        {
+          "mode": "STATIC_HYBRID",
+          "category": "CLAIM_CONTRACT_FAILURE",
+          "answerCorrect": null,
+          "evaluationReason": "claim metric unavailable"
+        }
+      ]
+    },
+    {
+      "queryId": "Q024",
+      "intent": "customers",
+      "categories": [
+        "CLAIM_CONTRACT_FAILURE"
+      ],
+      "modes": [
+        {
+          "mode": "STATIC_HYBRID",
+          "category": "CLAIM_CONTRACT_FAILURE",
+          "answerCorrect": null,
+          "evaluationReason": "claim metric unavailable"
+        }
+      ]
+    },
+    {
+      "queryId": "Q029",
+      "intent": "top_products",
+      "categories": [
+        "CLAIM_CONTRACT_FAILURE"
+      ],
+      "modes": [
+        {
+          "mode": "ADAPTIVE_RULE_LLM",
+          "category": "CLAIM_CONTRACT_FAILURE",
+          "answerCorrect": null,
+          "evaluationReason": "NON_DETERMINISTIC"
+        },
+        {
+          "mode": "STATIC_HYBRID",
+          "category": "CLAIM_CONTRACT_FAILURE",
+          "answerCorrect": null,
+          "evaluationReason": "NON_DETERMINISTIC"
+        }
+      ]
+    },
+    {
+      "queryId": "Q031",
+      "intent": "cause_analysis",
+      "categories": [
+        "QUALITATIVE_ANALYSIS"
+      ],
+      "modes": [
+        {
+          "mode": "ADAPTIVE_RULE_LLM",
+          "category": "QUALITATIVE_ANALYSIS",
+          "answerCorrect": null,
+          "evaluationReason": "structured claims unavailable"
+        },
+        {
+          "mode": "STATIC_HYBRID",
+          "category": "QUALITATIVE_ANALYSIS",
+          "answerCorrect": null,
+          "evaluationReason": "structured claims unavailable"
+        }
+      ]
+    },
+    {
+      "queryId": "Q004",
+      "intent": "trend",
+      "categories": [
+        "INSUFFICIENT_OUTPUT"
+      ],
+      "modes": [
+        {
+          "mode": "ADAPTIVE_RULE_LLM",
+          "category": "INSUFFICIENT_OUTPUT",
+          "answerCorrect": null,
+          "evaluationReason": "NON_DETERMINISTIC"
+        }
+      ]
+    },
+    {
+      "queryId": "Q010",
+      "intent": "top_products",
+      "categories": [
+        "INSUFFICIENT_OUTPUT"
+      ],
+      "modes": [
+        {
+          "mode": "ADAPTIVE_RULE_LLM",
+          "category": "INSUFFICIENT_OUTPUT",
+          "answerCorrect": null,
+          "evaluationReason": "ranking claim order unavailable"
+        }
+      ]
+    },
+    {
+      "queryId": "Q011",
+      "intent": "top_products",
+      "categories": [
+        "INSUFFICIENT_OUTPUT"
+      ],
+      "modes": [
+        {
+          "mode": "ADAPTIVE_RULE_LLM",
+          "category": "INSUFFICIENT_OUTPUT",
+          "answerCorrect": null,
+          "evaluationReason": "NON_DETERMINISTIC"
+        }
+      ]
+    },
+    {
+      "queryId": "Q022",
+      "intent": "customers",
+      "categories": [
+        "CLAIM_CONTRACT_FAILURE"
+      ],
+      "modes": [
+        {
+          "mode": "ADAPTIVE_RULE_LLM",
+          "category": "CLAIM_CONTRACT_FAILURE",
+          "answerCorrect": null,
+          "evaluationReason": "ranking claim order unavailable"
+        }
+      ]
+    },
+    {
+      "queryId": "Q025",
+      "intent": "customers",
+      "categories": [
+        "CLAIM_CONTRACT_FAILURE"
+      ],
+      "modes": [
+        {
+          "mode": "ADAPTIVE_RULE_LLM",
+          "category": "CLAIM_CONTRACT_FAILURE",
+          "answerCorrect": null,
+          "evaluationReason": "claim metric unavailable"
+        }
+      ]
+    }
+  ],
+  "rubricCandidateIds": [
+    "Q019",
+    "Q020",
+    "Q021",
+    "Q031"
+  ],
+  "rubricCandidateCount": 4,
+  "rows": [
+    {
+      "caseId": "Q019__A",
+      "queryId": "Q019",
+      "intent": "cause_analysis",
+      "category": "QUALITATIVE_ANALYSIS",
+      "mode": "RULE_ONLY",
+      "question": "Vì sao doanh thu hôm nay giảm?",
+      "answer": "Chưa có dữ liệu doanh thu theo ngày.",
+      "sourceAnswerHash": "bbe2e9d5529750ec808643dcae3aea7f6f5e9ef487d2403f3a62a7b74db11c65",
+      "evidence": {
+        "metrics": {
+          "cause_analysis_evidence": {
+            "status_counts": {
+              "objectKeys": [
+                "completed"
+              ]
+            },
+            "daily_revenue": {
+              "arrayLength": 604
+            }
+          }
+        },
+        "trend": null,
+        "ranking": null,
+        "recordCount": 2,
+        "recordFields": [
+          "id",
+          "status",
+          "metric"
+        ],
+        "groundTruth": {
+          "type": "evidence",
+          "metric": "cause_analysis_evidence",
+          "resolver": "analytics.getSummary",
+          "value": {
+            "status_counts": {
+              "objectKeys": [
+                "completed"
+              ]
+            },
+            "daily_revenue": {
+              "arrayLength": 604
+            }
+          }
+        }
+      },
+      "reanchorStatus": null,
+      "answerCorrect": true,
+      "evaluationReason": "structured records",
+      "r1AutoHint": "UNAVAILABLE"
+    },
+    {
+      "caseId": "Q019__C",
+      "queryId": "Q019",
+      "intent": "cause_analysis",
+      "category": "QUALITATIVE_ANALYSIS",
+      "mode": "STATIC_HYBRID",
+      "question": "Vì sao doanh thu hôm nay giảm?",
+      "answer": "Dữ liệu chỉ bao gồm lịch sử doanh thu và số lượng đơn hàng theo ngày, không có thông tin giải thích nguyên nhân vì sao doanh thu hôm nay giảm.",
+      "sourceAnswerHash": "4741ca19d4460680a8b5d3c0cd872754853c2b1441b34a324dd60f8600c21342",
+      "evidence": {
+        "metrics": {
+          "cause_analysis_evidence": {
+            "status_counts": {
+              "objectKeys": [
+                "completed"
+              ]
+            },
+            "daily_revenue": {
+              "arrayLength": 604
+            }
+          }
+        },
+        "trend": null,
+        "ranking": null,
+        "recordCount": 2,
+        "recordFields": [
+          "id",
+          "status",
+          "metric"
+        ],
+        "groundTruth": {
+          "type": "evidence",
+          "metric": "cause_analysis_evidence",
+          "resolver": "analytics.getSummary",
+          "value": {
+            "status_counts": {
+              "objectKeys": [
+                "completed"
+              ]
+            },
+            "daily_revenue": {
+              "arrayLength": 604
+            }
+          }
+        }
+      },
+      "reanchorStatus": "FAIL",
+      "answerCorrect": null,
+      "evaluationReason": "NON_DETERMINISTIC",
+      "r1AutoHint": "REVIEW_CLAIMS_AGAINST_EVIDENCE"
+    },
+    {
+      "caseId": "Q019__B",
+      "queryId": "Q019",
+      "intent": "cause_analysis",
+      "category": "QUALITATIVE_ANALYSIS",
+      "mode": "ADAPTIVE_RULE_LLM",
+      "question": "Vì sao doanh thu hôm nay giảm?",
+      "answer": "Dữ liệu chỉ bao gồm số lượng đơn hàng và doanh thu theo ngày từ năm 2009 đến năm 2011, không có đủ thông tin chi tiết hoặc bằng chứng phân tích nguyên nhân để giải thích lý do vì sao doanh thu hôm nay giảm.",
+      "sourceAnswerHash": "f47c05a1247c354ce27ac2de19f92db6a57f5d30b69803f4b5933e60657930c8",
+      "evidence": {
+        "metrics": {
+          "cause_analysis_evidence": {
+            "status_counts": {
+              "objectKeys": [
+                "completed"
+              ]
+            },
+            "daily_revenue": {
+              "arrayLength": 604
+            }
+          }
+        },
+        "trend": null,
+        "ranking": null,
+        "recordCount": 2,
+        "recordFields": [
+          "id",
+          "status",
+          "metric"
+        ],
+        "groundTruth": {
+          "type": "evidence",
+          "metric": "cause_analysis_evidence",
+          "resolver": "analytics.getSummary",
+          "value": {
+            "status_counts": {
+              "objectKeys": [
+                "completed"
+              ]
+            },
+            "daily_revenue": {
+              "arrayLength": 604
+            }
+          }
+        }
+      },
+      "reanchorStatus": "FAIL",
+      "answerCorrect": null,
+      "evaluationReason": "structured claims unavailable",
+      "r1AutoHint": "UNAVAILABLE"
+    },
+    {
+      "caseId": "Q020__B",
+      "queryId": "Q020",
+      "intent": "cause_analysis",
+      "category": "QUALITATIVE_ANALYSIS",
+      "mode": "RULE_ONLY",
+      "question": "Yếu tố nào có thể giải thích biến động doanh thu?",
+      "answer": "Tổng doanh thu cửa hàng đạt NaN VNĐ với undefined đơn hàng.",
+      "sourceAnswerHash": "032d4346ae30ebb12a5dffd53392a02c5e8d8abced24112e2855453d30ce1c3d",
+      "evidence": {
+        "metrics": {
+          "cause_analysis_evidence": {
+            "status_counts": {
+              "objectKeys": [
+                "completed"
+              ]
+            },
+            "daily_revenue": {
+              "arrayLength": 604
+            }
+          }
+        },
+        "trend": null,
+        "ranking": null,
+        "recordCount": 2,
+        "recordFields": [
+          "id",
+          "status",
+          "metric"
+        ],
+        "groundTruth": {
+          "type": "evidence",
+          "metric": "cause_analysis_evidence",
+          "resolver": "analytics.getSummary",
+          "value": {
+            "status_counts": {
+              "objectKeys": [
+                "completed"
+              ]
+            },
+            "daily_revenue": {
+              "arrayLength": 604
+            }
+          }
+        }
+      },
+      "reanchorStatus": null,
+      "answerCorrect": true,
+      "evaluationReason": "structured records",
+      "r1AutoHint": "UNAVAILABLE"
+    },
+    {
+      "caseId": "Q020__A",
+      "queryId": "Q020",
+      "intent": "cause_analysis",
+      "category": "QUALITATIVE_ANALYSIS",
+      "mode": "STATIC_HYBRID",
+      "question": "Yếu tố nào có thể giải thích biến động doanh thu?",
+      "answer": "Dữ liệu chỉ bao gồm số lượng đơn hàng (order_count) và doanh thu theo ngày (revenue), cùng với tổng số đơn hàng đã hoàn thành. Không có dữ liệu phân tích chi tiết về các yếu tố cụ thể (như chiến dịch tiếp thị, biến động giá, hoặc sản phẩm) để giải thích nguyên nhân gây ra biến động doanh thu.",
+      "sourceAnswerHash": "ca41e8d36315e0cfb4ba4ffe96d4c46217650d6b383390a7c2f9a9af6309107c",
+      "evidence": {
+        "metrics": {
+          "cause_analysis_evidence": {
+            "status_counts": {
+              "objectKeys": [
+                "completed"
+              ]
+            },
+            "daily_revenue": {
+              "arrayLength": 604
+            }
+          }
+        },
+        "trend": null,
+        "ranking": null,
+        "recordCount": 2,
+        "recordFields": [
+          "id",
+          "status",
+          "metric"
+        ],
+        "groundTruth": {
+          "type": "evidence",
+          "metric": "cause_analysis_evidence",
+          "resolver": "analytics.getSummary",
+          "value": {
+            "status_counts": {
+              "objectKeys": [
+                "completed"
+              ]
+            },
+            "daily_revenue": {
+              "arrayLength": 604
+            }
+          }
+        }
+      },
+      "reanchorStatus": "FAIL",
+      "answerCorrect": null,
+      "evaluationReason": "NON_DETERMINISTIC",
+      "r1AutoHint": "REVIEW_CLAIMS_AGAINST_EVIDENCE"
+    },
+    {
+      "caseId": "Q020__C",
+      "queryId": "Q020",
+      "intent": "cause_analysis",
+      "category": "QUALITATIVE_ANALYSIS",
+      "mode": "ADAPTIVE_RULE_LLM",
+      "question": "Yếu tố nào có thể giải thích biến động doanh thu?",
+      "answer": "Biᄓn đᄙng doanh thu theo ng&#220;y c\"3; thể được giải th&#237;ch bồi sự thay đổi về số lượng đơn h&#220;ng (order_count) qua c&#225;c ng&#220;y, c&#249;ng vối gi&#225; trị trung bịnh tr&#234;n mỗi đơn h&#220;ng được ghi nhận trong dữ liệu.",
+      "sourceAnswerHash": "0dcca6853fc63d2814875dbeb7d25e2316633406b171d37ee1ba5f6eac4bad64",
+      "evidence": {
+        "metrics": {
+          "cause_analysis_evidence": {
+            "status_counts": {
+              "objectKeys": [
+                "completed"
+              ]
+            },
+            "daily_revenue": {
+              "arrayLength": 604
+            }
+          }
+        },
+        "trend": null,
+        "ranking": null,
+        "recordCount": 2,
+        "recordFields": [
+          "id",
+          "status",
+          "metric"
+        ],
+        "groundTruth": {
+          "type": "evidence",
+          "metric": "cause_analysis_evidence",
+          "resolver": "analytics.getSummary",
+          "value": {
+            "status_counts": {
+              "objectKeys": [
+                "completed"
+              ]
+            },
+            "daily_revenue": {
+              "arrayLength": 604
+            }
+          }
+        }
+      },
+      "reanchorStatus": "FAIL",
+      "answerCorrect": null,
+      "evaluationReason": "NON_DETERMINISTIC",
+      "r1AutoHint": "REVIEW_CLAIMS_AGAINST_EVIDENCE"
+    },
+    {
+      "caseId": "Q021__B",
+      "queryId": "Q021",
+      "intent": "planning",
+      "category": "PLANNING",
+      "mode": "RULE_ONLY",
+      "question": "Lập kế hoạch tăng doanh thu dựa trên dữ liệu cửa hàng.",
+      "answer": "Tổng doanh thu cửa hàng đạt 17.431.551,16 VNĐ với 36969 đơn hàng.",
+      "sourceAnswerHash": "22a04d41020ae95975d1aa41da9768a5ba0ddc67b83c41a575d915b41bf0d3f0",
+      "evidence": {
+        "metrics": {
+          "business_summary": {
+            "store_id": 1,
+            "total_orders": 36969,
+            "total_revenue": 17431551.16,
+            "today_orders": 0,
+            "today_revenue": 0,
+            "total_products": 4631,
+            "cause_analysis_evidence": {
+              "objectKeys": [
+                "status_counts",
+                "daily_revenue"
+              ]
+            }
+          }
+        },
+        "trend": null,
+        "ranking": null,
+        "recordCount": 7,
+        "recordFields": [
+          "id",
+          "status",
+          "metric"
+        ],
+        "groundTruth": {
+          "type": "evidence",
+          "metric": "business_summary",
+          "resolver": "analytics.getSummary",
+          "value": {
+            "store_id": 1,
+            "total_orders": 36969,
+            "total_revenue": 17431551.16,
+            "today_orders": 0,
+            "today_revenue": 0,
+            "total_products": 4631,
+            "cause_analysis_evidence": {
+              "objectKeys": [
+                "status_counts",
+                "daily_revenue"
+              ]
+            }
+          }
+        }
+      },
+      "reanchorStatus": null,
+      "answerCorrect": true,
+      "evaluationReason": "structured records",
+      "r1AutoHint": "UNAVAILABLE"
+    },
+    {
+      "caseId": "Q021__C",
+      "queryId": "Q021",
+      "intent": "planning",
+      "category": "PLANNING",
+      "mode": "STATIC_HYBRID",
+      "question": "Lập kế hoạch tăng doanh thu dựa trên dữ liệu cửa hàng.",
+      "answer": "Để tăng doanh thu cho cửa hàng, kế hoạch cần tập trung vào việc tận dụng danh mục hiện tại gồm 4.631 sản phẩm và tối ưu hóa quy trình bán hàng nhằm gia tăng giá trị trung bình trên tổng số 36.969 đơn hàng đã hoàn thành.",
+      "sourceAnswerHash": "ac7d1ac060054de8cdabf393e8bdd01b8da8f364ab179a16fc9f160398058f72",
+      "evidence": {
+        "metrics": {
+          "business_summary": {
+            "store_id": 1,
+            "total_orders": 36969,
+            "total_revenue": 17431551.16,
+            "today_orders": 0,
+            "today_revenue": 0,
+            "total_products": 4631,
+            "cause_analysis_evidence": {
+              "objectKeys": [
+                "status_counts",
+                "daily_revenue"
+              ]
+            }
+          }
+        },
+        "trend": null,
+        "ranking": null,
+        "recordCount": 7,
+        "recordFields": [
+          "id",
+          "status",
+          "metric"
+        ],
+        "groundTruth": {
+          "type": "evidence",
+          "metric": "business_summary",
+          "resolver": "analytics.getSummary",
+          "value": {
+            "store_id": 1,
+            "total_orders": 36969,
+            "total_revenue": 17431551.16,
+            "today_orders": 0,
+            "today_revenue": 0,
+            "total_products": 4631,
+            "cause_analysis_evidence": {
+              "objectKeys": [
+                "status_counts",
+                "daily_revenue"
+              ]
+            }
+          }
+        }
+      },
+      "reanchorStatus": "FAIL",
+      "answerCorrect": null,
+      "evaluationReason": "NON_DETERMINISTIC",
+      "r1AutoHint": "REVIEW_CLAIMS_AGAINST_EVIDENCE"
+    },
+    {
+      "caseId": "Q021__A",
+      "queryId": "Q021",
+      "intent": "planning",
+      "category": "PLANNING",
+      "mode": "ADAPTIVE_RULE_LLM",
+      "question": "Lập kế hoạch tăng doanh thu dựa trên dữ liệu cửa hàng.",
+      "answer": "Dựa trên dữ liệu cửa hàng, tổng số đơn hàng hiện đạt 36,969 đơn với tổng doanh thu 17,431,551.16 USD trên tổng số 4,631 sản phẩm. Để lập kế hoạch tăng doanh thu, cửa hàng cần tập trung thúc đẩy doanh số hàng ngày (do doanh thu hôm nay hiện bằng 0) bằng cách đẩy mạnh các sản phẩm chủ lực và tối ưu hóa số lượng đơn hàng.",
+      "sourceAnswerHash": "e79f215d64b7e50290ca0413989db978d32344b4cdc2bc42a6c35782e9d09141",
+      "evidence": {
+        "metrics": {
+          "business_summary": {
+            "store_id": 1,
+            "total_orders": 36969,
+            "total_revenue": 17431551.16,
+            "today_orders": 0,
+            "today_revenue": 0,
+            "total_products": 4631,
+            "cause_analysis_evidence": {
+              "objectKeys": [
+                "status_counts",
+                "daily_revenue"
+              ]
+            }
+          }
+        },
+        "trend": null,
+        "ranking": null,
+        "recordCount": 7,
+        "recordFields": [
+          "id",
+          "status",
+          "metric"
+        ],
+        "groundTruth": {
+          "type": "evidence",
+          "metric": "business_summary",
+          "resolver": "analytics.getSummary",
+          "value": {
+            "store_id": 1,
+            "total_orders": 36969,
+            "total_revenue": 17431551.16,
+            "today_orders": 0,
+            "today_revenue": 0,
+            "total_products": 4631,
+            "cause_analysis_evidence": {
+              "objectKeys": [
+                "status_counts",
+                "daily_revenue"
+              ]
+            }
+          }
+        }
+      },
+      "reanchorStatus": "FAIL",
+      "answerCorrect": null,
+      "evaluationReason": "NON_DETERMINISTIC",
+      "r1AutoHint": "REVIEW_CLAIMS_AGAINST_EVIDENCE"
+    },
+    {
+      "caseId": "Q031__A",
+      "queryId": "Q031",
+      "intent": "cause_analysis",
+      "category": "QUALITATIVE_ANALYSIS",
+      "mode": "RULE_ONLY",
+      "question": "Nguyên nhân nào khiến đơn chờ xử lý tăng?",
+      "answer": "Tổng quan: undefined đơn hàng, doanh thu NaN VNĐ. Hôm nay undefined đơn, doanh thu NaN VNĐ. Tổng undefined sản phẩm.",
+      "sourceAnswerHash": "c896357fada2895861fcce90cec7c3b27525f9c6542c1d91f721db03d5213956",
+      "evidence": {
+        "metrics": {
+          "status_counts": {
+            "completed": 36969
+          }
+        },
+        "trend": null,
+        "ranking": null,
+        "recordCount": 1,
+        "recordFields": [
+          "id",
+          "status",
+          "metric"
+        ],
+        "groundTruth": {
+          "type": "evidence",
+          "metric": "status_counts",
+          "resolver": "orders.list",
+          "value": {
+            "completed": 36969
+          }
+        }
+      },
+      "reanchorStatus": null,
+      "answerCorrect": true,
+      "evaluationReason": "structured records",
+      "r1AutoHint": "UNAVAILABLE"
+    },
+    {
+      "caseId": "Q031__B",
+      "queryId": "Q031",
+      "intent": "cause_analysis",
+      "category": "QUALITATIVE_ANALYSIS",
+      "mode": "STATIC_HYBRID",
+      "question": "Nguyên nhân nào khiến đơn chờ xử lý tăng?",
+      "answer": "Dữ liệu được cung cấp không chứa thông tin về nguyên nhân khiến số lượng đơn hàng chờ xử lý tăng.",
+      "sourceAnswerHash": "29369131a9b1588edd743ebf571db516085caf1a44b9a21fefab882564d09ff7",
+      "evidence": {
+        "metrics": {
+          "status_counts": {
+            "completed": 36969
+          }
+        },
+        "trend": null,
+        "ranking": null,
+        "recordCount": 1,
+        "recordFields": [
+          "id",
+          "status",
+          "metric"
+        ],
+        "groundTruth": {
+          "type": "evidence",
+          "metric": "status_counts",
+          "resolver": "orders.list",
+          "value": {
+            "completed": 36969
+          }
+        }
+      },
+      "reanchorStatus": "FAIL",
+      "answerCorrect": null,
+      "evaluationReason": "structured claims unavailable",
+      "r1AutoHint": "UNAVAILABLE"
+    },
+    {
+      "caseId": "Q031__C",
+      "queryId": "Q031",
+      "intent": "cause_analysis",
+      "category": "QUALITATIVE_ANALYSIS",
+      "mode": "ADAPTIVE_RULE_LLM",
+      "question": "Nguyên nhân nào khiến đơn chờ xử lý tăng?",
+      "answer": "Dựa trên dữ liệu được cung cấp, không có thông tin về số lượng đơn hàng đang chờ xử lý hoặc nguyên nhân khiến nhóm đơn hàng này tăng.",
+      "sourceAnswerHash": "8f8a97ef25e8c067561712447168df214f549b960a14ce4e871993acfa63ea03",
+      "evidence": {
+        "metrics": {
+          "status_counts": {
+            "completed": 36969
+          }
+        },
+        "trend": null,
+        "ranking": null,
+        "recordCount": 1,
+        "recordFields": [
+          "id",
+          "status",
+          "metric"
+        ],
+        "groundTruth": {
+          "type": "evidence",
+          "metric": "status_counts",
+          "resolver": "orders.list",
+          "value": {
+            "completed": 36969
+          }
+        }
+      },
+      "reanchorStatus": "FAIL",
+      "answerCorrect": null,
+      "evaluationReason": "structured claims unavailable",
+      "r1AutoHint": "UNAVAILABLE"
+    }
+  ]
+}

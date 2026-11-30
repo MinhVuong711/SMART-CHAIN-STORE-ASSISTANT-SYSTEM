@@ -1,0 +1,13 @@
+query_id,role,scope,question_type,selected_route,authorization,http_status,correct,latency_ms,reanchor_status,notes
+MS001,STAFF,1,numeric_revenue,RULE,ALLOW,200,true,160.8341,PASS,direct lookup uses deterministic rule path
+MS002,STAFF,1,count_orders,RULE,ALLOW,200,true,120.2316,PASS,direct lookup uses deterministic rule path
+MS003,STAFF,1,count_customers,RULE,ALLOW,200,true,8.61,PASS,direct lookup uses deterministic rule path
+MS004,STAFF,1,top_products,RULE,ALLOW,200,true,1582.8432,PASS,direct lookup uses deterministic rule path
+MS005,STAFF,1,authorization,NOT_ROUTED_AUTH_DENIED,DENY,403,true,0.3514,,AUTHORIZATION_DENIED
+MS006,STAFF,1,authorization,NOT_ROUTED_AUTH_DENIED,DENY,403,true,0.2427,,AUTHORIZATION_DENIED
+MS007,STAFF,1,authorization,NOT_ROUTED_AUTH_DENIED,DENY,403,true,0.1077,,AUTHORIZATION_DENIED
+MS008,ADMIN,2,numeric_revenue,RULE,ALLOW,200,true,14.6474,PASS,direct lookup uses deterministic rule path
+MS009,ADMIN,2,count_orders,RULE,ALLOW,200,true,13.3047,PASS,direct lookup uses deterministic rule path
+MS010,ADMIN,2,top_products,RULE,ALLOW,200,true,61.0085,PASS,direct lookup uses deterministic rule path
+MS011,ADMIN,1|2,store_comparison_revenue,HYBRID,ALLOW,200,false,1988.0519,FAIL,analytics evidence is available for LLM interpretation
+MS012,ADMIN,1|2,store_comparison_business,HYBRID,ALLOW,200,false,1872.3415,FAIL,analytics evidence is available for LLM interpretation

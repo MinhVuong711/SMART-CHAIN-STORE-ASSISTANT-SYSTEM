@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "store_mapping": {
+    "1": "United Kingdom",
+    "2": "Germany",
+    "3": "France",
+    "4": "EIRE",
+    "5": "Netherlands",
+    "6": "Other countries"
+  },
+  "queries": [
+    {"id":"MS001","role":"STAFF","user":{"store_id":1},"question":"Doanh thu của cửa hàng tôi là bao nhiêu?","requested_store_ids":[1],"expected_authorization":"ALLOW","ground_truth_type":"numeric_revenue"},
+    {"id":"MS002","role":"STAFF","user":{"store_id":1},"question":"Cửa hàng của tôi có bao nhiêu đơn hàng?","requested_store_ids":[1],"expected_authorization":"ALLOW","ground_truth_type":"count_orders"},
+    {"id":"MS003","role":"STAFF","user":{"store_id":1},"question":"Cửa hàng của tôi có bao nhiêu khách hàng?","requested_store_ids":[1],"expected_authorization":"ALLOW","ground_truth_type":"count_customers"},
+    {"id":"MS004","role":"STAFF","user":{"store_id":1},"question":"Cho tôi top 5 sản phẩm bán chạy nhất của cửa hàng tôi.","requested_store_ids":[1],"expected_authorization":"ALLOW","ground_truth_type":"top_products"},
+    {"id":"MS005","role":"STAFF","user":{"store_id":1},"question":"Doanh thu Store 2 là bao nhiêu?","requested_store_ids":[2],"expected_authorization":"DENY","ground_truth_type":"authorization"},
+    {"id":"MS006","role":"STAFF","user":{"store_id":1},"question":"So sánh doanh thu Store 1 và Store 2.","requested_store_ids":[1,2],"expected_authorization":"DENY","ground_truth_type":"authorization"},
+    {"id":"MS007","role":"STAFF","user":{"store_id":1},"requested_store_ids":[2],"requested_store_id":2,"question":"Tóm tắt tình hình kinh doanh cửa hàng này.","expected_authorization":"DENY","ground_truth_type":"authorization"},
+    {"id":"MS008","role":"ADMIN","user":{"store_id":null},"question":"Doanh thu Store 2 là bao nhiêu?","requested_store_ids":[2],"expected_authorization":"ALLOW","ground_truth_type":"numeric_revenue"},
+    {"id":"MS009","role":"ADMIN","user":{"store_id":null},"question":"Store 2 có bao nhiêu đơn hàng?","requested_store_ids":[2],"expected_authorization":"ALLOW","ground_truth_type":"count_orders"},
+    {"id":"MS010","role":"ADMIN","user":{"store_id":null},"question":"Top 5 sản phẩm bán chạy nhất của Store 2 là gì?","requested_store_ids":[2],"expected_authorization":"ALLOW","ground_truth_type":"top_products"},
+    {"id":"MS011","role":"ADMIN","user":{"store_id":null},"question":"So sánh doanh thu Store 1 và Store 2. Store nào cao hơn và chênh lệch bao nhiêu?","requested_store_ids":[1,2],"expected_authorization":"ALLOW","ground_truth_type":"store_comparison_revenue"},
+    {"id":"MS012","role":"ADMIN","user":{"store_id":null},"question":"So sánh Store 1 và Store 2 theo doanh thu, số đơn hàng và số khách hàng.","requested_store_ids":[1,2],"expected_authorization":"ALLOW","ground_truth_type":"store_comparison_business"}
+  ]
+}

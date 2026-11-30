@@ -1,0 +1,285 @@
+{
+  "generatedAt": "2026-11-02T12:57:16.513Z",
+  "modes": [
+    {
+      "mode": "RULE_ONLY",
+      "status": "COMPLETE",
+      "valid_queries": 36,
+      "total_queries": 36,
+      "evaluable_queries": 31,
+      "correct": 27,
+      "incorrect": 4,
+      "null": 5,
+      "evaluable_accuracy": 0.8709677419354839,
+      "llm_calls": 0,
+      "llm_call_rate": 0,
+      "avg_latency_ms": 899.25,
+      "p50_latency_ms": 101,
+      "p95_latency_ms": 4043,
+      "input_tokens_total": 0,
+      "input_tokens_avg": 0,
+      "output_tokens_total": 0,
+      "output_tokens_avg": 0,
+      "reanchor_pass": 0,
+      "reanchor_repair": 0,
+      "reanchor_fail": 0,
+      "factual_fail_ids": [],
+      "repair_ids": [],
+      "provider_quota_events": 0,
+      "provider_network_events": 0
+    },
+    {
+      "mode": "LLM_ONLY",
+      "status": "PARTIAL",
+      "valid_queries": 17,
+      "total_queries": 36,
+      "evaluable_queries": 12,
+      "correct": 9,
+      "incorrect": 3,
+      "null": 5,
+      "evaluable_accuracy": 0.75,
+      "llm_calls": 17,
+      "llm_call_rate": 0.4722222222222222,
+      "avg_latency_ms": 12634.235294117647,
+      "p50_latency_ms": 5372,
+      "p95_latency_ms": 48330,
+      "input_tokens_total": 22980,
+      "input_tokens_avg": 1351.764705882353,
+      "output_tokens_total": 1648,
+      "output_tokens_avg": 96.94117647058823,
+      "reanchor_pass": 5,
+      "reanchor_repair": 1,
+      "reanchor_fail": 11,
+      "factual_fail_ids": [
+        "Q004",
+        "Q009",
+        "Q010"
+      ],
+      "repair_ids": [
+        "Q001"
+      ],
+      "provider_quota_events": 7,
+      "provider_network_events": 0
+    },
+    {
+      "mode": "STATIC_HYBRID",
+      "status": "COMPLETE",
+      "valid_queries": 36,
+      "total_queries": 36,
+      "evaluable_queries": 20,
+      "correct": 17,
+      "incorrect": 3,
+      "null": 16,
+      "evaluable_accuracy": 0.85,
+      "llm_calls": 28,
+      "llm_call_rate": 0.7777777777777778,
+      "avg_latency_ms": 4848.5,
+      "p50_latency_ms": 3407,
+      "p95_latency_ms": 13427,
+      "input_tokens_total": 123360,
+      "input_tokens_avg": 4405.714285714285,
+      "output_tokens_total": 3691,
+      "output_tokens_avg": 131.82142857142858,
+      "reanchor_pass": 7,
+      "reanchor_repair": 2,
+      "reanchor_fail": 19,
+      "factual_fail_ids": [
+        "Q004",
+        "Q010",
+        "Q025"
+      ],
+      "repair_ids": [
+        "Q026",
+        "Q034"
+      ],
+      "provider_quota_events": 7,
+      "provider_network_events": 3
+    },
+    {
+      "mode": "ADAPTIVE_RULE_LLM",
+      "status": "COMPLETE",
+      "valid_queries": 36,
+      "total_queries": 36,
+      "evaluable_queries": 21,
+      "correct": 20,
+      "incorrect": 1,
+      "null": 15,
+      "evaluable_accuracy": 0.9523809523809523,
+      "llm_calls": 24,
+      "llm_call_rate": 0.6666666666666666,
+      "avg_latency_ms": 7491.166666666667,
+      "p50_latency_ms": 3806,
+      "p95_latency_ms": 43916,
+      "input_tokens_total": 159005,
+      "input_tokens_avg": 6625.208333333333,
+      "output_tokens_total": 3295,
+      "output_tokens_avg": 137.29166666666666,
+      "reanchor_pass": 6,
+      "reanchor_repair": 2,
+      "reanchor_fail": 16,
+      "factual_fail_ids": [
+        "Q025"
+      ],
+      "repair_ids": [
+        "Q026",
+        "Q034"
+      ],
+      "provider_quota_events": 7,
+      "provider_network_events": 6
+    }
+  ],
+  "llmOnlyStatus": "PARTIAL 17/36; current 75.00% is not final accuracy",
+  "routingComparison": [
+    {
+      "mode": "RULE_ONLY",
+      "RULE": 36,
+      "HYBRID": 0,
+      "LLM_ASSISTED": 0,
+      "llmCalls": 0
+    },
+    {
+      "mode": "STATIC_HYBRID",
+      "RULE": 8,
+      "HYBRID": 18,
+      "LLM_ASSISTED": 10,
+      "llmCalls": 28
+    },
+    {
+      "mode": "ADAPTIVE_RULE_LLM",
+      "RULE": 12,
+      "HYBRID": 16,
+      "LLM_ASSISTED": 8,
+      "llmCalls": 24
+    },
+    {
+      "mode": "LLM_ONLY",
+      "RULE": 0,
+      "HYBRID": 0,
+      "LLM_ASSISTED": 36,
+      "llmCalls": "partial"
+    }
+  ],
+  "privacyDataMinimization": {
+    "terminology": "Differential Masking / data minimization",
+    "Q022": {
+      "originalRecords": 5878,
+      "safeEvidenceRecords": 5,
+      "originalBytes": 484097,
+      "safeEvidenceBytes": 643,
+      "recordReductionPct": 99.91493705341952,
+      "byteReductionPct": 99.86717538014076
+    },
+    "Q025": {
+      "originalRecords": 5878,
+      "safeEvidenceRecords": 50,
+      "originalBytes": 752502,
+      "safeEvidenceBytes": 3674,
+      "recordReductionPct": 99.1493705341953,
+      "byteReductionPct": 99.51176209498446
+    }
+  },
+  "reanchoringCaseStudy": [
+    {
+      "queryId": "Q026",
+      "claimsBeforeReanchor": [
+        {
+          "type": "numeric",
+          "metric": "total_revenue",
+          "value": 184367.28
+        },
+        {
+          "type": "trend",
+          "metric": "total_revenue",
+          "value": "increase"
+        }
+      ],
+      "claimsAfterReanchor": [
+        {
+          "type": "numeric",
+          "metric": "total_revenue",
+          "value": 184367.28
+        },
+        {
+          "type": "trend",
+          "metric": "total_revenue",
+          "value": "increase"
+        }
+      ],
+      "reanchorStatus": "REPAIR",
+      "answerCorrectBeforeReanchoring": true,
+      "answerCorrectAfterReanchor": true
+    },
+    {
+      "queryId": "Q034",
+      "claimsBeforeReanchor": [
+        {
+          "type": "numeric",
+          "metric": "revenue",
+          "value": 17431551.16
+        }
+      ],
+      "claimsAfterReanchor": [
+        {
+          "type": "numeric",
+          "metric": "revenue",
+          "value": 17431551.16
+        }
+      ],
+      "reanchorStatus": "REPAIR",
+      "answerCorrectBeforeReanchoring": true,
+      "answerCorrectAfterReanchor": true
+    },
+    {
+      "queryId": "Q025",
+      "claimsBeforeReanchor": [
+        {
+          "type": "numeric",
+          "metric": "customer_count",
+          "value": 5878
+        },
+        {
+          "type": "numeric",
+          "metric": "customer_records_truncated",
+          "value": 0
+        }
+      ],
+      "claimsAfterReanchor": [
+        {
+          "type": "numeric",
+          "metric": "customer_count",
+          "value": 5878
+        },
+        {
+          "type": "numeric",
+          "metric": "customer_records_truncated",
+          "value": 0
+        }
+      ],
+      "reanchorStatus": "FAIL",
+      "answerCorrectBeforeReanchoring": null,
+      "answerCorrectAfterReanchor": null
+    }
+  ],
+  "adaptiveRoutingEvidence": {
+    "actualRoutes": {
+      "RULE": 12,
+      "HYBRID": 16,
+      "LLM_ASSISTED": 8
+    },
+    "routeMatch": 36,
+    "adaptiveDivergence": 0,
+    "routingStateChanged": true,
+    "controlledTest": {
+      "before": {
+        "llmUtility": 0.75,
+        "selectedRoute": "LLM_ASSISTED"
+      },
+      "after": {
+        "llmUtility": 0.61,
+        "selectedRoute": "HYBRID"
+      },
+      "interpretation": "controlled test demonstrates adaptation capability; RetailQA benchmark had no route divergence"
+    }
+  },
+  "discrepancies": []
+}

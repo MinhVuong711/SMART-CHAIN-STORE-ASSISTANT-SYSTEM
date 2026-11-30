@@ -1,0 +1,14 @@
+query,intent,route,correct,reanchor,latency
+M001,mall_statistics,RULE,,PASS,4.5239
+M002,mall_statistics,RULE,,PASS,2.2234
+M003,mall_statistics,RULE,,PASS,1.9727
+M004,mall_statistics,RULE,,PASS,1.9567
+M005,mall_statistics,RULE,,PASS,2.5603
+M006,mall_segmentation,RULE,,PASS,2.1022
+M007,mall_segmentation,RULE,,PASS,2.3328
+M008,mall_segmentation,RULE,,PASS,1.9513
+M009,mall_ranking,RULE,,PASS,2.2699
+M010,mall_ranking,RULE,,PASS,2.5719
+M011,mall_comparison,RULE,,PASS,2.0492
+M012,mall_analysis,RULE,,PASS,1.9363
+M013,mall_validation,RULE,,NOT_APPLICABLE,2.0255

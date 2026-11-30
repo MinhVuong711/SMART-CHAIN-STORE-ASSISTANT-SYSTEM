@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "queries": [
+    {
+      "id": "MSH001",
+      "role": "ADMIN",
+      "user": { "store_id": null },
+      "question": "Compare Store 1 and Store 2: why is the observed revenue different? Use only revenue, order count, and customer count evidence.",
+      "requested_store_ids": [1, 2],
+      "expected_authorization": "ALLOW",
+      "ground_truth_type": "store_comparison_business"
+    },
+    {
+      "id": "MSH002",
+      "role": "ADMIN",
+      "user": { "store_id": null },
+      "question": "Compare Store 2 and Store 3: why are they different on revenue and orders? Report only backend-supported observed differences.",
+      "requested_store_ids": [2, 3],
+      "expected_authorization": "ALLOW",
+      "ground_truth_type": "store_comparison_business"
+    },
+    {
+      "id": "MSH003",
+      "role": "ADMIN",
+      "user": { "store_id": null },
+      "question": "Compare Store 1 and Store 3: why does the observed gap occur across the available metrics? Use backend evidence only.",
+      "requested_store_ids": [1, 3],
+      "expected_authorization": "ALLOW",
+      "ground_truth_type": "store_comparison_business"
+    },
+    {
+      "id": "MSH004",
+      "role": "ADMIN",
+      "user": { "store_id": null },
+      "question": "Compare Store 2 with Store 4; why does one have a higher observed revenue? Use only the available aggregate evidence.",
+      "requested_store_ids": [2, 4],
+      "expected_authorization": "ALLOW",
+      "ground_truth_type": "store_comparison_business"
+    }
+  ]
+}

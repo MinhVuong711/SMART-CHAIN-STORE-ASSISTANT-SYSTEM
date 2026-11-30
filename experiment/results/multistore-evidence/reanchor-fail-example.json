@@ -1,0 +1,25 @@
+{
+  "queryId": "Q025",
+  "status": "FAIL",
+  "claims": [
+    {
+      "type": "numeric",
+      "metric": "customer_count",
+      "value": 5878
+    },
+    {
+      "type": "numeric",
+      "metric": "customer_records_truncated",
+      "value": 0
+    }
+  ],
+  "answer": "Tổng số lượng khách hàng là 5,878 và danh sách hồ sơ khách hàng hiện tại đã bị cắt bớt (truncated).",
+  "factualMismatch": "customer_records_truncated claim was 0 while minimized evidence indicates truncation=true",
+  "evidence": {
+    "bytes": 752502,
+    "safeBytes": 3674,
+    "recordsBefore": 5878,
+    "recordsAfter": 50
+  },
+  "note": "FAIL is a factual mismatch, not a claim that every FAIL is hallucination."
+}

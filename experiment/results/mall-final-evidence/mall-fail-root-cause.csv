@@ -1,0 +1,101 @@
+query_id,route,question,safe_evidence,raw_llm_answer,claims_extracted,expected_evidence_value,generated_value,mismatch_type,reanchor_reason
+MLLM001,HYBRID,Giải thích sự khác biệt giữa nhóm thu nhập cao/chi tiêu cao và nhóm thu nhập cao/chi tiêu thấp dựa trên số liệu phân cụm.,"{""domain"":""mall_customer"",""source"":""Mall_Customers.csv"",""metrics"":{""customer_count"":200,""selected_k"":5,""cluster_count"":5,""cluster_counts"":{""0"":81,""1"":39,""2"":22,""3"":35,""4"":23},""cluster_0_customer_count"":81,""cluster_0_avg_age"":42.71604938271605,""cluster_0_avg_income"":55.2962962962963,""cluster_0_avg_spending"":49.51851851851852,""cluster_1_customer_count"":39,""cluster_1_avg_age"":32.69230769230769,""cluster_1_avg_income"":86.53846153846153,""cluster_1_avg_spending"":82.12820512820512,""cluster_2_customer_count"":22,""cluster_2_avg_age"":25.272727272727273,""cluster_2_avg_income"":25.727272727272727,""cluster_2_avg_spending"":79.36363636363636,""cluster_3_customer_count"":35,""cluster_3_avg_age"":41.114285714285714,""cluster_3_avg_income"":88.2,""cluster_3_avg_spending"":17.114285714285714,""cluster_4_customer_count"":23,""cluster_4_avg_age"":45.21739130434783,""cluster_4_avg_income"":26.304347826086957,""cluster_4_avg_spending"":20.91304347826087},""records"":[{""cluster_id"":0,""customer_count"":81,""avg_age"":42.71604938271605,""avg_income"":55.2962962962963,""avg_spending"":49.51851851851852,""semantic_label"":""high income / high spending""},{""cluster_id"":1,""customer_count"":39,""avg_age"":32.69230769230769,""avg_income"":86.53846153846153,""avg_spending"":82.12820512820512,""semantic_label"":""high income / high spending""},{""cluster_id"":2,""customer_count"":22,""avg_age"":25.272727272727273,""avg_income"":25.727272727272727,""avg_spending"":79.36363636363636,""semantic_label"":""low income / high spending""},{""cluster_id"":3,""customer_count"":35,""avg_age"":41.114285714285714,""avg_income"":88.2,""avg_spending"":17.114285714285714,""semantic_label"":""high income / low spending""},{""cluster_id"":4,""customer_count"":23,""avg_age"":45.21739130434783,""avg_income"":26.304347826086957,""avg_spending"":20.91304347826087,""semantic_label"":""low income / low spending""}],""masking"":{""suppressedFields"":[""CustomerID"",""Gender""],""rawRowsExcluded"":true}}","{
+  ""answer"": ""Nhóm thu nhập cao/chi tiêu cao (cluster_id 0 và 1) có mức độ chi tiêu cao hơn nhóm thu nhập cao/chi tiêu thấp (cluster_id 2, 3 và 4)."",
+  ""claims"": [
+    {
+      ""type"": ""numeric"",
+      ""metric"": ""cluster_0_avg_spending"",
+      ""value"": "">(cluster_3_avg_spending)""
+    },
+    {
+      ""type"": ""ranking"",
+      ""metric"": ""cluster_0_avg_income"",
+      ""value"": "">""
+    }
+  ]
+}","[{""type"":""numeric"",""metric"":""cluster_0_avg_spending"",""value"":3},{""type"":""ranking"",""metric"":""cluster_0_avg_income"",""value"":"">""}]",49.51851851851852,3,wrong numeric value; wrong ranking/claim extraction format,numeric claim conflicts with cluster_0_avg_spending; ranking claim conflicts with evidence
+MLLM002,HYBRID,"Dựa trên profile các cụm, giải thích vì sao nhóm thu nhập thấp nhưng chi tiêu cao khác nhóm thu nhập thấp và chi tiêu thấp.","{""domain"":""mall_customer"",""source"":""Mall_Customers.csv"",""metrics"":{""customer_count"":200,""selected_k"":5,""cluster_count"":5,""cluster_counts"":{""0"":81,""1"":39,""2"":22,""3"":35,""4"":23},""cluster_0_customer_count"":81,""cluster_0_avg_age"":42.71604938271605,""cluster_0_avg_income"":55.2962962962963,""cluster_0_avg_spending"":49.51851851851852,""cluster_1_customer_count"":39,""cluster_1_avg_age"":32.69230769230769,""cluster_1_avg_income"":86.53846153846153,""cluster_1_avg_spending"":82.12820512820512,""cluster_2_customer_count"":22,""cluster_2_avg_age"":25.272727272727273,""cluster_2_avg_income"":25.727272727272727,""cluster_2_avg_spending"":79.36363636363636,""cluster_3_customer_count"":35,""cluster_3_avg_age"":41.114285714285714,""cluster_3_avg_income"":88.2,""cluster_3_avg_spending"":17.114285714285714,""cluster_4_customer_count"":23,""cluster_4_avg_age"":45.21739130434783,""cluster_4_avg_income"":26.304347826086957,""cluster_4_avg_spending"":20.91304347826087},""records"":[{""cluster_id"":0,""customer_count"":81,""avg_age"":42.71604938271605,""avg_income"":55.2962962962963,""avg_spending"":49.51851851851852,""semantic_label"":""high income / high spending""},{""cluster_id"":1,""customer_count"":39,""avg_age"":32.69230769230769,""avg_income"":86.53846153846153,""avg_spending"":82.12820512820512,""semantic_label"":""high income / high spending""},{""cluster_id"":2,""customer_count"":22,""avg_age"":25.272727272727273,""avg_income"":25.727272727272727,""avg_spending"":79.36363636363636,""semantic_label"":""low income / high spending""},{""cluster_id"":3,""customer_count"":35,""avg_age"":41.114285714285714,""avg_income"":88.2,""avg_spending"":17.114285714285714,""semantic_label"":""high income / low spending""},{""cluster_id"":4,""customer_count"":23,""avg_age"":45.21739130434783,""avg_income"":26.304347826086957,""avg_spending"":20.91304347826087,""semantic_label"":""low income / low spending""}],""masking"":{""suppressedFields"":[""CustomerID"",""Gender""],""rawRowsExcluded"":true}}","{
+  ""answer"": ""Nhóm thu nhập thấp nhưng chi tiêu cao (cluster 2) có độ tuổi trung bình thấp hơn (25.27) so với nhóm thu nhập thấp và chi tiêu thấp (cluster 4) có độ tuổi trung bình là 45.22. Điều này cho thấy nhóm thu nhập thấp nhưng chi tiêu cao có xu hướng trẻ hơn so với nhóm thu nhập thấp và chi tiêu thấp. Tuy nhiên, cả hai nhóm đều có mức thu nhập thấp hơn nhóm thu nhập thấp và chi tiêu cao (cluster 0)."",
+  ""claims"": [
+    {
+      ""type"": ""numeric"",
+      ""metric"": ""cluster_2_avg_age"",
+      ""value"": ""mathematically lower than cluster_4_avg_age""
+    },
+    {
+      ""type"": ""ranking"",
+      ""metric"": ""cluster_2_avg_income"",
+      ""value"": ""less than cluster_4_avg_income""
+    },
+    {
+      ""type"": ""ranking"",
+      ""metric"": ""cluster_2_avg_spending"",
+      ""value"": ""less than cluster_4_avg_spending""
+    }
+  ]
+}","[{""type"":""numeric"",""metric"":""cluster_2_avg_age"",""value"":4},{""type"":""ranking"",""metric"":""cluster_2_avg_income"",""value"":""less than cluster_4_avg_income""},{""type"":""ranking"",""metric"":""cluster_2_avg_spending"",""value"":""less than cluster_4_avg_spending""}]",,4,unsupported numeric claim; wrong ranking/claim extraction format,numeric evidence missing: cluster_2_avg_age; ranking claim conflicts with evidence; ranking claim conflicts with evidence
+MLLM003,HYBRID,"Phân tích hai cụm có mức chi tiêu trung bình cao nhất và nêu điểm khác biệt chính dựa trên thu nhập, tuổi và quy mô cụm.","{""domain"":""mall_customer"",""source"":""Mall_Customers.csv"",""metrics"":{""customer_count"":200,""selected_k"":5,""cluster_count"":5,""cluster_counts"":{""0"":81,""1"":39,""2"":22,""3"":35,""4"":23},""cluster_0_customer_count"":81,""cluster_0_avg_age"":42.71604938271605,""cluster_0_avg_income"":55.2962962962963,""cluster_0_avg_spending"":49.51851851851852,""cluster_1_customer_count"":39,""cluster_1_avg_age"":32.69230769230769,""cluster_1_avg_income"":86.53846153846153,""cluster_1_avg_spending"":82.12820512820512,""cluster_2_customer_count"":22,""cluster_2_avg_age"":25.272727272727273,""cluster_2_avg_income"":25.727272727272727,""cluster_2_avg_spending"":79.36363636363636,""cluster_3_customer_count"":35,""cluster_3_avg_age"":41.114285714285714,""cluster_3_avg_income"":88.2,""cluster_3_avg_spending"":17.114285714285714,""cluster_4_customer_count"":23,""cluster_4_avg_age"":45.21739130434783,""cluster_4_avg_income"":26.304347826086957,""cluster_4_avg_spending"":20.91304347826087},""records"":[{""cluster_id"":0,""customer_count"":81,""avg_age"":42.71604938271605,""avg_income"":55.2962962962963,""avg_spending"":49.51851851851852,""semantic_label"":""high income / high spending""},{""cluster_id"":1,""customer_count"":39,""avg_age"":32.69230769230769,""avg_income"":86.53846153846153,""avg_spending"":82.12820512820512,""semantic_label"":""high income / high spending""},{""cluster_id"":2,""customer_count"":22,""avg_age"":25.272727272727273,""avg_income"":25.727272727272727,""avg_spending"":79.36363636363636,""semantic_label"":""low income / high spending""},{""cluster_id"":3,""customer_count"":35,""avg_age"":41.114285714285714,""avg_income"":88.2,""avg_spending"":17.114285714285714,""semantic_label"":""high income / low spending""},{""cluster_id"":4,""customer_count"":23,""avg_age"":45.21739130434783,""avg_income"":26.304347826086957,""avg_spending"":20.91304347826087,""semantic_label"":""low income / low spending""}],""masking"":{""suppressedFields"":[""CustomerID"",""Gender""],""rawRowsExcluded"":true}}","{
+  ""answer"": ""Cụm 0 và cụm 1 có mức chi tiêu trung bình cao nhất"",
+  ""claims"": [
+    {
+      ""type"": ""numeric"",
+      ""metric"": ""cluster_0_avg_spending"",
+      ""value"": "">(cluster_1_avg_spending)""
+    },
+    {
+      ""type"": ""ranking"",
+      ""metric"": ""cluster_0_avg_income"",
+      ""value"": "">(cluster_1_avg_income)""
+    },
+    {
+      ""type"": ""ranking"",
+      ""metric"": ""cluster_0_avg_age"",
+      ""value"": "">(cluster_1_avg_age)""
+    }
+  ]
+}","[{""type"":""numeric"",""metric"":""cluster_0_avg_spending"",""value"":1},{""type"":""ranking"",""metric"":""cluster_0_avg_income"",""value"":"">(cluster_1_avg_income)""},{""type"":""ranking"",""metric"":""cluster_0_avg_age"",""value"":"">(cluster_1_avg_age)""}]",49.51851851851852,1,wrong numeric value; wrong ranking/claim extraction format,numeric claim conflicts with cluster_0_avg_spending; ranking claim conflicts with evidence; ranking claim conflicts with evidence
+MLLM004,LLM_ASSISTED,"Đề xuất thứ tự ưu tiên các nhóm khách hàng cho một chiến dịch marketing, dựa trên thu nhập, mức chi tiêu và quy mô cụm.","{""domain"":""mall_customer"",""source"":""Mall_Customers.csv"",""metrics"":{""customer_count"":200,""selected_k"":5,""cluster_count"":5,""cluster_counts"":{""0"":81,""1"":39,""2"":22,""3"":35,""4"":23},""cluster_0_customer_count"":81,""cluster_0_avg_age"":42.71604938271605,""cluster_0_avg_income"":55.2962962962963,""cluster_0_avg_spending"":49.51851851851852,""cluster_1_customer_count"":39,""cluster_1_avg_age"":32.69230769230769,""cluster_1_avg_income"":86.53846153846153,""cluster_1_avg_spending"":82.12820512820512,""cluster_2_customer_count"":22,""cluster_2_avg_age"":25.272727272727273,""cluster_2_avg_income"":25.727272727272727,""cluster_2_avg_spending"":79.36363636363636,""cluster_3_customer_count"":35,""cluster_3_avg_age"":41.114285714285714,""cluster_3_avg_income"":88.2,""cluster_3_avg_spending"":17.114285714285714,""cluster_4_customer_count"":23,""cluster_4_avg_age"":45.21739130434783,""cluster_4_avg_income"":26.304347826086957,""cluster_4_avg_spending"":20.91304347826087},""records"":[{""cluster_id"":0,""customer_count"":81,""avg_age"":42.71604938271605,""avg_income"":55.2962962962963,""avg_spending"":49.51851851851852,""semantic_label"":""high income / high spending""},{""cluster_id"":1,""customer_count"":39,""avg_age"":32.69230769230769,""avg_income"":86.53846153846153,""avg_spending"":82.12820512820512,""semantic_label"":""high income / high spending""},{""cluster_id"":2,""customer_count"":22,""avg_age"":25.272727272727273,""avg_income"":25.727272727272727,""avg_spending"":79.36363636363636,""semantic_label"":""low income / high spending""},{""cluster_id"":3,""customer_count"":35,""avg_age"":41.114285714285714,""avg_income"":88.2,""avg_spending"":17.114285714285714,""semantic_label"":""high income / low spending""},{""cluster_id"":4,""customer_count"":23,""avg_age"":45.21739130434783,""avg_income"":26.304347826086957,""avg_spending"":20.91304347826087,""semantic_label"":""low income / low spending""}],""masking"":{""suppressedFields"":[""CustomerID"",""Gender""],""rawRowsExcluded"":true}}","{
+  ""answer"": ""1, 0, 4, 3, 2"",
+  ""claims"": [
+    {""type"": ""numeric"", ""metric"": ""cluster_0_avg_income"", ""value"": "">(cluster_1_avg_income)""},
+    {""type"": ""numeric"", ""metric"": ""cluster_0_avg_spending"", ""value"": "">(cluster_3_avg_spending)""},
+    {""type"": ""numeric"", ""metric"": ""cluster_2_avg_income"", ""value"": "">(cluster_4_avg_income)""},
+    {""type"": ""numeric"", ""metric"": ""cluster_3_avg_spending"", ""value"": "">(cluster_2_avg_spending)""},
+    {""type"": ""ranking"", ""metric"": ""customer_count"", ""value"": "">(cluster_0_customer_count)""}
+  ]
+}","[{""type"":""numeric"",""metric"":""cluster_0_avg_income"",""value"":1},{""type"":""numeric"",""metric"":""cluster_0_avg_spending"",""value"":3},{""type"":""numeric"",""metric"":""cluster_2_avg_income"",""value"":4},{""type"":""numeric"",""metric"":""cluster_3_avg_spending"",""value"":2},{""type"":""ranking"",""metric"":""customer_count"",""value"":"">(cluster_0_customer_count)""}]",55.2962962962963,1,wrong numeric value; wrong ranking/claim extraction format,numeric claim conflicts with cluster_0_avg_income; numeric claim conflicts with cluster_0_avg_spending; numeric claim conflicts with cluster_2_avg_income; numeric claim conflicts with cluster_3_avg_spending; ranking claim conflicts with evidence
+MLLM005,LLM_ASSISTED,"Lập kế hoạch tiếp cận nhóm thu nhập cao nhưng chi tiêu thấp để tăng khả năng mua sắm, chỉ sử dụng các đặc điểm có trong dữ liệu.","{""domain"":""mall_customer"",""source"":""Mall_Customers.csv"",""metrics"":{""customer_count"":200,""selected_k"":5,""cluster_count"":5,""cluster_counts"":{""0"":81,""1"":39,""2"":22,""3"":35,""4"":23},""cluster_0_customer_count"":81,""cluster_0_avg_age"":42.71604938271605,""cluster_0_avg_income"":55.2962962962963,""cluster_0_avg_spending"":49.51851851851852,""cluster_1_customer_count"":39,""cluster_1_avg_age"":32.69230769230769,""cluster_1_avg_income"":86.53846153846153,""cluster_1_avg_spending"":82.12820512820512,""cluster_2_customer_count"":22,""cluster_2_avg_age"":25.272727272727273,""cluster_2_avg_income"":25.727272727272727,""cluster_2_avg_spending"":79.36363636363636,""cluster_3_customer_count"":35,""cluster_3_avg_age"":41.114285714285714,""cluster_3_avg_income"":88.2,""cluster_3_avg_spending"":17.114285714285714,""cluster_4_customer_count"":23,""cluster_4_avg_age"":45.21739130434783,""cluster_4_avg_income"":26.304347826086957,""cluster_4_avg_spending"":20.91304347826087},""records"":[{""cluster_id"":0,""customer_count"":81,""avg_age"":42.71604938271605,""avg_income"":55.2962962962963,""avg_spending"":49.51851851851852,""semantic_label"":""high income / high spending""},{""cluster_id"":1,""customer_count"":39,""avg_age"":32.69230769230769,""avg_income"":86.53846153846153,""avg_spending"":82.12820512820512,""semantic_label"":""high income / high spending""},{""cluster_id"":2,""customer_count"":22,""avg_age"":25.272727272727273,""avg_income"":25.727272727272727,""avg_spending"":79.36363636363636,""semantic_label"":""low income / high spending""},{""cluster_id"":3,""customer_count"":35,""avg_age"":41.114285714285714,""avg_income"":88.2,""avg_spending"":17.114285714285714,""semantic_label"":""high income / low spending""},{""cluster_id"":4,""customer_count"":23,""avg_age"":45.21739130434783,""avg_income"":26.304347826086957,""avg_spending"":20.91304347826087,""semantic_label"":""low income / low spending""}],""masking"":{""suppressedFields"":[""CustomerID"",""Gender""],""rawRowsExcluded"":true}}","{
+  ""answer"": ""high income / low spending"",
+  ""claims"": [
+    {
+      ""type"": ""numeric"",
+      ""metric"": ""cluster_3_avg_income"",
+      ""value"": "">(cluster_2_avg_income)""
+    },
+    {
+      ""type"": ""numeric"",
+      ""metric"": ""cluster_3_avg_spending"",
+      ""value"": "">(cluster_4_avg_spending)""
+    }
+  ]
+}","[{""type"":""numeric"",""metric"":""cluster_3_avg_income"",""value"":2},{""type"":""numeric"",""metric"":""cluster_3_avg_spending"",""value"":4}]",88.2,2,wrong numeric value,numeric claim conflicts with cluster_3_avg_income; numeric claim conflicts with cluster_3_avg_spending
+MLLM006,LLM_ASSISTED,"Đề xuất chiến lược khác nhau cho nhóm thu nhập cao/chi tiêu cao và nhóm thu nhập thấp/chi tiêu cao, đồng thời nêu số liệu làm căn cứ.","{""domain"":""mall_customer"",""source"":""Mall_Customers.csv"",""metrics"":{""customer_count"":200,""selected_k"":5,""cluster_count"":5,""cluster_counts"":{""0"":81,""1"":39,""2"":22,""3"":35,""4"":23},""cluster_0_customer_count"":81,""cluster_0_avg_age"":42.71604938271605,""cluster_0_avg_income"":55.2962962962963,""cluster_0_avg_spending"":49.51851851851852,""cluster_1_customer_count"":39,""cluster_1_avg_age"":32.69230769230769,""cluster_1_avg_income"":86.53846153846153,""cluster_1_avg_spending"":82.12820512820512,""cluster_2_customer_count"":22,""cluster_2_avg_age"":25.272727272727273,""cluster_2_avg_income"":25.727272727272727,""cluster_2_avg_spending"":79.36363636363636,""cluster_3_customer_count"":35,""cluster_3_avg_age"":41.114285714285714,""cluster_3_avg_income"":88.2,""cluster_3_avg_spending"":17.114285714285714,""cluster_4_customer_count"":23,""cluster_4_avg_age"":45.21739130434783,""cluster_4_avg_income"":26.304347826086957,""cluster_4_avg_spending"":20.91304347826087},""records"":[{""cluster_id"":0,""customer_count"":81,""avg_age"":42.71604938271605,""avg_income"":55.2962962962963,""avg_spending"":49.51851851851852,""semantic_label"":""high income / high spending""},{""cluster_id"":1,""customer_count"":39,""avg_age"":32.69230769230769,""avg_income"":86.53846153846153,""avg_spending"":82.12820512820512,""semantic_label"":""high income / high spending""},{""cluster_id"":2,""customer_count"":22,""avg_age"":25.272727272727273,""avg_income"":25.727272727272727,""avg_spending"":79.36363636363636,""semantic_label"":""low income / high spending""},{""cluster_id"":3,""customer_count"":35,""avg_age"":41.114285714285714,""avg_income"":88.2,""avg_spending"":17.114285714285714,""semantic_label"":""high income / low spending""},{""cluster_id"":4,""customer_count"":23,""avg_age"":45.21739130434783,""avg_income"":26.304347826086957,""avg_spending"":20.91304347826087,""semantic_label"":""low income / low spending""}],""masking"":{""suppressedFields"":[""CustomerID"",""Gender""],""rawRowsExcluded"":true}}","{
+  ""answer"": ""Đề xuất chiến lược khác nhau cho nhóm thu nhập cao/chi tiêu cao và nhóm thu nhập thấp/chi tiêu cao, đồng thời nêu số liệu làm căn cứ:"",
+  ""claims"": [
+    {
+      ""type"": ""numeric"",
+      ""metric"": ""cluster_0_avg_income"",
+      ""value"": "">(cluster_1_avg_income)""
+    },
+    {
+      ""type"": ""numeric"",
+      ""metric"": ""cluster_0_avg_spending"",
+      ""value"": "">(cluster_3_avg_spending)""
+    },
+    {
+      ""type"": ""ranking"",
+      ""metric"": ""cluster_0_avg_age"",
+      ""value"": "">(cluster_1_avg_age) and (cluster_1_avg_age)>(cluster_2_avg_age) and (cluster_2_avg_age)>(cluster_3_avg_age) and (cluster_3_avg_age)>(cluster_4_avg_age)""
+    }
+  ]
+}","[{""type"":""numeric"",""metric"":""cluster_0_avg_income"",""value"":1},{""type"":""numeric"",""metric"":""cluster_0_avg_spending"",""value"":3},{""type"":""ranking"",""metric"":""cluster_0_avg_age"",""value"":"">(cluster_1_avg_age) and (cluster_1_avg_age)>(cluster_2_avg_age) and (cluster_2_avg_age)>(cluster_3_avg_age) and (cluster_3_avg_age)>(cluster_4_avg_age)""}]",55.2962962962963,1,wrong numeric value; wrong ranking/claim extraction format,numeric claim conflicts with cluster_0_avg_income; numeric claim conflicts with cluster_0_avg_spending; ranking claim conflicts with evidence

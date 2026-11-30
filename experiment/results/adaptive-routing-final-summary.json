@@ -1,0 +1,18 @@
+{
+  "v1": {
+    "stateOff": { "RULE": 9, "HYBRID": 17, "LLM_ASSISTED": 10 },
+    "stateOn": { "RULE": 9, "HYBRID": 17, "LLM_ASSISTED": 10 },
+    "divergence": 0,
+    "estimatedLlmCallsOff": 10,
+    "estimatedLlmCallsOn": 10
+  },
+  "v2ControlledWorkload": {
+    "empty": { "RULE": 9, "HYBRID": 17, "LLM_ASSISTED": 10 },
+    "normal": { "RULE": 9, "HYBRID": 17, "LLM_ASSISTED": 10 },
+    "degraded": { "RULE": 9, "HYBRID": 25, "LLM_ASSISTED": 2 },
+    "recovery": { "RULE": 9, "HYBRID": 17, "LLM_ASSISTED": 10 },
+    "stateDrivenChangesWhenDegraded": 8,
+    "stateDrivenChangesAfterRecovery": 0
+  },
+  "conclusion": "Trên RetailQA chính, khác biệt route chủ yếu đến từ semantic policy; RoutingState chưa tạo khác biệt trên workload tĩnh. Controlled V2 workload cho thấy route có thể thay đổi khi degraded và trở lại phân bố trước đó khi recovery; đây không phải accuracy measure."
+}

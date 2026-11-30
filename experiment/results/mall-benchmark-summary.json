@@ -1,0 +1,32 @@
+{
+  "total_queries": 13,
+  "ground_truth_resolved": 13,
+  "resolved": 13,
+  "unresolved": 0,
+  "coverage": 1.0,
+  "correct": 13,
+  "incorrect": 0,
+  "numerical_accuracy": 1.0,
+  "overall_success_rate": 1.0,
+  "mean_latency_ms": 2.3443153846153844,
+  "p50_latency_ms": 2.1022,
+  "p95_latency_ms": 3.3526999999999973,
+  "pass": 12,
+  "repair": 0,
+  "fail": 0,
+  "not_applicable": 1,
+  "unsupported_intent": 0,
+  "llm_not_configured": 0,
+  "intent_distribution": {
+    "mall_statistics": 5,
+    "mall_segmentation": 3,
+    "mall_ranking": 2,
+    "mall_comparison": 1,
+    "mall_analysis": 1,
+    "mall_validation": 1
+  },
+  "route_distribution": {
+    "RULE": 13
+  },
+  "expected_route_evaluation": "not computed because expectedRoute is null"
+}

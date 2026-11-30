@@ -1,0 +1,101 @@
+{
+  "beforeCalibrationEmpty": {
+    "RULE": 0,
+    "HYBRID": 0,
+    "LLM_ASSISTED": 36
+  },
+  "afterEmpty": {
+    "RULE": 9,
+    "HYBRID": 17,
+    "LLM_ASSISTED": 10
+  },
+  "phases": {
+    "EMPTY": {
+      "distribution": {
+        "RULE": 9,
+        "HYBRID": 17,
+        "LLM_ASSISTED": 10
+      },
+      "expectedDistribution": {
+        "RULE": 12,
+        "HYBRID": 16,
+        "LLM_ASSISTED": 8
+      },
+      "divergence": 3,
+      "routeIds": [
+        "Q002",
+        "Q023",
+        "Q024"
+      ]
+    },
+    "NORMAL": {
+      "distribution": {
+        "RULE": 9,
+        "HYBRID": 17,
+        "LLM_ASSISTED": 10
+      },
+      "expectedDistribution": {
+        "RULE": 12,
+        "HYBRID": 16,
+        "LLM_ASSISTED": 8
+      },
+      "divergence": 3,
+      "routeIds": [
+        "Q002",
+        "Q023",
+        "Q024"
+      ]
+    },
+    "DEGRADED": {
+      "distribution": {
+        "RULE": 9,
+        "HYBRID": 25,
+        "LLM_ASSISTED": 2
+      },
+      "expectedDistribution": {
+        "RULE": 12,
+        "HYBRID": 16,
+        "LLM_ASSISTED": 8
+      },
+      "divergence": 11,
+      "routeIds": [
+        "Q002",
+        "Q019",
+        "Q020",
+        "Q021",
+        "Q023",
+        "Q024",
+        "Q025",
+        "Q029",
+        "Q031",
+        "Q033",
+        "Q034"
+      ]
+    },
+    "RECOVERY": {
+      "distribution": {
+        "RULE": 9,
+        "HYBRID": 17,
+        "LLM_ASSISTED": 10
+      },
+      "expectedDistribution": {
+        "RULE": 12,
+        "HYBRID": 16,
+        "LLM_ASSISTED": 8
+      },
+      "divergence": 3,
+      "routeIds": [
+        "Q002",
+        "Q023",
+        "Q024"
+      ]
+    }
+  },
+  "semanticPriorChange": {
+    "lookupBonus": 0.08,
+    "evidenceBonus": 0.1,
+    "planningBonus": 0,
+    "operationalPenaltiesRemainActive": true
+  },
+  "stateDrivenDivergence": 8
+}

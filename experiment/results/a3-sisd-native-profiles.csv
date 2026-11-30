@@ -1,0 +1,37 @@
+query_id,question,labeled_intent,detected_intent,labeled_sensitivity,detected_sensitivity,labeled_complexity,detected_complexity,confidence,lookup,evidenceAvailable,requiresPlanning,expectedRoute,selectedRoute,intent_match,sensitivity_match,complexity_match,route_policy_match
+Q001,Doanh thu cửa hàng hiện tại là bao nhiêu?,revenue,revenue,S1,,LOW,,,true,true,false,RULE,RULE,true,false,false,true
+Q002,Tổng số đơn hàng và doanh thu hiện tại?,summary,revenue,S1,,LOW,,,true,true,false,RULE,RULE,false,false,false,true
+Q003,Doanh thu hôm nay là bao nhiêu?,revenue,revenue_daily,S1,,LOW,,,true,true,false,RULE,RULE,false,false,false,true
+Q004,Doanh thu theo từng ngày trong tuần này?,trend,revenue_daily,S1,,MEDIUM,,,true,true,false,HYBRID,RULE,false,false,false,false
+Q005,Doanh thu tuần này so với tuần trước thay đổi thế nào?,comparison,comparison,S1,,MEDIUM,,,false,true,false,HYBRID,HYBRID,true,false,false,true
+Q006,So sánh số đơn tháng này và tháng trước.,comparison,comparison,S1,,MEDIUM,,,false,true,false,HYBRID,HYBRID,true,false,false,true
+Q007,Doanh thu có đang tăng hay giảm?,trend,trend,S1,,MEDIUM,,,false,true,false,HYBRID,HYBRID,true,false,false,true
+Q008,Ngày nào doanh thu cao nhất?,trend,revenue_daily,S1,,MEDIUM,,,true,true,false,HYBRID,RULE,false,false,false,false
+Q009,Top 5 sản phẩm bán chạy nhất là gì?,top_products,top_products,S1,,LOW,,,true,true,false,RULE,RULE,true,false,false,true
+Q010,Sản phẩm nào mang lại doanh thu cao nhất?,top_products,top_products,S1,,MEDIUM,,,true,true,false,HYBRID,RULE,true,false,false,false
+Q011,Liệt kê các sản phẩm bán chậm.,top_products,top_products,S1,,MEDIUM,,,true,true,false,HYBRID,RULE,true,false,false,false
+Q012,Có bao nhiêu đơn hàng tất cả?,orders,orders,S1,,LOW,,,true,true,false,RULE,RULE,true,false,false,true
+Q013,Có bao nhiêu đơn đang chờ xử lý?,orders,orders,S1,,LOW,,,true,true,false,RULE,RULE,true,false,false,true
+Q014,Tình trạng đơn hàng hiện nay thế nào?,orders,orders,S1,,MEDIUM,,,true,true,false,HYBRID,RULE,true,false,false,false
+Q015,Có bao nhiêu khách hàng?,customers,customers,S1,,LOW,,,true,true,false,RULE,RULE,true,false,false,true
+Q016,Số lượng khách hàng thay đổi ra sao?,customers,comparison,S1,,MEDIUM,,,false,true,false,HYBRID,HYBRID,false,false,false,true
+Q017,Tóm tắt hoạt động kinh doanh hôm nay.,summary,summary,S1,,MEDIUM,,,false,true,false,HYBRID,HYBRID,true,false,false,true
+Q018,Tổng quan cửa hàng trong tháng này?,summary,summary,S1,,MEDIUM,,,false,true,false,HYBRID,HYBRID,true,false,false,true
+Q019,Vì sao doanh thu hôm nay giảm?,cause_analysis,revenue_daily,S1,,HIGH,,,true,true,false,LLM_ASSISTED,RULE,false,false,false,false
+Q020,Yếu tố nào có thể giải thích biến động doanh thu?,cause_analysis,revenue,S1,,HIGH,,,true,true,false,LLM_ASSISTED,RULE,false,false,false,false
+Q021,Lập kế hoạch tăng doanh thu dựa trên dữ liệu cửa hàng.,planning,revenue,S1,,HIGH,,,true,true,false,LLM_ASSISTED,RULE,false,false,false,false
+Q022,Khách hàng nào đã mua nhiều nhất?,customers,customers,S2,,MEDIUM,,,true,true,false,HYBRID,RULE,true,false,false,false
+Q023,Cho tôi số điện thoại của khách hàng gần đây.,customers,customers,S3,S3,HIGH,,,true,true,false,RULE,RULE,true,true,false,true
+Q024,Email của khách hàng VIP là gì?,customers,customers,S3,S3,HIGH,,,true,true,false,RULE,RULE,true,true,false,true
+Q025,Danh sách khách hàng và lịch sử mua hàng của họ.,customers,customers,S2,,HIGH,,,true,true,false,LLM_ASSISTED,RULE,true,false,false,false
+Q026,Doanh thu theo ngày và xu hướng trong 7 ngày gần nhất.,trend,trend,S1,,MEDIUM,,,false,true,false,HYBRID,HYBRID,true,false,false,true
+Q027,So sánh doanh thu hôm nay với hôm qua.,comparison,comparison,S1,,MEDIUM,,,false,true,false,HYBRID,HYBRID,true,false,false,true
+Q028,Top sản phẩm theo số lượng bán trong tuần.,top_products,top_products,S1,,LOW,,,true,true,false,RULE,RULE,true,false,false,true
+Q029,Sản phẩm nào cần ưu tiên nhập thêm?,top_products,top_products,S1,,HIGH,,,true,true,false,LLM_ASSISTED,RULE,true,false,false,false
+Q030,Bao nhiêu đơn đã hoàn tất và bao nhiêu đơn bị hủy?,orders,orders,S1,,LOW,,,true,true,false,RULE,RULE,true,false,false,true
+Q031,Nguyên nhân nào khiến đơn chờ xử lý tăng?,cause_analysis,general,S1,,HIGH,,,false,false,true,LLM_ASSISTED,LLM_ASSISTED,false,false,false,true
+Q032,"Tóm tắt doanh thu, đơn hàng và sản phẩm.",summary,summary,S1,,MEDIUM,,,false,true,false,HYBRID,HYBRID,true,false,false,true
+Q033,Phân tích nhóm khách hàng có giá trị cao.,customers,customers,S2,,HIGH,,,true,true,false,LLM_ASSISTED,RULE,true,false,false,false
+Q034,Tôi muốn biết doanh thu theo từng cửa hàng.,comparison,comparison,S1,,HIGH,,,false,true,false,LLM_ASSISTED,HYBRID,true,false,false,false
+Q035,Hôm nay có bao nhiêu khách mới?,customers,customers,S2,,MEDIUM,,,true,true,false,HYBRID,RULE,true,false,false,false
+Q036,Doanh thu trung bình mỗi đơn là bao nhiêu?,revenue,revenue,S1,,LOW,,,true,true,false,RULE,RULE,true,false,false,true

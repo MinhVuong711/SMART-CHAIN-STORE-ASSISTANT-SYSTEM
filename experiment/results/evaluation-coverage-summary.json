@@ -1,0 +1,1094 @@
+{
+  "generatedAt": "2026-11-05T09:37:17.915Z",
+  "totalQuestions": 36,
+  "metrics": [
+    {
+      "mode": "RULE_ONLY",
+      "total": 36,
+      "valid": 36,
+      "correct": 27,
+      "incorrect": 4,
+      "null": 5,
+      "evaluable": 31,
+      "correctOverTotal": 0.75,
+      "evaluableCoverage": 0.8611111111111112,
+      "accuracyOnEvaluable": 0.8709677419354839,
+      "llmCalls": 0,
+      "llmCallRate": 0,
+      "selectedRoutes": {
+        "RULE": 36
+      },
+      "latency": {
+        "avg": 899.25,
+        "p50": 101,
+        "p95": 4043
+      },
+      "inputTokensTotal": 0,
+      "inputTokensAvg": 0,
+      "outputTokensTotal": 0,
+      "outputTokensAvg": 0,
+      "nullReasons": [
+        {
+          "mode": "RULE_ONLY",
+          "reason": "UNKNOWN",
+          "count": 5,
+          "queryIds": [
+            "Q014",
+            "Q017",
+            "Q018",
+            "Q030",
+            "Q032"
+          ]
+        }
+      ],
+      "intent": [
+        {
+          "intent": "cause_analysis",
+          "total": 3,
+          "true": 3,
+          "false": 0,
+          "null": 0,
+          "evaluable": 3
+        },
+        {
+          "intent": "comparison",
+          "total": 4,
+          "true": 4,
+          "false": 0,
+          "null": 0,
+          "evaluable": 4
+        },
+        {
+          "intent": "customers",
+          "total": 8,
+          "true": 6,
+          "false": 2,
+          "null": 0,
+          "evaluable": 8
+        },
+        {
+          "intent": "orders",
+          "total": 4,
+          "true": 2,
+          "false": 0,
+          "null": 2,
+          "evaluable": 2
+        },
+        {
+          "intent": "planning",
+          "total": 1,
+          "true": 1,
+          "false": 0,
+          "null": 0,
+          "evaluable": 1
+        },
+        {
+          "intent": "revenue",
+          "total": 3,
+          "true": 3,
+          "false": 0,
+          "null": 0,
+          "evaluable": 3
+        },
+        {
+          "intent": "summary",
+          "total": 4,
+          "true": 1,
+          "false": 0,
+          "null": 3,
+          "evaluable": 1
+        },
+        {
+          "intent": "top_products",
+          "total": 5,
+          "true": 5,
+          "false": 0,
+          "null": 0,
+          "evaluable": 5
+        },
+        {
+          "intent": "trend",
+          "total": 4,
+          "true": 2,
+          "false": 2,
+          "null": 0,
+          "evaluable": 4
+        }
+      ],
+      "factualFails": [
+        {
+          "queryId": "Q007",
+          "intent": "trend",
+          "route": "RULE",
+          "reanchorStatus": null,
+          "evaluationReason": "NON_DETERMINISTIC",
+          "type": "trend"
+        },
+        {
+          "queryId": "Q008",
+          "intent": "trend",
+          "route": "RULE",
+          "reanchorStatus": null,
+          "evaluationReason": "NON_DETERMINISTIC",
+          "type": "ranking"
+        },
+        {
+          "queryId": "Q016",
+          "intent": "customers",
+          "route": "RULE",
+          "reanchorStatus": null,
+          "evaluationReason": "NON_DETERMINISTIC",
+          "type": "trend"
+        },
+        {
+          "queryId": "Q033",
+          "intent": "customers",
+          "route": "RULE",
+          "reanchorStatus": null,
+          "evaluationReason": "NON_DETERMINISTIC",
+          "type": "evidence"
+        }
+      ],
+      "reanchoring": {
+        "raw": {
+          "PASS": 0,
+          "REPAIR": 0,
+          "FAIL": 0,
+          "null": 36
+        },
+        "reevaluated": {
+          "PASS": 0,
+          "REPAIR": 0,
+          "FAIL": 0,
+          "null": 36
+        }
+      },
+      "rawRecords": 36
+    },
+    {
+      "mode": "STATIC_HYBRID",
+      "total": 36,
+      "valid": 36,
+      "correct": 17,
+      "incorrect": 3,
+      "null": 16,
+      "evaluable": 20,
+      "correctOverTotal": 0.4722222222222222,
+      "evaluableCoverage": 0.5555555555555556,
+      "accuracyOnEvaluable": 0.85,
+      "llmCalls": 28,
+      "llmCallRate": 0.7777777777777778,
+      "selectedRoutes": {
+        "RULE": 8,
+        "HYBRID": 18,
+        "LLM_ASSISTED": 10
+      },
+      "latency": {
+        "avg": 4848.5,
+        "p50": 3407,
+        "p95": 13427
+      },
+      "inputTokensTotal": 123360,
+      "inputTokensAvg": 4405.714285714285,
+      "outputTokensTotal": 3691,
+      "outputTokensAvg": 131.82142857142858,
+      "nullReasons": [
+        {
+          "mode": "STATIC_HYBRID",
+          "reason": "NON_DETERMINISTIC",
+          "count": 8,
+          "queryIds": [
+            "Q005",
+            "Q007",
+            "Q008",
+            "Q014",
+            "Q017",
+            "Q018",
+            "Q032",
+            "Q029"
+          ]
+        },
+        {
+          "mode": "STATIC_HYBRID",
+          "reason": "missing claim",
+          "count": 1,
+          "queryIds": [
+            "Q016"
+          ]
+        },
+        {
+          "mode": "STATIC_HYBRID",
+          "reason": "cause_analysis",
+          "count": 3,
+          "queryIds": [
+            "Q019",
+            "Q020",
+            "Q031"
+          ]
+        },
+        {
+          "mode": "STATIC_HYBRID",
+          "reason": "planning/qualitative",
+          "count": 1,
+          "queryIds": [
+            "Q021"
+          ]
+        },
+        {
+          "mode": "STATIC_HYBRID",
+          "reason": "UNKNOWN",
+          "count": 1,
+          "queryIds": [
+            "Q030"
+          ]
+        },
+        {
+          "mode": "STATIC_HYBRID",
+          "reason": "unverifiable metric",
+          "count": 2,
+          "queryIds": [
+            "Q023",
+            "Q024"
+          ]
+        }
+      ],
+      "intent": [
+        {
+          "intent": "cause_analysis",
+          "total": 3,
+          "true": 0,
+          "false": 0,
+          "null": 3,
+          "evaluable": 0
+        },
+        {
+          "intent": "comparison",
+          "total": 4,
+          "true": 3,
+          "false": 0,
+          "null": 1,
+          "evaluable": 3
+        },
+        {
+          "intent": "customers",
+          "total": 8,
+          "true": 4,
+          "false": 1,
+          "null": 3,
+          "evaluable": 5
+        },
+        {
+          "intent": "orders",
+          "total": 4,
+          "true": 2,
+          "false": 0,
+          "null": 2,
+          "evaluable": 2
+        },
+        {
+          "intent": "planning",
+          "total": 1,
+          "true": 0,
+          "false": 0,
+          "null": 1,
+          "evaluable": 0
+        },
+        {
+          "intent": "revenue",
+          "total": 3,
+          "true": 3,
+          "false": 0,
+          "null": 0,
+          "evaluable": 3
+        },
+        {
+          "intent": "summary",
+          "total": 4,
+          "true": 1,
+          "false": 0,
+          "null": 3,
+          "evaluable": 1
+        },
+        {
+          "intent": "top_products",
+          "total": 5,
+          "true": 3,
+          "false": 1,
+          "null": 1,
+          "evaluable": 4
+        },
+        {
+          "intent": "trend",
+          "total": 4,
+          "true": 1,
+          "false": 1,
+          "null": 2,
+          "evaluable": 2
+        }
+      ],
+      "factualFails": [
+        {
+          "queryId": "Q004",
+          "intent": "trend",
+          "route": "HYBRID",
+          "reanchorStatus": "FAIL",
+          "evaluationReason": "structured numeric claim",
+          "type": "trend"
+        },
+        {
+          "queryId": "Q010",
+          "intent": "top_products",
+          "route": "HYBRID",
+          "reanchorStatus": "FAIL",
+          "evaluationReason": "structured ranking top entity mismatch",
+          "type": "ranking"
+        },
+        {
+          "queryId": "Q025",
+          "intent": "customers",
+          "route": "LLM_ASSISTED",
+          "reanchorStatus": "FAIL",
+          "evaluationReason": "supporting metric customer_records_truncated",
+          "type": "records"
+        }
+      ],
+      "reanchoring": {
+        "raw": {
+          "PASS": 7,
+          "REPAIR": 2,
+          "FAIL": 19,
+          "null": 8
+        },
+        "reevaluated": {
+          "PASS": 7,
+          "REPAIR": 2,
+          "FAIL": 19,
+          "null": 8
+        }
+      },
+      "rawRecords": 47
+    },
+    {
+      "mode": "ADAPTIVE_RULE_LLM",
+      "total": 36,
+      "valid": 36,
+      "correct": 20,
+      "incorrect": 1,
+      "null": 15,
+      "evaluable": 21,
+      "correctOverTotal": 0.5555555555555556,
+      "evaluableCoverage": 0.5833333333333334,
+      "accuracyOnEvaluable": 0.9523809523809523,
+      "llmCalls": 24,
+      "llmCallRate": 0.6666666666666666,
+      "selectedRoutes": {
+        "RULE": 12,
+        "HYBRID": 16,
+        "LLM_ASSISTED": 8
+      },
+      "latency": {
+        "avg": 7491.166666666667,
+        "p50": 3806,
+        "p95": 43916
+      },
+      "inputTokensTotal": 159005,
+      "inputTokensAvg": 6625.208333333333,
+      "outputTokensTotal": 3295,
+      "outputTokensAvg": 137.29166666666666,
+      "nullReasons": [
+        {
+          "mode": "ADAPTIVE_RULE_LLM",
+          "reason": "NON_DETERMINISTIC",
+          "count": 9,
+          "queryIds": [
+            "Q004",
+            "Q007",
+            "Q008",
+            "Q011",
+            "Q014",
+            "Q017",
+            "Q018",
+            "Q029",
+            "Q032"
+          ]
+        },
+        {
+          "mode": "ADAPTIVE_RULE_LLM",
+          "reason": "UNKNOWN",
+          "count": 2,
+          "queryIds": [
+            "Q010",
+            "Q030"
+          ]
+        },
+        {
+          "mode": "ADAPTIVE_RULE_LLM",
+          "reason": "cause_analysis",
+          "count": 3,
+          "queryIds": [
+            "Q019",
+            "Q020",
+            "Q031"
+          ]
+        },
+        {
+          "mode": "ADAPTIVE_RULE_LLM",
+          "reason": "planning/qualitative",
+          "count": 1,
+          "queryIds": [
+            "Q021"
+          ]
+        }
+      ],
+      "intent": [
+        {
+          "intent": "cause_analysis",
+          "total": 3,
+          "true": 0,
+          "false": 0,
+          "null": 3,
+          "evaluable": 0
+        },
+        {
+          "intent": "comparison",
+          "total": 4,
+          "true": 4,
+          "false": 0,
+          "null": 0,
+          "evaluable": 4
+        },
+        {
+          "intent": "customers",
+          "total": 8,
+          "true": 7,
+          "false": 1,
+          "null": 0,
+          "evaluable": 8
+        },
+        {
+          "intent": "orders",
+          "total": 4,
+          "true": 2,
+          "false": 0,
+          "null": 2,
+          "evaluable": 2
+        },
+        {
+          "intent": "planning",
+          "total": 1,
+          "true": 0,
+          "false": 0,
+          "null": 1,
+          "evaluable": 0
+        },
+        {
+          "intent": "revenue",
+          "total": 3,
+          "true": 3,
+          "false": 0,
+          "null": 0,
+          "evaluable": 3
+        },
+        {
+          "intent": "summary",
+          "total": 4,
+          "true": 1,
+          "false": 0,
+          "null": 3,
+          "evaluable": 1
+        },
+        {
+          "intent": "top_products",
+          "total": 5,
+          "true": 2,
+          "false": 0,
+          "null": 3,
+          "evaluable": 2
+        },
+        {
+          "intent": "trend",
+          "total": 4,
+          "true": 1,
+          "false": 0,
+          "null": 3,
+          "evaluable": 1
+        }
+      ],
+      "factualFails": [
+        {
+          "queryId": "Q025",
+          "intent": "customers",
+          "route": "LLM_ASSISTED",
+          "reanchorStatus": "FAIL",
+          "evaluationReason": "supporting metric customer_records_truncated",
+          "type": "records"
+        }
+      ],
+      "reanchoring": {
+        "raw": {
+          "PASS": 5,
+          "REPAIR": 2,
+          "FAIL": 17,
+          "null": 12
+        },
+        "reevaluated": {
+          "PASS": 6,
+          "REPAIR": 2,
+          "FAIL": 16,
+          "null": 12
+        }
+      },
+      "rawRecords": 60
+    }
+  ],
+  "nullAnalysis": [
+    {
+      "mode": "RULE_ONLY",
+      "reason": "UNKNOWN",
+      "count": 5,
+      "queryIds": [
+        "Q014",
+        "Q017",
+        "Q018",
+        "Q030",
+        "Q032"
+      ]
+    },
+    {
+      "mode": "STATIC_HYBRID",
+      "reason": "NON_DETERMINISTIC",
+      "count": 8,
+      "queryIds": [
+        "Q005",
+        "Q007",
+        "Q008",
+        "Q014",
+        "Q017",
+        "Q018",
+        "Q032",
+        "Q029"
+      ]
+    },
+    {
+      "mode": "STATIC_HYBRID",
+      "reason": "missing claim",
+      "count": 1,
+      "queryIds": [
+        "Q016"
+      ]
+    },
+    {
+      "mode": "STATIC_HYBRID",
+      "reason": "cause_analysis",
+      "count": 3,
+      "queryIds": [
+        "Q019",
+        "Q020",
+        "Q031"
+      ]
+    },
+    {
+      "mode": "STATIC_HYBRID",
+      "reason": "planning/qualitative",
+      "count": 1,
+      "queryIds": [
+        "Q021"
+      ]
+    },
+    {
+      "mode": "STATIC_HYBRID",
+      "reason": "UNKNOWN",
+      "count": 1,
+      "queryIds": [
+        "Q030"
+      ]
+    },
+    {
+      "mode": "STATIC_HYBRID",
+      "reason": "unverifiable metric",
+      "count": 2,
+      "queryIds": [
+        "Q023",
+        "Q024"
+      ]
+    },
+    {
+      "mode": "ADAPTIVE_RULE_LLM",
+      "reason": "NON_DETERMINISTIC",
+      "count": 9,
+      "queryIds": [
+        "Q004",
+        "Q007",
+        "Q008",
+        "Q011",
+        "Q014",
+        "Q017",
+        "Q018",
+        "Q029",
+        "Q032"
+      ]
+    },
+    {
+      "mode": "ADAPTIVE_RULE_LLM",
+      "reason": "UNKNOWN",
+      "count": 2,
+      "queryIds": [
+        "Q010",
+        "Q030"
+      ]
+    },
+    {
+      "mode": "ADAPTIVE_RULE_LLM",
+      "reason": "cause_analysis",
+      "count": 3,
+      "queryIds": [
+        "Q019",
+        "Q020",
+        "Q031"
+      ]
+    },
+    {
+      "mode": "ADAPTIVE_RULE_LLM",
+      "reason": "planning/qualitative",
+      "count": 1,
+      "queryIds": [
+        "Q021"
+      ]
+    }
+  ],
+  "intentAnalysis": [
+    {
+      "mode": "RULE_ONLY",
+      "intent": "cause_analysis",
+      "total": 3,
+      "true": 3,
+      "false": 0,
+      "null": 0,
+      "evaluable": 3
+    },
+    {
+      "mode": "RULE_ONLY",
+      "intent": "comparison",
+      "total": 4,
+      "true": 4,
+      "false": 0,
+      "null": 0,
+      "evaluable": 4
+    },
+    {
+      "mode": "RULE_ONLY",
+      "intent": "customers",
+      "total": 8,
+      "true": 6,
+      "false": 2,
+      "null": 0,
+      "evaluable": 8
+    },
+    {
+      "mode": "RULE_ONLY",
+      "intent": "orders",
+      "total": 4,
+      "true": 2,
+      "false": 0,
+      "null": 2,
+      "evaluable": 2
+    },
+    {
+      "mode": "RULE_ONLY",
+      "intent": "planning",
+      "total": 1,
+      "true": 1,
+      "false": 0,
+      "null": 0,
+      "evaluable": 1
+    },
+    {
+      "mode": "RULE_ONLY",
+      "intent": "revenue",
+      "total": 3,
+      "true": 3,
+      "false": 0,
+      "null": 0,
+      "evaluable": 3
+    },
+    {
+      "mode": "RULE_ONLY",
+      "intent": "summary",
+      "total": 4,
+      "true": 1,
+      "false": 0,
+      "null": 3,
+      "evaluable": 1
+    },
+    {
+      "mode": "RULE_ONLY",
+      "intent": "top_products",
+      "total": 5,
+      "true": 5,
+      "false": 0,
+      "null": 0,
+      "evaluable": 5
+    },
+    {
+      "mode": "RULE_ONLY",
+      "intent": "trend",
+      "total": 4,
+      "true": 2,
+      "false": 2,
+      "null": 0,
+      "evaluable": 4
+    },
+    {
+      "mode": "STATIC_HYBRID",
+      "intent": "cause_analysis",
+      "total": 3,
+      "true": 0,
+      "false": 0,
+      "null": 3,
+      "evaluable": 0
+    },
+    {
+      "mode": "STATIC_HYBRID",
+      "intent": "comparison",
+      "total": 4,
+      "true": 3,
+      "false": 0,
+      "null": 1,
+      "evaluable": 3
+    },
+    {
+      "mode": "STATIC_HYBRID",
+      "intent": "customers",
+      "total": 8,
+      "true": 4,
+      "false": 1,
+      "null": 3,
+      "evaluable": 5
+    },
+    {
+      "mode": "STATIC_HYBRID",
+      "intent": "orders",
+      "total": 4,
+      "true": 2,
+      "false": 0,
+      "null": 2,
+      "evaluable": 2
+    },
+    {
+      "mode": "STATIC_HYBRID",
+      "intent": "planning",
+      "total": 1,
+      "true": 0,
+      "false": 0,
+      "null": 1,
+      "evaluable": 0
+    },
+    {
+      "mode": "STATIC_HYBRID",
+      "intent": "revenue",
+      "total": 3,
+      "true": 3,
+      "false": 0,
+      "null": 0,
+      "evaluable": 3
+    },
+    {
+      "mode": "STATIC_HYBRID",
+      "intent": "summary",
+      "total": 4,
+      "true": 1,
+      "false": 0,
+      "null": 3,
+      "evaluable": 1
+    },
+    {
+      "mode": "STATIC_HYBRID",
+      "intent": "top_products",
+      "total": 5,
+      "true": 3,
+      "false": 1,
+      "null": 1,
+      "evaluable": 4
+    },
+    {
+      "mode": "STATIC_HYBRID",
+      "intent": "trend",
+      "total": 4,
+      "true": 1,
+      "false": 1,
+      "null": 2,
+      "evaluable": 2
+    },
+    {
+      "mode": "ADAPTIVE_RULE_LLM",
+      "intent": "cause_analysis",
+      "total": 3,
+      "true": 0,
+      "false": 0,
+      "null": 3,
+      "evaluable": 0
+    },
+    {
+      "mode": "ADAPTIVE_RULE_LLM",
+      "intent": "comparison",
+      "total": 4,
+      "true": 4,
+      "false": 0,
+      "null": 0,
+      "evaluable": 4
+    },
+    {
+      "mode": "ADAPTIVE_RULE_LLM",
+      "intent": "customers",
+      "total": 8,
+      "true": 7,
+      "false": 1,
+      "null": 0,
+      "evaluable": 8
+    },
+    {
+      "mode": "ADAPTIVE_RULE_LLM",
+      "intent": "orders",
+      "total": 4,
+      "true": 2,
+      "false": 0,
+      "null": 2,
+      "evaluable": 2
+    },
+    {
+      "mode": "ADAPTIVE_RULE_LLM",
+      "intent": "planning",
+      "total": 1,
+      "true": 0,
+      "false": 0,
+      "null": 1,
+      "evaluable": 0
+    },
+    {
+      "mode": "ADAPTIVE_RULE_LLM",
+      "intent": "revenue",
+      "total": 3,
+      "true": 3,
+      "false": 0,
+      "null": 0,
+      "evaluable": 3
+    },
+    {
+      "mode": "ADAPTIVE_RULE_LLM",
+      "intent": "summary",
+      "total": 4,
+      "true": 1,
+      "false": 0,
+      "null": 3,
+      "evaluable": 1
+    },
+    {
+      "mode": "ADAPTIVE_RULE_LLM",
+      "intent": "top_products",
+      "total": 5,
+      "true": 2,
+      "false": 0,
+      "null": 3,
+      "evaluable": 2
+    },
+    {
+      "mode": "ADAPTIVE_RULE_LLM",
+      "intent": "trend",
+      "total": 4,
+      "true": 1,
+      "false": 0,
+      "null": 3,
+      "evaluable": 1
+    }
+  ],
+  "commonEvaluableSet": {
+    "count": 17,
+    "queryIds": [
+      "Q001",
+      "Q002",
+      "Q003",
+      "Q006",
+      "Q009",
+      "Q012",
+      "Q013",
+      "Q015",
+      "Q022",
+      "Q025",
+      "Q026",
+      "Q027",
+      "Q028",
+      "Q033",
+      "Q034",
+      "Q035",
+      "Q036"
+    ],
+    "comparison": [
+      {
+        "mode": "RULE_ONLY",
+        "commonSetSize": 17,
+        "correct": 16,
+        "incorrect": 1,
+        "accuracy": 0.9411764705882353
+      },
+      {
+        "mode": "STATIC_HYBRID",
+        "commonSetSize": 17,
+        "correct": 16,
+        "incorrect": 1,
+        "accuracy": 0.9411764705882353
+      },
+      {
+        "mode": "ADAPTIVE_RULE_LLM",
+        "commonSetSize": 17,
+        "correct": 16,
+        "incorrect": 1,
+        "accuracy": 0.9411764705882353
+      }
+    ]
+  },
+  "routeMatch": [
+    {
+      "mode": "RULE_ONLY",
+      "expectedRouteMatch": 12,
+      "selectedRouteDistribution": {
+        "RULE": 36
+      }
+    },
+    {
+      "mode": "STATIC_HYBRID",
+      "expectedRouteMatch": 32,
+      "selectedRouteDistribution": {
+        "RULE": 8,
+        "HYBRID": 18,
+        "LLM_ASSISTED": 10
+      }
+    },
+    {
+      "mode": "ADAPTIVE_RULE_LLM",
+      "expectedRouteMatch": 36,
+      "selectedRouteDistribution": {
+        "RULE": 12,
+        "HYBRID": 16,
+        "LLM_ASSISTED": 8
+      }
+    }
+  ],
+  "discrepancies": [],
+  "reanchoring": {
+    "RULE_ONLY": {
+      "raw": {
+        "PASS": 0,
+        "REPAIR": 0,
+        "FAIL": 0,
+        "null": 36
+      },
+      "reevaluated": {
+        "PASS": 0,
+        "REPAIR": 0,
+        "FAIL": 0,
+        "null": 36
+      }
+    },
+    "STATIC_HYBRID": {
+      "raw": {
+        "PASS": 7,
+        "REPAIR": 2,
+        "FAIL": 19,
+        "null": 8
+      },
+      "reevaluated": {
+        "PASS": 7,
+        "REPAIR": 2,
+        "FAIL": 19,
+        "null": 8
+      }
+    },
+    "ADAPTIVE_RULE_LLM": {
+      "raw": {
+        "PASS": 5,
+        "REPAIR": 2,
+        "FAIL": 17,
+        "null": 12
+      },
+      "reevaluated": {
+        "PASS": 6,
+        "REPAIR": 2,
+        "FAIL": 16,
+        "null": 12
+      }
+    }
+  },
+  "factualFails": {
+    "RULE_ONLY": [
+      {
+        "queryId": "Q007",
+        "intent": "trend",
+        "route": "RULE",
+        "reanchorStatus": null,
+        "evaluationReason": "NON_DETERMINISTIC",
+        "type": "trend"
+      },
+      {
+        "queryId": "Q008",
+        "intent": "trend",
+        "route": "RULE",
+        "reanchorStatus": null,
+        "evaluationReason": "NON_DETERMINISTIC",
+        "type": "ranking"
+      },
+      {
+        "queryId": "Q016",
+        "intent": "customers",
+        "route": "RULE",
+        "reanchorStatus": null,
+        "evaluationReason": "NON_DETERMINISTIC",
+        "type": "trend"
+      },
+      {
+        "queryId": "Q033",
+        "intent": "customers",
+        "route": "RULE",
+        "reanchorStatus": null,
+        "evaluationReason": "NON_DETERMINISTIC",
+        "type": "evidence"
+      }
+    ],
+    "STATIC_HYBRID": [
+      {
+        "queryId": "Q004",
+        "intent": "trend",
+        "route": "HYBRID",
+        "reanchorStatus": "FAIL",
+        "evaluationReason": "structured numeric claim",
+        "type": "trend"
+      },
+      {
+        "queryId": "Q010",
+        "intent": "top_products",
+        "route": "HYBRID",
+        "reanchorStatus": "FAIL",
+        "evaluationReason": "structured ranking top entity mismatch",
+        "type": "ranking"
+      },
+      {
+        "queryId": "Q025",
+        "intent": "customers",
+        "route": "LLM_ASSISTED",
+        "reanchorStatus": "FAIL",
+        "evaluationReason": "supporting metric customer_records_truncated",
+        "type": "records"
+      }
+    ],
+    "ADAPTIVE_RULE_LLM": [
+      {
+        "queryId": "Q025",
+        "intent": "customers",
+        "route": "LLM_ASSISTED",
+        "reanchorStatus": "FAIL",
+        "evaluationReason": "supporting metric customer_records_truncated",
+        "type": "records"
+      }
+    ]
+  },
+  "thesisParagraph": "Độ chính xác được báo cáo cùng tỷ lệ bao phủ đánh giá vì không phải mọi câu hỏi đều quy về một nhãn đúng/sai tự động. Vì vậy, nghiên cứu trình bày đồng thời số câu đúng trên tổng 36 câu, số câu đánh giá được và độ chính xác trên tập đánh giá được; so sánh trực tiếp sử dụng thêm tập câu hỏi cùng đánh giá được ở tất cả cấu hình để giảm sai lệch do mẫu số khác nhau."
+}

@@ -1,0 +1,14 @@
+{
+  "source": "experiment/results/adaptive-full-v4.jsonl",
+  "records": 36,
+  "methodCanonical": "nearest-rank equivalent: sorted[Math.ceil(n*p)-1]",
+  "meanMs": 7491.166666666667,
+  "medianMs": 3806,
+  "p90Ms": 14873,
+  "p95CanonicalMs": 43916,
+  "p95NearestRankMs": 43916,
+  "p95LinearMs": 27169.25,
+  "p99Ms": 49816,
+  "maxMs": 49816,
+  "note": "Canonical benchmark p95 uses the runner nearest-rank convention; linear interpolation is reported for audit only and does not replace the frozen value."
+}

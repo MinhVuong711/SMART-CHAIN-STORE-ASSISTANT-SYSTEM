@@ -1,0 +1,137 @@
+{
+  "dataset": "Mall_Customers.csv",
+  "queries": [
+    {
+      "id": "MLLM001",
+      "question": "Giải thích sự khác biệt giữa nhóm thu nhập cao/chi tiêu cao và nhóm thu nhập cao/chi tiêu thấp dựa trên số liệu phân cụm.",
+      "intent": "mall_explanation",
+      "groundTruth": null,
+      "queryProfile": {
+        "domain": "mall_customer",
+        "sensitivity": "S1",
+        "complexity": "MEDIUM",
+        "relatedDomains": [
+          "mall_customer"
+        ],
+        "confidence": 0.95,
+        "lookup": false,
+        "evidenceAvailable": true,
+        "requiresPlanning": false,
+        "objectives": [
+          "customer_synthesis",
+          "mall_customer"
+        ]
+      }
+    },
+    {
+      "id": "MLLM002",
+      "question": "Dựa trên profile các cụm, giải thích vì sao nhóm thu nhập thấp nhưng chi tiêu cao khác nhóm thu nhập thấp và chi tiêu thấp.",
+      "intent": "mall_explanation",
+      "groundTruth": null,
+      "queryProfile": {
+        "domain": "mall_customer",
+        "sensitivity": "S1",
+        "complexity": "MEDIUM",
+        "relatedDomains": [
+          "mall_customer"
+        ],
+        "confidence": 0.95,
+        "lookup": false,
+        "evidenceAvailable": true,
+        "requiresPlanning": false,
+        "objectives": [
+          "customer_synthesis",
+          "mall_customer"
+        ]
+      }
+    },
+    {
+      "id": "MLLM003",
+      "question": "Phân tích hai cụm có mức chi tiêu trung bình cao nhất và nêu điểm khác biệt chính dựa trên thu nhập, tuổi và quy mô cụm.",
+      "intent": "mall_explanation",
+      "groundTruth": null,
+      "queryProfile": {
+        "domain": "mall_customer",
+        "sensitivity": "S1",
+        "complexity": "MEDIUM",
+        "relatedDomains": [
+          "mall_customer"
+        ],
+        "confidence": 0.95,
+        "lookup": false,
+        "evidenceAvailable": true,
+        "requiresPlanning": false,
+        "objectives": [
+          "customer_synthesis",
+          "mall_customer"
+        ]
+      }
+    },
+    {
+      "id": "MLLM004",
+      "question": "Đề xuất thứ tự ưu tiên các nhóm khách hàng cho một chiến dịch marketing, dựa trên thu nhập, mức chi tiêu và quy mô cụm.",
+      "intent": "mall_planning",
+      "groundTruth": null,
+      "queryProfile": {
+        "domain": "mall_customer",
+        "sensitivity": "S1",
+        "complexity": "HIGH",
+        "relatedDomains": [
+          "mall_customer"
+        ],
+        "confidence": 0.95,
+        "lookup": false,
+        "evidenceAvailable": true,
+        "requiresPlanning": true,
+        "objectives": [
+          "customer_synthesis",
+          "mall_customer"
+        ]
+      }
+    },
+    {
+      "id": "MLLM005",
+      "question": "Lập kế hoạch tiếp cận nhóm thu nhập cao nhưng chi tiêu thấp để tăng khả năng mua sắm, chỉ sử dụng các đặc điểm có trong dữ liệu.",
+      "intent": "mall_planning",
+      "groundTruth": null,
+      "queryProfile": {
+        "domain": "mall_customer",
+        "sensitivity": "S1",
+        "complexity": "HIGH",
+        "relatedDomains": [
+          "mall_customer"
+        ],
+        "confidence": 0.95,
+        "lookup": false,
+        "evidenceAvailable": true,
+        "requiresPlanning": true,
+        "objectives": [
+          "customer_synthesis",
+          "mall_customer"
+        ]
+      }
+    },
+    {
+      "id": "MLLM006",
+      "question": "Đề xuất chiến lược khác nhau cho nhóm thu nhập cao/chi tiêu cao và nhóm thu nhập thấp/chi tiêu cao, đồng thời nêu số liệu làm căn cứ.",
+      "intent": "mall_planning",
+      "groundTruth": null,
+      "queryProfile": {
+        "domain": "mall_customer",
+        "sensitivity": "S1",
+        "complexity": "HIGH",
+        "relatedDomains": [
+          "mall_customer"
+        ],
+        "confidence": 0.95,
+        "lookup": false,
+        "evidenceAvailable": true,
+        "requiresPlanning": true,
+        "objectives": [
+          "customer_synthesis",
+          "mall_customer"
+        ]
+      }
+    }
+  ]
+}

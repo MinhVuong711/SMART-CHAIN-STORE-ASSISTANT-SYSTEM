@@ -1,0 +1,6511 @@
+{
+  "experimentType": "Adaptive Router V2 sensitivity / threshold experiment",
+  "factualAnswersExecuted": false,
+  "frozenConfig": {
+    "weights": {
+      "Q": 0.3,
+      "L": 0.15,
+      "C": 0.15,
+      "P": 0.15,
+      "G": 0.25
+    },
+    "semanticPrior": {
+      "lookup": {
+        "RULE": {
+          "Q": 0.12,
+          "G": 0.08,
+          "L": -0.15,
+          "C": -0.15,
+          "P": -0.2
+        },
+        "HYBRID": {
+          "Q": -0.06
+        },
+        "LLM_ASSISTED": {
+          "Q": -0.12,
+          "G": -0.12
+        }
+      },
+      "evidenceAvailable": {
+        "HYBRID": {
+          "Q": 0.08,
+          "G": 0.06
+        }
+      },
+      "planning": {
+        "LLM_ASSISTED": {
+          "Q": 0.08,
+          "G": 0.01
+        },
+        "RULE": {
+          "Q": -0.1
+        }
+      },
+      "sensitive": {
+        "LLM_ASSISTED": {
+          "P": 0.2
+        },
+        "HYBRID": {
+          "P": 0.08
+        }
+      }
+    },
+    "latencyLevelsMs": [
+      100,
+      500,
+      1000,
+      2000,
+      5000,
+      10000
+    ],
+    "failureRates": [
+      0,
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      1
+    ],
+    "latencyPenalty": "L += min(0.2, avgLatencyMs / 10000)",
+    "providerFailurePenalty": "Q -= providerFailureRate * 0.2",
+    "groundingPenalty": "G -= (1 - groundingSuccessRate) * 0.2",
+    "stateUpdate": "20 independent observations per cell; arithmetic mean",
+    "tieBreak": "utility descending"
+  },
+  "profiles": [
+    {
+      "queryId": "Q001",
+      "intent": "revenue",
+      "sensitivity": "S1",
+      "expectedRoute": "RULE",
+      "staticRoute": "RULE",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineRoute": "RULE",
+      "baselineUtility": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.684
+      },
+      "baselineMargin": 0.06800000000000006
+    },
+    {
+      "queryId": "Q005",
+      "intent": "comparison",
+      "sensitivity": "S1",
+      "expectedRoute": "HYBRID",
+      "staticRoute": "HYBRID",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineRoute": "HYBRID",
+      "baselineUtility": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.75
+      },
+      "baselineMargin": 0.08899999999999997
+    },
+    {
+      "queryId": "Q019",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "expectedRoute": "LLM_ASSISTED",
+      "staticRoute": "LLM_ASSISTED",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineRoute": "LLM_ASSISTED",
+      "baselineUtility": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7645000000000001
+      },
+      "baselineMargin": 0.10350000000000004
+    }
+  ],
+  "grid": {
+    "Q001": [
+      {
+        "latencyMs": 100,
+        "failureRate": 0,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.6825000000000001
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.84,
+            "L": 0.43,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.06650000000000011,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 100,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 100,
+        "failureRate": 0.1,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.6765
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.82,
+            "L": 0.43,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.0605,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 100,
+          "providerFailureRate": 0.1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 100,
+        "failureRate": 0.25,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.6675
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.7899999999999999,
+            "L": 0.43,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.05149999999999999,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 100,
+          "providerFailureRate": 0.25,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 100,
+        "failureRate": 0.5,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.6525000000000001
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.74,
+            "L": 0.43,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.03650000000000009,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 100,
+          "providerFailureRate": 0.5,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 100,
+        "failureRate": 0.75,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.6375000000000001
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.69,
+            "L": 0.43,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.021500000000000075,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 100,
+          "providerFailureRate": 0.75,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 100,
+        "failureRate": 1,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.6225
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.6399999999999999,
+            "L": 0.43,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.006500000000000061,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 100,
+          "providerFailureRate": 1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 500,
+        "failureRate": 0,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.6765000000000001
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.84,
+            "L": 0.47,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.06050000000000011,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 500,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 500,
+        "failureRate": 0.1,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.6705
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.82,
+            "L": 0.47,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.05449999999999999,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 500,
+          "providerFailureRate": 0.1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 500,
+        "failureRate": 0.25,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.6615
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.7899999999999999,
+            "L": 0.47,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.045499999999999985,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 500,
+          "providerFailureRate": 0.25,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 500,
+        "failureRate": 0.5,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.6465000000000001
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.74,
+            "L": 0.47,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.030500000000000083,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 500,
+          "providerFailureRate": 0.5,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 500,
+        "failureRate": 0.75,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.6315000000000001
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.69,
+            "L": 0.47,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.01550000000000007,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 500,
+          "providerFailureRate": 0.75,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 500,
+        "failureRate": 1,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.6165
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.6399999999999999,
+            "L": 0.47,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.000500000000000056,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 500,
+          "providerFailureRate": 1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 1000,
+        "failureRate": 0,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.669
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.84,
+            "L": 0.52,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.05300000000000005,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 1000,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 1000,
+        "failureRate": 0.1,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.663
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.82,
+            "L": 0.52,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.04700000000000004,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 1000,
+          "providerFailureRate": 0.1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 1000,
+        "failureRate": 0.25,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.654
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.7899999999999999,
+            "L": 0.52,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.038000000000000034,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 1000,
+          "providerFailureRate": 0.25,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 1000,
+        "failureRate": 0.5,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.639
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.74,
+            "L": 0.52,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.02300000000000002,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 1000,
+          "providerFailureRate": 0.5,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 1000,
+        "failureRate": 0.75,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.624
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.69,
+            "L": 0.52,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.008000000000000007,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 1000,
+          "providerFailureRate": 0.75,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 1000,
+        "failureRate": 1,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.609
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.6399999999999999,
+            "L": 0.52,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.007000000000000006,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 1000,
+          "providerFailureRate": 1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 2000,
+        "failureRate": 0,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.654
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.84,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.038000000000000034,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 2000,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 2000,
+        "failureRate": 0.1,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.648
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.82,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.03200000000000003,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 2000,
+          "providerFailureRate": 0.1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 2000,
+        "failureRate": 0.25,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.639
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.7899999999999999,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.02300000000000002,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 2000,
+          "providerFailureRate": 0.25,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 2000,
+        "failureRate": 0.5,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.6240000000000001
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.74,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.008000000000000118,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 2000,
+          "providerFailureRate": 0.5,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 2000,
+        "failureRate": 0.75,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.6090000000000001
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.69,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.006999999999999895,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 2000,
+          "providerFailureRate": 0.75,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 2000,
+        "failureRate": 1,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.594
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.6399999999999999,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.009499999999999953,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 2000,
+          "providerFailureRate": 1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 5000,
+        "failureRate": 0,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.654
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.84,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.038000000000000034,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 5000,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 5000,
+        "failureRate": 0.1,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.648
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.82,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.03200000000000003,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 5000,
+          "providerFailureRate": 0.1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 5000,
+        "failureRate": 0.25,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.639
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.7899999999999999,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.02300000000000002,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 5000,
+          "providerFailureRate": 0.25,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 5000,
+        "failureRate": 0.5,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.6240000000000001
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.74,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.008000000000000118,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 5000,
+          "providerFailureRate": 0.5,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 5000,
+        "failureRate": 0.75,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.6090000000000001
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.69,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.006999999999999895,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 5000,
+          "providerFailureRate": 0.75,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 5000,
+        "failureRate": 1,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.594
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.6399999999999999,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.009499999999999953,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 5000,
+          "providerFailureRate": 1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 10000,
+        "failureRate": 0,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.654
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.84,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.038000000000000034,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 10000,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 10000,
+        "failureRate": 0.1,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.648
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.82,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.03200000000000003,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 10000,
+          "providerFailureRate": 0.1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 10000,
+        "failureRate": 0.25,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.639
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.7899999999999999,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.02300000000000002,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 10000,
+          "providerFailureRate": 0.25,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 10000,
+        "failureRate": 0.5,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.6240000000000001
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.74,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.008000000000000118,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 10000,
+          "providerFailureRate": 0.5,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 10000,
+        "failureRate": 0.75,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.6090000000000001
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.69,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.006999999999999895,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 10000,
+          "providerFailureRate": 0.75,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 10000,
+        "failureRate": 1,
+        "queryId": "Q001",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "RULE",
+        "baselineRoute": "RULE",
+        "selectedRoute": "RULE",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.594
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.94,
+            "L": 0.83,
+            "C": 0.83,
+            "P": 0.78,
+            "G": 1
+          },
+          "HYBRID": {
+            "Q": 0.8400000000000001,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 0.95
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.6399999999999999,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.66
+          }
+        },
+        "paretoFront": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [],
+        "decisionMargin": 0.009499999999999953,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 10000,
+          "providerFailureRate": 1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      }
+    ],
+    "Q005": [
+      {
+        "latencyMs": 100,
+        "failureRate": 0,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7484999999999999
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.96,
+            "L": 0.43,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.08749999999999991,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 100,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 100,
+        "failureRate": 0.1,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7424999999999999
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.94,
+            "L": 0.43,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.0814999999999999,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 100,
+          "providerFailureRate": 0.1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 100,
+        "failureRate": 0.25,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7335
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.9099999999999999,
+            "L": 0.43,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.07250000000000001,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 100,
+          "providerFailureRate": 0.25,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 100,
+        "failureRate": 0.5,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7185000000000001
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.86,
+            "L": 0.43,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.05750000000000011,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 100,
+          "providerFailureRate": 0.5,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 100,
+        "failureRate": 0.75,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7035
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.8099999999999999,
+            "L": 0.43,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.04249999999999998,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 100,
+          "providerFailureRate": 0.75,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 100,
+        "failureRate": 1,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.6885000000000001
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.76,
+            "L": 0.43,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.02750000000000008,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 100,
+          "providerFailureRate": 1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 500,
+        "failureRate": 0,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7424999999999999
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.96,
+            "L": 0.47,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.0814999999999999,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 500,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 500,
+        "failureRate": 0.1,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7364999999999999
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.94,
+            "L": 0.47,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.0754999999999999,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 500,
+          "providerFailureRate": 0.1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 500,
+        "failureRate": 0.25,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7275
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.9099999999999999,
+            "L": 0.47,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.0665,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 500,
+          "providerFailureRate": 0.25,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 500,
+        "failureRate": 0.5,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7125000000000001
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.86,
+            "L": 0.47,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.0515000000000001,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 500,
+          "providerFailureRate": 0.5,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 500,
+        "failureRate": 0.75,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.6975
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.8099999999999999,
+            "L": 0.47,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.03649999999999998,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 500,
+          "providerFailureRate": 0.75,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 500,
+        "failureRate": 1,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.6825000000000001
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.76,
+            "L": 0.47,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.021500000000000075,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 500,
+          "providerFailureRate": 1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 1000,
+        "failureRate": 0,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7350000000000001
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.96,
+            "L": 0.52,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.07400000000000007,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 1000,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 1000,
+        "failureRate": 0.1,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7290000000000001
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.94,
+            "L": 0.52,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.06800000000000006,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 1000,
+          "providerFailureRate": 0.1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 1000,
+        "failureRate": 0.25,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.72
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.9099999999999999,
+            "L": 0.52,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.05899999999999994,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 1000,
+          "providerFailureRate": 0.25,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 1000,
+        "failureRate": 0.5,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7050000000000001
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.86,
+            "L": 0.52,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.04400000000000004,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 1000,
+          "providerFailureRate": 0.5,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 1000,
+        "failureRate": 0.75,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.69
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.8099999999999999,
+            "L": 0.52,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.028999999999999915,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 1000,
+          "providerFailureRate": 0.75,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 1000,
+        "failureRate": 1,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.675
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.76,
+            "L": 0.52,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.014000000000000012,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 1000,
+          "providerFailureRate": 1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 2000,
+        "failureRate": 0,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.72
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.96,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.05899999999999994,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 2000,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 2000,
+        "failureRate": 0.1,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.714
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.94,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.052999999999999936,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 2000,
+          "providerFailureRate": 0.1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 2000,
+        "failureRate": 0.25,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7050000000000001
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.9099999999999999,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.04400000000000004,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 2000,
+          "providerFailureRate": 0.25,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 2000,
+        "failureRate": 0.5,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.69
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.86,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.028999999999999915,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 2000,
+          "providerFailureRate": 0.5,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 2000,
+        "failureRate": 0.75,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.675
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.8099999999999999,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.014000000000000012,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 2000,
+          "providerFailureRate": 0.75,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 2000,
+        "failureRate": 1,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.6599999999999999
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.76,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.001000000000000112,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 2000,
+          "providerFailureRate": 1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 5000,
+        "failureRate": 0,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.72
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.96,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.05899999999999994,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 5000,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 5000,
+        "failureRate": 0.1,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.714
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.94,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.052999999999999936,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 5000,
+          "providerFailureRate": 0.1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 5000,
+        "failureRate": 0.25,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7050000000000001
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.9099999999999999,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.04400000000000004,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 5000,
+          "providerFailureRate": 0.25,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 5000,
+        "failureRate": 0.5,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.69
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.86,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.028999999999999915,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 5000,
+          "providerFailureRate": 0.5,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 5000,
+        "failureRate": 0.75,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.675
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.8099999999999999,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.014000000000000012,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 5000,
+          "providerFailureRate": 0.75,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 5000,
+        "failureRate": 1,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.6599999999999999
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.76,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.001000000000000112,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 5000,
+          "providerFailureRate": 1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 10000,
+        "failureRate": 0,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.72
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.96,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.05899999999999994,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 10000,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 10000,
+        "failureRate": 0.1,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.714
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.94,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.052999999999999936,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 10000,
+          "providerFailureRate": 0.1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 10000,
+        "failureRate": 0.25,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7050000000000001
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.9099999999999999,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.04400000000000004,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 10000,
+          "providerFailureRate": 0.25,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 10000,
+        "failureRate": 0.5,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.69
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.86,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.028999999999999915,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 10000,
+          "providerFailureRate": 0.5,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 10000,
+        "failureRate": 0.75,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.675
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.8099999999999999,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.014000000000000012,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 10000,
+          "providerFailureRate": 0.75,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 10000,
+        "failureRate": 1,
+        "queryId": "Q005",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "HYBRID",
+        "baselineRoute": "HYBRID",
+        "selectedRoute": "HYBRID",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.6599999999999999
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.82,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.76,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.78
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.001000000000000112,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 10000,
+          "providerFailureRate": 1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      }
+    ],
+    "Q019": [
+      {
+        "latencyMs": 100,
+        "failureRate": 0,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.763
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 1,
+            "L": 0.43,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.10199999999999998,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 100,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 100,
+        "failureRate": 0.1,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.757
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.98,
+            "L": 0.43,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.09599999999999997,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 100,
+          "providerFailureRate": 0.1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 100,
+        "failureRate": 0.25,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.748
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.95,
+            "L": 0.43,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.08699999999999997,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 100,
+          "providerFailureRate": 0.25,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 100,
+        "failureRate": 0.5,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7330000000000001
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.9,
+            "L": 0.43,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.07200000000000006,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 100,
+          "providerFailureRate": 0.5,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 100,
+        "failureRate": 0.75,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7180000000000001
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.85,
+            "L": 0.43,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.05700000000000005,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 100,
+          "providerFailureRate": 0.75,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 100,
+        "failureRate": 1,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7030000000000001
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.8,
+            "L": 0.43,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.04200000000000004,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 100,
+          "providerFailureRate": 1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 500,
+        "failureRate": 0,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.757
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 1,
+            "L": 0.47,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.09599999999999997,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 500,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 500,
+        "failureRate": 0.1,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.751
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.98,
+            "L": 0.47,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.08999999999999997,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 500,
+          "providerFailureRate": 0.1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 500,
+        "failureRate": 0.25,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.742
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.95,
+            "L": 0.47,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.08099999999999996,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 500,
+          "providerFailureRate": 0.25,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 500,
+        "failureRate": 0.5,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7270000000000001
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.9,
+            "L": 0.47,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.06600000000000006,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 500,
+          "providerFailureRate": 0.5,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 500,
+        "failureRate": 0.75,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7120000000000001
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.85,
+            "L": 0.47,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.051000000000000045,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 500,
+          "providerFailureRate": 0.75,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 500,
+        "failureRate": 1,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.6970000000000001
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.8,
+            "L": 0.47,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.03600000000000003,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 500,
+          "providerFailureRate": 1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 1000,
+        "failureRate": 0,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7495
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 1,
+            "L": 0.52,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.08850000000000002,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 1000,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 1000,
+        "failureRate": 0.1,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7435
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.98,
+            "L": 0.52,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.08250000000000002,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 1000,
+          "providerFailureRate": 0.1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 1000,
+        "failureRate": 0.25,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7345
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.95,
+            "L": 0.52,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.07350000000000001,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 1000,
+          "providerFailureRate": 0.25,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 1000,
+        "failureRate": 0.5,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7195
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.9,
+            "L": 0.52,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.058499999999999996,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 1000,
+          "providerFailureRate": 0.5,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 1000,
+        "failureRate": 0.75,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7045
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.85,
+            "L": 0.52,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.04349999999999998,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 1000,
+          "providerFailureRate": 0.75,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 1000,
+        "failureRate": 1,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.6895
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.8,
+            "L": 0.52,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.02849999999999997,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 1000,
+          "providerFailureRate": 1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 2000,
+        "failureRate": 0,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7345
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 1,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.07350000000000001,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 2000,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 2000,
+        "failureRate": 0.1,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7285
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.98,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.0675,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 2000,
+          "providerFailureRate": 0.1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 2000,
+        "failureRate": 0.25,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7195
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.95,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.058499999999999996,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 2000,
+          "providerFailureRate": 0.25,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 2000,
+        "failureRate": 0.5,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7045
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.9,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.04349999999999998,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 2000,
+          "providerFailureRate": 0.5,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 2000,
+        "failureRate": 0.75,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.6895
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.85,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.02849999999999997,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 2000,
+          "providerFailureRate": 0.75,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 2000,
+        "failureRate": 1,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.6745
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.8,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.013499999999999956,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 2000,
+          "providerFailureRate": 1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 5000,
+        "failureRate": 0,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7345
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 1,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.07350000000000001,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 5000,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 5000,
+        "failureRate": 0.1,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7285
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.98,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.0675,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 5000,
+          "providerFailureRate": 0.1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 5000,
+        "failureRate": 0.25,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7195
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.95,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.058499999999999996,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 5000,
+          "providerFailureRate": 0.25,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 5000,
+        "failureRate": 0.5,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7045
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.9,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.04349999999999998,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 5000,
+          "providerFailureRate": 0.5,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 5000,
+        "failureRate": 0.75,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.6895
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.85,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.02849999999999997,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 5000,
+          "providerFailureRate": 0.75,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 5000,
+        "failureRate": 1,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.6745
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.8,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.013499999999999956,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 5000,
+          "providerFailureRate": 1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 10000,
+        "failureRate": 0,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7345
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 1,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.07350000000000001,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 10000,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 10000,
+        "failureRate": 0.1,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7285
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.98,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.0675,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 10000,
+          "providerFailureRate": 0.1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 10000,
+        "failureRate": 0.25,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7195
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.95,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.058499999999999996,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 10000,
+          "providerFailureRate": 0.25,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 10000,
+        "failureRate": 0.5,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7045
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.9,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.04349999999999998,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 10000,
+          "providerFailureRate": 0.5,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 10000,
+        "failureRate": 0.75,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.6895
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.85,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.02849999999999997,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 10000,
+          "providerFailureRate": 0.75,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      },
+      {
+        "latencyMs": 10000,
+        "failureRate": 1,
+        "queryId": "Q019",
+        "eligibleRoutes": [
+          "RULE",
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "staticRoute": "LLM_ASSISTED",
+        "baselineRoute": "LLM_ASSISTED",
+        "selectedRoute": "LLM_ASSISTED",
+        "adaptiveStateDivergence": false,
+        "policyDivergence": false,
+        "utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.6745
+        },
+        "objectiveScores": {
+          "RULE": {
+            "Q": 0.72,
+            "L": 0.98,
+            "C": 0.98,
+            "P": 0.98,
+            "G": 0.98
+          },
+          "HYBRID": {
+            "Q": 0.98,
+            "L": 0.72,
+            "C": 0.68,
+            "P": 0.82,
+            "G": 1
+          },
+          "LLM_ASSISTED": {
+            "Q": 0.8,
+            "L": 0.62,
+            "C": 0.35,
+            "P": 0.45,
+            "G": 0.79
+          }
+        },
+        "paretoFront": [
+          "HYBRID",
+          "LLM_ASSISTED"
+        ],
+        "dominatedRoutes": [
+          "RULE"
+        ],
+        "decisionMargin": 0.013499999999999956,
+        "routingState": {
+          "observations": 20,
+          "avgLatencyMs": 10000,
+          "providerFailureRate": 1,
+          "groundingSuccessRate": 1,
+          "avgInputTokens": null,
+          "avgOutputTokens": null
+        }
+      }
+    ]
+  },
+  "thresholds": {
+    "Q001": {
+      "baselineRoute": "RULE",
+      "result": "NO_ROUTE_SWITCH_WITHIN_TESTED_RANGE"
+    },
+    "Q005": {
+      "baselineRoute": "HYBRID",
+      "result": "NO_ROUTE_SWITCH_WITHIN_TESTED_RANGE"
+    },
+    "Q019": {
+      "baselineRoute": "LLM_ASSISTED",
+      "result": "NO_ROUTE_SWITCH_WITHIN_TESTED_RANGE"
+    }
+  },
+  "sequences": {
+    "Q001": [],
+    "Q005": [],
+    "Q019": []
+  },
+  "summary": {
+    "controlledDecisions": 108,
+    "policyDivergencesVsStatic": 0,
+    "adaptiveStateDivergences": 0,
+    "profilesWithRouteSwitch": [],
+    "profilesWithoutRouteSwitch": [
+      "Q001",
+      "Q005",
+      "Q019"
+    ],
+    "staticRouteChanges": 0,
+    "minimumObservedSwitch": null,
+    "interpretation": "RoutingState changed utility but no decision boundary occurred within the frozen grid; penalties are insufficient to change final route in this tested range."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "selected_k": 5,
+  "selection_rule": "highest silhouette; tie-break lowest Davies-Bouldin, then smaller K",
+  "selected_metrics": {
+    "k": 5,
+    "inertia": 65.56840815571681,
+    "silhouette": 0.5546571631111091,
+    "davies_bouldin": 0.5722356162263352,
+    "smallest_cluster": 22,
+    "largest_cluster": 81
+  }
+}

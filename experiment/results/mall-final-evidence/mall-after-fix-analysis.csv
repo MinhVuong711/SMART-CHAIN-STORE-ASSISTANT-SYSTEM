@@ -1,0 +1,7 @@
+query_id,status,root_cause,mapping_fixed,remaining_issue
+MLLM001,FAIL,numeric mismatch,true,REANCHOR_FAIL
+MLLM002,FAIL,numeric/ranking mismatch,true,REANCHOR_FAIL
+MLLM003,FAIL,numeric/ranking mismatch,true,REANCHOR_FAIL
+MLLM004,FAIL,ranking mismatch,true,REANCHOR_FAIL
+MLLM005,FAIL,ranking mismatch,true,REANCHOR_FAIL
+MLLM006,N/A,schema/claim-shape validation,true,LOCAL_LLM_SCHEMA_VALIDATION_ERROR

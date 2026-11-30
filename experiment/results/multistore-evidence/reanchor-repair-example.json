@@ -1,0 +1,41 @@
+{
+  "queryId": "Q026",
+  "status": "REPAIR",
+  "claimsBefore": [
+    {
+      "type": "numeric",
+      "metric": "total_revenue",
+      "value": 184367.28
+    },
+    {
+      "type": "trend",
+      "metric": "total_revenue",
+      "value": "increase"
+    }
+  ],
+  "claimsAfter": [
+    {
+      "type": "numeric",
+      "metric": "total_revenue",
+      "value": 184367.28
+    },
+    {
+      "type": "trend",
+      "metric": "total_revenue",
+      "value": "increase"
+    }
+  ],
+  "answerBefore": "Doanh thu theo các ngày ghi nhận gần nhất bao gồm: 04/12/2011 (20.375,96), 05/12/2011 (58.202,21), 06/12/2011 (46.144,04), 07/12/2011 (69.354,21), 08/12/2011 (50.519,41) và 09/12/2011 (184.367,28). Nhìn chung, doanh thu tổng thể có xu hướng tăng từ ngày 04/12 đến ngày 09/12/2011.",
+  "answerAfter": "Doanh thu theo các ngày ghi nhận gần nhất bao gồm: 04/12/2011 (20.375,96), 05/12/2011 (58.202,21), 06/12/2011 (46.144,04), 07/12/2011 (69.354,21), 08/12/2011 (50.519,41) và 09/12/2011 (184.367,28). Nhìn chung, doanh thu tổng thể có xu hướng tăng từ ngày 04/12 đến ngày 09/12/2011.\n\n(Đã hiệu chỉnh theo dữ liệu hệ thống: trend direction corrected to decrease)",
+  "evidence": {
+    "bytes": 959,
+    "safeBytes": 919,
+    "records": 6,
+    "fields": [
+      "date",
+      "total_orders",
+      "total_revenue"
+    ]
+  },
+  "note": "No PII; evidence is a daily revenue series."
+}

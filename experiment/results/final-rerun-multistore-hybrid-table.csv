@@ -1,0 +1,5 @@
+query_id,selected_route,expected_route,static_route_reason,ground_truth_resolved,authorization,llm_called,reanchor_status,answer_correct,latency_ms,evidence_records,safe_records,evidence_metrics,claims_count,error
+MSH001,HYBRID,HYBRID,analytics evidence is available for LLM interpretation,true,ALLOW,true,FAIL,false,2648.1368,2,2,store_1_revenue|store_1_orders|store_1_customers|store_2_revenue|store_2_orders|store_2_customers,2,
+MSH002,HYBRID,HYBRID,analytics evidence is available for LLM interpretation,true,ALLOW,true,FAIL,false,1549.7513,2,2,store_2_revenue|store_2_orders|store_2_customers|store_3_revenue|store_3_orders|store_3_customers,5,
+MSH003,HYBRID,HYBRID,analytics evidence is available for LLM interpretation,true,ALLOW,true,FAIL,false,2927.7774,2,2,store_1_revenue|store_1_orders|store_1_customers|store_3_revenue|store_3_orders|store_3_customers,3,
+MSH004,HYBRID,HYBRID,analytics evidence is available for LLM interpretation,true,ALLOW,true,FAIL,false,1449.0938,2,2,store_2_revenue|store_2_orders|store_2_customers|store_4_revenue|store_4_orders|store_4_customers,4,

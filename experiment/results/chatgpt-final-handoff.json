@@ -1,0 +1,100 @@
+{
+  "status": {
+    "H1_router_v1_v2": "DONE",
+    "H2_multi_store": "DONE",
+    "H3_consistency": "DONE",
+    "H4_module_depth": "DONE",
+    "H5_llm_only": "PARTIAL",
+    "H6_mall_customer": "BLOCKED - DATASET MISSING",
+    "H7_privacy_ablation": "DONE",
+    "H8_drift": "DONE",
+    "H9_human_rubric": "PARTIAL",
+    "H10_sisd": "DONE"
+  },
+  "canonicalMetrics": {
+    "retailqa": {
+      "queries": 36,
+      "commonEvaluableQueries": 17,
+      "commonEvaluablePerMode": "16/17 = 94.12%",
+      "RULE_ONLY": {"correct": 27, "incorrect": 4, "null": 5, "evaluable": 31, "correctPerTotal": "75.00%", "coverage": "86.11%", "evaluableAccuracy": "87.10%"},
+      "STATIC_HYBRID": {"correct": 17, "incorrect": 3, "null": 16, "evaluable": 20, "correctPerTotal": "47.22%", "coverage": "55.56%", "evaluableAccuracy": "85.00%"},
+      "ADAPTIVE_RULE_LLM": {"correct": 20, "incorrect": 1, "null": 15, "evaluable": 21, "correctPerTotal": "55.56%", "coverage": "58.33%", "evaluableAccuracy": "95.24%"}
+    },
+    "latencyTokens": {
+      "RULE_ONLY": {"avgMs": 899.25, "p50Ms": 101, "p95Ms": 4043, "llmCalls": 0, "inputTokens": 0, "outputTokens": 0},
+      "STATIC_HYBRID": {"avgMs": 4848.5, "p50Ms": 3407, "p95Ms": 13427, "llmCalls": 28, "inputTokens": 123360, "outputTokens": 3691},
+      "ADAPTIVE_RULE_LLM": {"avgMs": 7491.17, "p50Ms": 3806, "p95Ms": 43916, "llmCalls": 24, "inputTokens": 159005, "outputTokens": 3295},
+      "derived": {"llmCallReduction": "14.29%", "inputTokenChange": "+28.90%"}
+    },
+    "groundedness": {
+      "STATIC_HYBRID": {"responses": 28, "pass": 7, "repair": 2, "fail": 19, "factualFail": 3, "unverifiable": 12, "qualitative": 4, "factualFailureRate": "23.08%", "verificationCoverage": "46.43%"},
+      "ADAPTIVE_RULE_LLM": {"responses": 24, "pass": 6, "repair": 2, "fail": 16, "factualFail": 1, "unverifiable": 11, "qualitative": 4, "factualFailureRate": "10.00%", "verificationCoverage": "41.67%"},
+      "repairQueries": ["Q026", "Q034"],
+      "confirmedFactualFailQueries": ["Q025"]
+    },
+    "router": {"v2SensitivityDecisions": 108, "stateDivergence": 10, "staticStateDrivenChanges": 0, "retailqaAdaptiveDivergence": 0},
+    "drift": {"seed": 42, "queries": 180, "normal": 60, "degraded": 60, "recovery": 60, "stateDrivenDivergences": 7, "affected": ["Q009", "Q012", "Q013", "Q015", "Q028", "Q030", "Q035"]},
+    "privacy": {"canaryRecords": 60, "sensitiveCanaries": 180, "noMaskingLeaked": "180/180", "fullMaskingLeaked": "0/180", "requiredFieldsRetained": "3/3", "Q022RecordReduction": "99.915%", "Q022ByteReduction": "99.867%", "Q025RecordReduction": "99.149%", "Q025ByteReduction": "99.512%"},
+    "multistore": {"stores": 6, "scope": "simulated stores from Country", "authorizationViolations": 0, "unexpectedLeakage": 0},
+    "sisd": {"dataset": 360, "templateFamilies": 54, "train": 189, "validation": 54, "test": 117, "familyLeakage": 0, "duplicateLeakage": 0, "models": {"RULE": {"accuracy": "52.99%", "macroF1": 0.4948}, "LR": {"accuracy": "66.67%", "macroF1": 0.6591}, "RF": {"accuracy": "61.54%", "macroF1": 0.5832}, "MLP": {"accuracy": "57.26%", "macroF1": 0.5788}}, "sensitivity": {"LR": {"macroF1": 0.1509, "s3Recall": "0%", "underclassification": "48.72%"}, "RF": {"macroF1": 0.1388, "s3Recall": "0%", "underclassification": "58.97%"}, "MLP": {"macroF1": 0.1491, "s3Recall": "0%", "underclassification": "48.72%"}}}
+  },
+  "sections": {
+    "section2": "Production SISD is keyword/priority based; no embedding/ML production classifier. Include QueryProfile fields, pseudocode, H10 controlled benchmark, and sensitivity limitation.",
+    "section3": "Use Q/L/C/P/G, RULE/HYBRID/LLM_ASSISTED, weights .30/.15/.15/.15/.25, hard constraints, Pareto, utility, RoutingState, V1 semantic overrides, V2 semantic prior plus operational adjustment.",
+    "section4": "Use M(E,s,i,p)->E_safe; suppress, deterministic tokenization, age generalization, money/date normalization, required-field validation; explicitly distinguish Differential Masking from Differential Privacy.",
+    "section5": "Use numeric/trend/ranking claims, exact/repair/fail numeric tolerance, increase/decrease/stable trend, positional ranking, PASS/REPAIR/FAIL, Output Guard, Q026/Q034 repair and Q025 factual fail.",
+    "section6": "Use canonical RetailQA table, common evaluable set, latency/tokens, H8 drift, H5/H9 incomplete status, and no superiority claim.",
+    "section7": "Use six country-derived simulated stores, distribution, authorization, StoreScope flow, Manager not implemented, RoutingState not keyed by store, and no direct cross-store compare endpoint claim.",
+    "conclusion": "Use bounded prose conclusion: implemented pipeline, explicit privacy/grounding evidence, simulated multi-store validation, controlled adaptation evidence, and trade-offs rather than universal superiority."
+  },
+  "limitations": [
+    "Multi-store simulated from Country, not real branches.",
+    "UK-heavy distribution.",
+    "Common evaluable set is 17/36.",
+    "Human rubric scoring incomplete.",
+    "LLM-only incomplete.",
+    "Mall Customer dataset missing.",
+    "V2 adaptation mainly shown in controlled experiments.",
+    "SISD sensitivity classifiers have 0% S3 recall.",
+    "Production SISD remains rule-based."
+  ],
+  "futureWork": [
+    "Complete local LLM-only baseline under identical conditions.",
+    "Add Mall Customer dataset and run MallQA/KMeans.",
+    "Use two human scorers and report agreement.",
+    "Compare arithmetic mean with EMA/windowed RoutingState.",
+    "Collect real-user SISD data and explicit sensitivity labels.",
+    "Validate with genuine branch identifiers."
+  ],
+  "claimsToRemove": [
+    "Adaptive is more accurate",
+    "Adaptive is faster",
+    "Adaptive reduces cost",
+    "No hallucination",
+    "Absolute privacy",
+    "Differential Masking equals Differential Privacy",
+    "Six real stores/branches",
+    "Routing accuracy 100%",
+    "Complete LLM-only result",
+    "Complete Mall Customer result"
+  ],
+  "openWork": {"llmOnly": "incomplete", "mallCustomer": "blocked - dataset missing", "humanRubric": "incomplete"},
+  "artifacts": [
+    "experiment/results/router-v1-v2-content.md",
+    "experiment/results/section7-multistore-content.md",
+    "experiment/results/thesis-consistency-audit.md",
+    "experiment/results/h3-corrections-content.md",
+    "experiment/results/module-depth-content.md",
+    "experiment/results/module-depth-mismatch.md",
+    "experiment/results/privacy-ablation-content.md",
+    "experiment/results/adaptive-drift-content.md",
+    "experiment/results/analysis-rubric-content.md",
+    "experiment/results/sisd-benchmark-content.md",
+    "experiment/results/final-experiment-status.md",
+    "experiment/results/final-thesis-synthesis.md",
+    "experiment/results/final-limitations-and-future-work.md",
+    "experiment/results/final-word-correction-plan.md",
+    "experiment/results/reference-needs.md"
+  ],
+  "wordInstructions": {"sourceStructuralAuthority": true, "preserveExistingTablesSections1to6": true, "section7MayAddMinimalTables": true, "heading1": "main chapter/section", "heading2": "x.1", "heading3": "x.x.1", "doNotEditDocxInThisTask": true}
+}

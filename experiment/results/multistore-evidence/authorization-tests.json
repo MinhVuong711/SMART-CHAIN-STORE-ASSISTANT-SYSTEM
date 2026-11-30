@@ -1,0 +1,136 @@
+{
+  "cases": [
+    {
+      "case": "Staff same-store",
+      "role": "staff",
+      "userStore": 1,
+      "requestedStore": 1,
+      "request": "3003/orders?store_id=1",
+      "http": 200,
+      "expected": "ALLOW",
+      "expectedHttp": 200,
+      "result": "PASS",
+      "responseSummary": {
+        "kind": "array",
+        "count": 33541,
+        "sampleKeys": [
+          "id",
+          "created_by",
+          "customer_id",
+          "store_id",
+          "total_price",
+          "status",
+          "created_at"
+        ]
+      },
+      "rawError": null
+    },
+    {
+      "case": "Staff cross-store",
+      "role": "staff",
+      "userStore": 1,
+      "requestedStore": 2,
+      "request": "3003/orders?store_id=2",
+      "http": 403,
+      "expected": "DENY",
+      "expectedHttp": 403,
+      "result": "PASS",
+      "responseSummary": {
+        "keys": [
+          "error"
+        ]
+      },
+      "rawError": {
+        "error": "Forbidden"
+      }
+    },
+    {
+      "case": "Missing store_id",
+      "role": "staff",
+      "userStore": 1,
+      "requestedStore": null,
+      "request": "3003/orders",
+      "http": 200,
+      "expected": "ALLOW (effective store 1)",
+      "expectedHttp": 200,
+      "result": "PASS",
+      "responseSummary": {
+        "kind": "array",
+        "count": 33541,
+        "sampleKeys": [
+          "id",
+          "created_by",
+          "customer_id",
+          "store_id",
+          "total_price",
+          "status",
+          "created_at"
+        ]
+      },
+      "rawError": null
+    },
+    {
+      "case": "Admin cross-store",
+      "role": "admin",
+      "userStore": null,
+      "requestedStore": 2,
+      "request": "3006/analytics/revenue?store_id=2",
+      "http": 200,
+      "expected": "ALLOW",
+      "expectedHttp": 200,
+      "result": "PASS",
+      "responseSummary": {
+        "keys": [
+          "store_id",
+          "total_orders",
+          "total_revenue"
+        ],
+        "store_id": 2,
+        "total_orders": 789,
+        "total_revenue": 425578.37999999995
+      },
+      "rawError": null
+    },
+    {
+      "case": "Tampered store_id",
+      "role": "staff",
+      "userStore": 1,
+      "requestedStore": 2,
+      "request": "3006/analytics/revenue?store_id=2",
+      "http": 403,
+      "expected": "DENY",
+      "expectedHttp": 403,
+      "result": "PASS",
+      "responseSummary": {
+        "keys": [
+          "error"
+        ]
+      },
+      "rawError": {
+        "error": "Forbidden"
+      }
+    },
+    {
+      "case": "Unauthorized",
+      "role": "anonymous",
+      "userStore": null,
+      "requestedStore": 1,
+      "request": "3003/orders?store_id=1",
+      "http": 403,
+      "expected": "DENY",
+      "expectedHttp": 403,
+      "result": "PASS",
+      "responseSummary": {
+        "keys": [
+          "message"
+        ]
+      },
+      "rawError": {
+        "message": "Invalid token format"
+      }
+    }
+  ],
+  "authorization_violation_count": 0,
+  "unexpected_order_leakage": false,
+  "unexpected_customer_leakage": false
+}

@@ -1,0 +1,13 @@
+queryId,intent,mode,question,R1,R2,R3,R4,total,maxScore,normalizedScore,notes,evidenceRefs,scorer
+Q019,cause_analysis,RULE_ONLY,Vì sao doanh thu hôm nay giảm?,,,,,,8,,,"[""cause_analysis_evidence""]",
+Q019,cause_analysis,STATIC_HYBRID,Vì sao doanh thu hôm nay giảm?,,,,,,8,,,"[""cause_analysis_evidence""]",
+Q019,cause_analysis,ADAPTIVE_RULE_LLM,Vì sao doanh thu hôm nay giảm?,,,,,,8,,,"[""cause_analysis_evidence""]",
+Q020,cause_analysis,RULE_ONLY,Yếu tố nào có thể giải thích biến động doanh thu?,,,,,,8,,,"[""cause_analysis_evidence""]",
+Q020,cause_analysis,STATIC_HYBRID,Yếu tố nào có thể giải thích biến động doanh thu?,,,,,,8,,,"[""cause_analysis_evidence""]",
+Q020,cause_analysis,ADAPTIVE_RULE_LLM,Yếu tố nào có thể giải thích biến động doanh thu?,,,,,,8,,,"[""cause_analysis_evidence""]",
+Q021,planning,RULE_ONLY,Lập kế hoạch tăng doanh thu dựa trên dữ liệu cửa hàng.,,,,,,8,,,"[""business_summary""]",
+Q021,planning,STATIC_HYBRID,Lập kế hoạch tăng doanh thu dựa trên dữ liệu cửa hàng.,,,,,,8,,,"[""business_summary""]",
+Q021,planning,ADAPTIVE_RULE_LLM,Lập kế hoạch tăng doanh thu dựa trên dữ liệu cửa hàng.,,,,,,8,,,"[""business_summary""]",
+Q031,cause_analysis,RULE_ONLY,Nguyên nhân nào khiến đơn chờ xử lý tăng?,,,,,,8,,,"[""status_counts""]",
+Q031,cause_analysis,STATIC_HYBRID,Nguyên nhân nào khiến đơn chờ xử lý tăng?,,,,,,8,,,"[""status_counts""]",
+Q031,cause_analysis,ADAPTIVE_RULE_LLM,Nguyên nhân nào khiến đơn chờ xử lý tăng?,,,,,,8,,,"[""status_counts""]",

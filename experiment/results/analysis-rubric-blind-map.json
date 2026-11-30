@@ -1,0 +1,75 @@
+{
+  "seed": 42,
+  "cases": {
+    "Q019": {
+      "A": {
+        "mode": "RULE_ONLY",
+        "sourceAnswerHash": "bbe2e9d5529750ec808643dcae3aea7f6f5e9ef487d2403f3a62a7b74db11c65"
+      },
+      "C": {
+        "mode": "STATIC_HYBRID",
+        "sourceAnswerHash": "4741ca19d4460680a8b5d3c0cd872754853c2b1441b34a324dd60f8600c21342"
+      },
+      "B": {
+        "mode": "ADAPTIVE_RULE_LLM",
+        "sourceAnswerHash": "f47c05a1247c354ce27ac2de19f92db6a57f5d30b69803f4b5933e60657930c8"
+      }
+    },
+    "Q020": {
+      "B": {
+        "mode": "RULE_ONLY",
+        "sourceAnswerHash": "032d4346ae30ebb12a5dffd53392a02c5e8d8abced24112e2855453d30ce1c3d"
+      },
+      "A": {
+        "mode": "STATIC_HYBRID",
+        "sourceAnswerHash": "ca41e8d36315e0cfb4ba4ffe96d4c46217650d6b383390a7c2f9a9af6309107c"
+      },
+      "C": {
+        "mode": "ADAPTIVE_RULE_LLM",
+        "sourceAnswerHash": "0dcca6853fc63d2814875dbeb7d25e2316633406b171d37ee1ba5f6eac4bad64"
+      }
+    },
+    "Q021": {
+      "B": {
+        "mode": "RULE_ONLY",
+        "sourceAnswerHash": "22a04d41020ae95975d1aa41da9768a5ba0ddc67b83c41a575d915b41bf0d3f0"
+      },
+      "C": {
+        "mode": "STATIC_HYBRID",
+        "sourceAnswerHash": "ac7d1ac060054de8cdabf393e8bdd01b8da8f364ab179a16fc9f160398058f72"
+      },
+      "A": {
+        "mode": "ADAPTIVE_RULE_LLM",
+        "sourceAnswerHash": "e79f215d64b7e50290ca0413989db978d32344b4cdc2bc42a6c35782e9d09141"
+      }
+    },
+    "Q031": {
+      "A": {
+        "mode": "RULE_ONLY",
+        "sourceAnswerHash": "c896357fada2895861fcce90cec7c3b27525f9c6542c1d91f721db03d5213956"
+      },
+      "B": {
+        "mode": "STATIC_HYBRID",
+        "sourceAnswerHash": "29369131a9b1588edd743ebf571db516085caf1a44b9a21fefab882564d09ff7"
+      },
+      "C": {
+        "mode": "ADAPTIVE_RULE_LLM",
+        "sourceAnswerHash": "8f8a97ef25e8c067561712447168df214f549b960a14ce4e871993acfa63ea03"
+      }
+    }
+  },
+  "labels": {
+    "Q019__A": "RULE_ONLY",
+    "Q019__C": "STATIC_HYBRID",
+    "Q019__B": "ADAPTIVE_RULE_LLM",
+    "Q020__B": "RULE_ONLY",
+    "Q020__A": "STATIC_HYBRID",
+    "Q020__C": "ADAPTIVE_RULE_LLM",
+    "Q021__B": "RULE_ONLY",
+    "Q021__C": "STATIC_HYBRID",
+    "Q021__A": "ADAPTIVE_RULE_LLM",
+    "Q031__A": "RULE_ONLY",
+    "Q031__B": "STATIC_HYBRID",
+    "Q031__C": "ADAPTIVE_RULE_LLM"
+  }
+}

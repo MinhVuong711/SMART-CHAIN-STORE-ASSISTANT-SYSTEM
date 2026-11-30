@@ -1,0 +1,1196 @@
+{
+  "generatedAt": "2026-11-05T10:59:48.010Z",
+  "source": {
+    "STATIC_HYBRID": "C:\\Users\\Admin\\Documents\\Doandemo\\SMART-CHAIN-STORE-ASSISTANT-SYSTEM\\experiment\\results\\static-hybrid-full.jsonl",
+    "ADAPTIVE_RULE_LLM": "C:\\Users\\Admin\\Documents\\Doandemo\\SMART-CHAIN-STORE-ASSISTANT-SYSTEM\\experiment\\results\\adaptive-full-v4.jsonl"
+  },
+  "rawJsonlMutated": false,
+  "failureCategories": [
+    "FACTUAL_NUMERIC_MISMATCH",
+    "FACTUAL_TREND_MISMATCH",
+    "FACTUAL_RANKING_MISMATCH",
+    "MISSING_CLAIM",
+    "UNVERIFIABLE_METRIC",
+    "UNSUPPORTED_CLAIM",
+    "NON_DETERMINISTIC",
+    "QUALITATIVE_CAUSE_ANALYSIS",
+    "QUALITATIVE_PLANNING",
+    "CLAIM_CONTRACT_MISMATCH",
+    "EVIDENCE_MISSING",
+    "EVIDENCE_SHAPE_BUG",
+    "UNKNOWN"
+  ],
+  "modes": {
+    "STATIC_HYBRID": {
+      "mode": "STATIC_HYBRID",
+      "llmResponses": 28,
+      "pass": 7,
+      "repair": 2,
+      "fail": 19,
+      "factualFail": 3,
+      "unverifiableFail": 12,
+      "qualitativeOrNondeterministicFail": 4,
+      "unknownFail": 0,
+      "factualFailureRate": 0.23076923076923078,
+      "verificationCoverage": 0.4642857142857143,
+      "repairSuccessCount": 2,
+      "repairSuccessRate": 1,
+      "factualFailIds": [
+        "Q004",
+        "Q010",
+        "Q025"
+      ],
+      "unverifiableFailIds": [
+        "Q005",
+        "Q006",
+        "Q007",
+        "Q008",
+        "Q011",
+        "Q014",
+        "Q016",
+        "Q017",
+        "Q018",
+        "Q027",
+        "Q032",
+        "Q029"
+      ],
+      "qualitativeFailIds": [
+        "Q019",
+        "Q020",
+        "Q021",
+        "Q031"
+      ],
+      "unknownFailIds": []
+    },
+    "ADAPTIVE_RULE_LLM": {
+      "mode": "ADAPTIVE_RULE_LLM",
+      "llmResponses": 24,
+      "pass": 6,
+      "repair": 2,
+      "fail": 16,
+      "factualFail": 1,
+      "unverifiableFail": 11,
+      "qualitativeOrNondeterministicFail": 4,
+      "unknownFail": 0,
+      "factualFailureRate": 0.1,
+      "verificationCoverage": 0.4166666666666667,
+      "repairSuccessCount": 2,
+      "repairSuccessRate": 1,
+      "factualFailIds": [
+        "Q025"
+      ],
+      "unverifiableFailIds": [
+        "Q004",
+        "Q007",
+        "Q008",
+        "Q010",
+        "Q011",
+        "Q014",
+        "Q017",
+        "Q018",
+        "Q027",
+        "Q029",
+        "Q032"
+      ],
+      "qualitativeFailIds": [
+        "Q019",
+        "Q020",
+        "Q021",
+        "Q031"
+      ],
+      "unknownFailIds": []
+    }
+  },
+  "failures": {
+    "STATIC_HYBRID": [
+      {
+        "mode": "STATIC_HYBRID",
+        "queryId": "Q004",
+        "intent": "trend",
+        "route": "HYBRID",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": false,
+        "failureCategory": "FACTUAL_TREND_MISMATCH",
+        "evidenceAvailable": true,
+        "groundTruthType": "trend",
+        "groundTruthMetric": "total_revenue",
+        "evaluationReason": "structured numeric claim",
+        "issues": [
+          "numeric claim conflicts with total_revenue",
+          "numeric claim conflicts with total_revenue",
+          "numeric claim conflicts with total_revenue",
+          "numeric claim conflicts with total_revenue"
+        ],
+        "claims": [
+          {
+            "type": "numeric",
+            "metric": "total_revenue",
+            "value": 58202.21
+          },
+          {
+            "type": "numeric",
+            "metric": "total_revenue",
+            "value": 46144.04
+          },
+          {
+            "type": "numeric",
+            "metric": "total_revenue",
+            "value": 69354.21
+          },
+          {
+            "type": "numeric",
+            "metric": "total_revenue",
+            "value": 50519.41
+          },
+          {
+            "type": "numeric",
+            "metric": "total_revenue",
+            "value": 184367.28
+          }
+        ]
+      },
+      {
+        "mode": "STATIC_HYBRID",
+        "queryId": "Q005",
+        "intent": "comparison",
+        "route": "HYBRID",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": null,
+        "failureCategory": "EVIDENCE_MISSING",
+        "evidenceAvailable": true,
+        "groundTruthType": "numeric",
+        "groundTruthMetric": "revenue_delta",
+        "evaluationReason": "NON_DETERMINISTIC",
+        "issues": [
+          "trend evidence missing: revenue_delta"
+        ],
+        "claims": [
+          {
+            "type": "trend",
+            "metric": "revenue_delta",
+            "value": "increase"
+          },
+          {
+            "type": "numeric",
+            "metric": "revenue_delta",
+            "value": 177174.89
+          }
+        ]
+      },
+      {
+        "mode": "STATIC_HYBRID",
+        "queryId": "Q006",
+        "intent": "comparison",
+        "route": "HYBRID",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": true,
+        "failureCategory": "EVIDENCE_MISSING",
+        "evidenceAvailable": true,
+        "groundTruthType": "numeric",
+        "groundTruthMetric": "order_delta",
+        "evaluationReason": "structured numeric claim",
+        "issues": [
+          "trend evidence missing: order_delta"
+        ],
+        "claims": [
+          {
+            "type": "numeric",
+            "metric": "order_delta",
+            "value": -1879
+          },
+          {
+            "type": "trend",
+            "metric": "order_delta",
+            "value": "decrease"
+          }
+        ]
+      },
+      {
+        "mode": "STATIC_HYBRID",
+        "queryId": "Q007",
+        "intent": "trend",
+        "route": "HYBRID",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": null,
+        "failureCategory": "EVIDENCE_MISSING",
+        "evidenceAvailable": true,
+        "groundTruthType": "trend",
+        "groundTruthMetric": "revenue",
+        "evaluationReason": "NON_DETERMINISTIC",
+        "issues": [
+          "trend evidence missing: revenue"
+        ],
+        "claims": [
+          {
+            "type": "trend",
+            "metric": "revenue",
+            "value": "increase"
+          }
+        ]
+      },
+      {
+        "mode": "STATIC_HYBRID",
+        "queryId": "Q008",
+        "intent": "trend",
+        "route": "HYBRID",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": null,
+        "failureCategory": "CLAIM_CONTRACT_MISMATCH",
+        "evidenceAvailable": true,
+        "groundTruthType": "ranking",
+        "groundTruthMetric": "total_revenue",
+        "evaluationReason": "NON_DETERMINISTIC",
+        "issues": [
+          "ranking claim conflicts with evidence"
+        ],
+        "claims": [
+          {
+            "type": "ranking",
+            "metric": "total_revenue",
+            "value": "2011-12-09"
+          },
+          {
+            "type": "numeric",
+            "metric": "total_revenue",
+            "value": 184367.28
+          }
+        ]
+      },
+      {
+        "mode": "STATIC_HYBRID",
+        "queryId": "Q010",
+        "intent": "top_products",
+        "route": "HYBRID",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": false,
+        "failureCategory": "FACTUAL_RANKING_MISMATCH",
+        "evidenceAvailable": true,
+        "groundTruthType": "ranking",
+        "groundTruthMetric": "total_revenue",
+        "evaluationReason": "structured ranking top entity mismatch",
+        "issues": [
+          "ranking claim conflicts with evidence"
+        ],
+        "claims": [
+          {
+            "type": "ranking",
+            "metric": "total_revenue",
+            "value": "247544.56"
+          }
+        ]
+      },
+      {
+        "mode": "STATIC_HYBRID",
+        "queryId": "Q011",
+        "intent": "top_products",
+        "route": "HYBRID",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": true,
+        "failureCategory": "CLAIM_CONTRACT_MISMATCH",
+        "evidenceAvailable": true,
+        "groundTruthType": "ranking",
+        "groundTruthMetric": "total_quantity",
+        "evaluationReason": "structured numeric claim",
+        "issues": [
+          "numeric claim conflicts with total_quantity",
+          "numeric claim conflicts with total_quantity",
+          "numeric claim conflicts with total_quantity",
+          "numeric claim conflicts with total_quantity"
+        ],
+        "claims": [
+          {
+            "type": "numeric",
+            "metric": "total_quantity",
+            "value": 105425
+          },
+          {
+            "type": "numeric",
+            "metric": "total_quantity",
+            "value": 93610
+          },
+          {
+            "type": "numeric",
+            "metric": "total_quantity",
+            "value": 91934
+          },
+          {
+            "type": "numeric",
+            "metric": "total_quantity",
+            "value": 89938
+          },
+          {
+            "type": "numeric",
+            "metric": "total_quantity",
+            "value": 80995
+          }
+        ]
+      },
+      {
+        "mode": "STATIC_HYBRID",
+        "queryId": "Q014",
+        "intent": "orders",
+        "route": "HYBRID",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": null,
+        "failureCategory": "EVIDENCE_MISSING",
+        "evidenceAvailable": true,
+        "groundTruthType": "numeric",
+        "groundTruthMetric": "status_counts",
+        "evaluationReason": "NON_DETERMINISTIC",
+        "issues": [
+          "numeric evidence missing: status_counts"
+        ],
+        "claims": [
+          {
+            "type": "numeric",
+            "metric": "status_counts",
+            "value": 36969
+          }
+        ]
+      },
+      {
+        "mode": "STATIC_HYBRID",
+        "queryId": "Q016",
+        "intent": "customers",
+        "route": "HYBRID",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": null,
+        "failureCategory": "MISSING_CLAIM",
+        "evidenceAvailable": true,
+        "groundTruthType": "trend",
+        "groundTruthMetric": "customer_count",
+        "evaluationReason": "structured claims unavailable",
+        "issues": [],
+        "claims": []
+      },
+      {
+        "mode": "STATIC_HYBRID",
+        "queryId": "Q017",
+        "intent": "summary",
+        "route": "HYBRID",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": null,
+        "failureCategory": "EVIDENCE_MISSING",
+        "evidenceAvailable": true,
+        "groundTruthType": "numeric",
+        "groundTruthMetric": "business_summary",
+        "evaluationReason": "NON_DETERMINISTIC",
+        "issues": [
+          "numeric evidence missing: business_summary",
+          "numeric evidence missing: business_summary",
+          "numeric evidence missing: business_summary",
+          "numeric evidence missing: business_summary"
+        ],
+        "claims": [
+          {
+            "type": "numeric",
+            "metric": "business_summary",
+            "value": 36969
+          },
+          {
+            "type": "numeric",
+            "metric": "business_summary",
+            "value": 17431551.16
+          },
+          {
+            "type": "numeric",
+            "metric": "business_summary",
+            "value": 0
+          },
+          {
+            "type": "numeric",
+            "metric": "business_summary",
+            "value": 4631
+          }
+        ]
+      },
+      {
+        "mode": "STATIC_HYBRID",
+        "queryId": "Q018",
+        "intent": "summary",
+        "route": "HYBRID",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": null,
+        "failureCategory": "EVIDENCE_MISSING",
+        "evidenceAvailable": true,
+        "groundTruthType": "numeric",
+        "groundTruthMetric": "business_summary",
+        "evaluationReason": "NON_DETERMINISTIC",
+        "issues": [
+          "numeric evidence missing: business_summary",
+          "numeric evidence missing: business_summary",
+          "numeric evidence missing: business_summary"
+        ],
+        "claims": [
+          {
+            "type": "numeric",
+            "metric": "business_summary",
+            "value": 36969
+          },
+          {
+            "type": "numeric",
+            "metric": "business_summary",
+            "value": 17431551.16
+          },
+          {
+            "type": "numeric",
+            "metric": "business_summary",
+            "value": 4631
+          }
+        ]
+      },
+      {
+        "mode": "STATIC_HYBRID",
+        "queryId": "Q019",
+        "intent": "cause_analysis",
+        "route": "LLM_ASSISTED",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": null,
+        "failureCategory": "QUALITATIVE_CAUSE_ANALYSIS",
+        "evidenceAvailable": true,
+        "groundTruthType": "evidence",
+        "groundTruthMetric": "cause_analysis_evidence",
+        "evaluationReason": "NON_DETERMINISTIC",
+        "issues": [
+          "trend evidence missing: cause_analysis_evidence"
+        ],
+        "claims": [
+          {
+            "type": "trend",
+            "metric": "cause_analysis_evidence",
+            "value": "stable"
+          }
+        ]
+      },
+      {
+        "mode": "STATIC_HYBRID",
+        "queryId": "Q020",
+        "intent": "cause_analysis",
+        "route": "LLM_ASSISTED",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": null,
+        "failureCategory": "QUALITATIVE_CAUSE_ANALYSIS",
+        "evidenceAvailable": true,
+        "groundTruthType": "evidence",
+        "groundTruthMetric": "cause_analysis_evidence",
+        "evaluationReason": "NON_DETERMINISTIC",
+        "issues": [
+          "numeric evidence missing: cause_analysis_evidence"
+        ],
+        "claims": [
+          {
+            "type": "numeric",
+            "metric": "cause_analysis_evidence",
+            "value": 36969
+          }
+        ]
+      },
+      {
+        "mode": "STATIC_HYBRID",
+        "queryId": "Q021",
+        "intent": "planning",
+        "route": "LLM_ASSISTED",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": null,
+        "failureCategory": "QUALITATIVE_PLANNING",
+        "evidenceAvailable": true,
+        "groundTruthType": "evidence",
+        "groundTruthMetric": "business_summary",
+        "evaluationReason": "NON_DETERMINISTIC",
+        "issues": [
+          "numeric evidence missing: business_summary",
+          "numeric evidence missing: business_summary",
+          "numeric evidence missing: business_summary"
+        ],
+        "claims": [
+          {
+            "type": "numeric",
+            "metric": "business_summary",
+            "value": 17431551.16
+          },
+          {
+            "type": "numeric",
+            "metric": "business_summary",
+            "value": 36969
+          },
+          {
+            "type": "numeric",
+            "metric": "business_summary",
+            "value": 4631
+          }
+        ]
+      },
+      {
+        "mode": "STATIC_HYBRID",
+        "queryId": "Q027",
+        "intent": "comparison",
+        "route": "HYBRID",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": true,
+        "failureCategory": "EVIDENCE_MISSING",
+        "evidenceAvailable": true,
+        "groundTruthType": "numeric",
+        "groundTruthMetric": "revenue_delta",
+        "evaluationReason": "structured numeric claim",
+        "issues": [
+          "trend evidence missing: revenue_delta"
+        ],
+        "claims": [
+          {
+            "type": "numeric",
+            "metric": "revenue_delta",
+            "value": 133847.87
+          },
+          {
+            "type": "trend",
+            "metric": "revenue_delta",
+            "value": "increase"
+          }
+        ]
+      },
+      {
+        "mode": "STATIC_HYBRID",
+        "queryId": "Q032",
+        "intent": "summary",
+        "route": "HYBRID",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": null,
+        "failureCategory": "EVIDENCE_MISSING",
+        "evidenceAvailable": true,
+        "groundTruthType": "numeric",
+        "groundTruthMetric": "business_summary",
+        "evaluationReason": "NON_DETERMINISTIC",
+        "issues": [
+          "numeric evidence missing: business_summary",
+          "numeric evidence missing: business_summary",
+          "numeric evidence missing: business_summary"
+        ],
+        "claims": [
+          {
+            "type": "numeric",
+            "metric": "business_summary",
+            "value": 17431551.16
+          },
+          {
+            "type": "numeric",
+            "metric": "business_summary",
+            "value": 36969
+          },
+          {
+            "type": "numeric",
+            "metric": "business_summary",
+            "value": 4631
+          }
+        ]
+      },
+      {
+        "mode": "STATIC_HYBRID",
+        "queryId": "Q029",
+        "intent": "top_products",
+        "route": "LLM_ASSISTED",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": null,
+        "failureCategory": "CLAIM_CONTRACT_MISMATCH",
+        "evidenceAvailable": true,
+        "groundTruthType": "evidence",
+        "groundTruthMetric": "top_products",
+        "evaluationReason": "NON_DETERMINISTIC",
+        "issues": [
+          "ranking claim conflicts with evidence",
+          "ranking claim conflicts with evidence",
+          "ranking claim conflicts with evidence",
+          "ranking claim conflicts with evidence",
+          "ranking claim conflicts with evidence"
+        ],
+        "claims": [
+          {
+            "type": "ranking",
+            "metric": "top_products",
+            "value": "CUSTOMER_002 là sản phẩm bán chạy nhất với số lượng 105,425"
+          },
+          {
+            "type": "ranking",
+            "metric": "top_products",
+            "value": "CUSTOMER_006 đứng thứ hai với số lượng 93,610"
+          },
+          {
+            "type": "ranking",
+            "metric": "top_products",
+            "value": "CUSTOMER_010 đứng thứ ba với số lượng 91,934"
+          },
+          {
+            "type": "ranking",
+            "metric": "top_products",
+            "value": "CUSTOMER_014 đứng thứ tư với số lượng 89,938"
+          },
+          {
+            "type": "ranking",
+            "metric": "top_products",
+            "value": "CUSTOMER_018 đứng thứ năm với số lượng 80,995"
+          }
+        ]
+      },
+      {
+        "mode": "STATIC_HYBRID",
+        "queryId": "Q031",
+        "intent": "cause_analysis",
+        "route": "LLM_ASSISTED",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": null,
+        "failureCategory": "QUALITATIVE_CAUSE_ANALYSIS",
+        "evidenceAvailable": true,
+        "groundTruthType": "evidence",
+        "groundTruthMetric": "status_counts",
+        "evaluationReason": "structured claims unavailable",
+        "issues": [],
+        "claims": []
+      },
+      {
+        "mode": "STATIC_HYBRID",
+        "queryId": "Q025",
+        "intent": "customers",
+        "route": "LLM_ASSISTED",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": false,
+        "failureCategory": "FACTUAL_NUMERIC_MISMATCH",
+        "evidenceAvailable": true,
+        "groundTruthType": "records",
+        "groundTruthMetric": "customer_history",
+        "evaluationReason": "supporting metric customer_records_truncated",
+        "issues": [
+          "numeric claim conflicts with customer_records_truncated"
+        ],
+        "claims": [
+          {
+            "type": "numeric",
+            "metric": "customer_count",
+            "value": 5878
+          },
+          {
+            "type": "numeric",
+            "metric": "customer_records_truncated",
+            "value": 0
+          }
+        ]
+      }
+    ],
+    "ADAPTIVE_RULE_LLM": [
+      {
+        "mode": "ADAPTIVE_RULE_LLM",
+        "queryId": "Q004",
+        "intent": "trend",
+        "route": "HYBRID",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": null,
+        "failureCategory": "MISSING_CLAIM",
+        "evidenceAvailable": true,
+        "groundTruthType": "trend",
+        "groundTruthMetric": "total_revenue",
+        "evaluationReason": "NON_DETERMINISTIC",
+        "issues": [],
+        "claims": []
+      },
+      {
+        "mode": "ADAPTIVE_RULE_LLM",
+        "queryId": "Q007",
+        "intent": "trend",
+        "route": "HYBRID",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": null,
+        "failureCategory": "MISSING_CLAIM",
+        "evidenceAvailable": true,
+        "groundTruthType": "trend",
+        "groundTruthMetric": "revenue",
+        "evaluationReason": "NON_DETERMINISTIC",
+        "issues": [],
+        "claims": []
+      },
+      {
+        "mode": "ADAPTIVE_RULE_LLM",
+        "queryId": "Q008",
+        "intent": "trend",
+        "route": "HYBRID",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": null,
+        "failureCategory": "MISSING_CLAIM",
+        "evidenceAvailable": true,
+        "groundTruthType": "ranking",
+        "groundTruthMetric": "total_revenue",
+        "evaluationReason": "NON_DETERMINISTIC",
+        "issues": [],
+        "claims": []
+      },
+      {
+        "mode": "ADAPTIVE_RULE_LLM",
+        "queryId": "Q010",
+        "intent": "top_products",
+        "route": "HYBRID",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": null,
+        "failureCategory": "MISSING_CLAIM",
+        "evidenceAvailable": true,
+        "groundTruthType": "ranking",
+        "groundTruthMetric": "total_revenue",
+        "evaluationReason": "ranking claim order unavailable",
+        "issues": [],
+        "claims": []
+      },
+      {
+        "mode": "ADAPTIVE_RULE_LLM",
+        "queryId": "Q011",
+        "intent": "top_products",
+        "route": "HYBRID",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": null,
+        "failureCategory": "MISSING_CLAIM",
+        "evidenceAvailable": true,
+        "groundTruthType": "ranking",
+        "groundTruthMetric": "total_quantity",
+        "evaluationReason": "NON_DETERMINISTIC",
+        "issues": [],
+        "claims": []
+      },
+      {
+        "mode": "ADAPTIVE_RULE_LLM",
+        "queryId": "Q014",
+        "intent": "orders",
+        "route": "HYBRID",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": null,
+        "failureCategory": "MISSING_CLAIM",
+        "evidenceAvailable": true,
+        "groundTruthType": "numeric",
+        "groundTruthMetric": "status_counts",
+        "evaluationReason": "NON_DETERMINISTIC",
+        "issues": [],
+        "claims": []
+      },
+      {
+        "mode": "ADAPTIVE_RULE_LLM",
+        "queryId": "Q017",
+        "intent": "summary",
+        "route": "HYBRID",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": null,
+        "failureCategory": "EVIDENCE_MISSING",
+        "evidenceAvailable": true,
+        "groundTruthType": "numeric",
+        "groundTruthMetric": "business_summary",
+        "evaluationReason": "NON_DETERMINISTIC",
+        "issues": [
+          "numeric evidence missing: business_summary"
+        ],
+        "claims": [
+          {
+            "type": "numeric",
+            "metric": "business_summary",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "mode": "ADAPTIVE_RULE_LLM",
+        "queryId": "Q018",
+        "intent": "summary",
+        "route": "HYBRID",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": null,
+        "failureCategory": "EVIDENCE_MISSING",
+        "evidenceAvailable": true,
+        "groundTruthType": "numeric",
+        "groundTruthMetric": "business_summary",
+        "evaluationReason": "NON_DETERMINISTIC",
+        "issues": [
+          "numeric evidence missing: business_summary",
+          "numeric evidence missing: business_summary",
+          "numeric evidence missing: business_summary"
+        ],
+        "claims": [
+          {
+            "type": "numeric",
+            "metric": "business_summary",
+            "value": 36969
+          },
+          {
+            "type": "numeric",
+            "metric": "business_summary",
+            "value": 17431551.16
+          },
+          {
+            "type": "numeric",
+            "metric": "business_summary",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "mode": "ADAPTIVE_RULE_LLM",
+        "queryId": "Q019",
+        "intent": "cause_analysis",
+        "route": "LLM_ASSISTED",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": null,
+        "failureCategory": "QUALITATIVE_CAUSE_ANALYSIS",
+        "evidenceAvailable": true,
+        "groundTruthType": "evidence",
+        "groundTruthMetric": "cause_analysis_evidence",
+        "evaluationReason": "structured claims unavailable",
+        "issues": [],
+        "claims": []
+      },
+      {
+        "mode": "ADAPTIVE_RULE_LLM",
+        "queryId": "Q020",
+        "intent": "cause_analysis",
+        "route": "LLM_ASSISTED",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": null,
+        "failureCategory": "QUALITATIVE_CAUSE_ANALYSIS",
+        "evidenceAvailable": true,
+        "groundTruthType": "evidence",
+        "groundTruthMetric": "cause_analysis_evidence",
+        "evaluationReason": "NON_DETERMINISTIC",
+        "issues": [
+          "numeric evidence missing: cause_analysis_evidence"
+        ],
+        "claims": [
+          {
+            "type": "numeric",
+            "metric": "cause_analysis_evidence",
+            "value": 36969
+          }
+        ]
+      },
+      {
+        "mode": "ADAPTIVE_RULE_LLM",
+        "queryId": "Q021",
+        "intent": "planning",
+        "route": "LLM_ASSISTED",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": null,
+        "failureCategory": "QUALITATIVE_PLANNING",
+        "evidenceAvailable": true,
+        "groundTruthType": "evidence",
+        "groundTruthMetric": "business_summary",
+        "evaluationReason": "NON_DETERMINISTIC",
+        "issues": [
+          "numeric evidence missing: business_summary",
+          "numeric evidence missing: business_summary",
+          "numeric evidence missing: business_summary"
+        ],
+        "claims": [
+          {
+            "type": "numeric",
+            "metric": "business_summary",
+            "value": 36969
+          },
+          {
+            "type": "numeric",
+            "metric": "business_summary",
+            "value": 17431551.16
+          },
+          {
+            "type": "numeric",
+            "metric": "business_summary",
+            "value": 4631
+          }
+        ]
+      },
+      {
+        "mode": "ADAPTIVE_RULE_LLM",
+        "queryId": "Q025",
+        "intent": "customers",
+        "route": "LLM_ASSISTED",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": false,
+        "failureCategory": "FACTUAL_NUMERIC_MISMATCH",
+        "evidenceAvailable": true,
+        "groundTruthType": "records",
+        "groundTruthMetric": "customer_history",
+        "evaluationReason": "supporting metric customer_records_truncated",
+        "issues": [
+          "numeric claim conflicts with customer_records_truncated"
+        ],
+        "claims": [
+          {
+            "type": "numeric",
+            "metric": "customer_count",
+            "value": 5878
+          },
+          {
+            "type": "numeric",
+            "metric": "customer_records_truncated",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "mode": "ADAPTIVE_RULE_LLM",
+        "queryId": "Q027",
+        "intent": "comparison",
+        "route": "HYBRID",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": true,
+        "failureCategory": "EVIDENCE_MISSING",
+        "evidenceAvailable": true,
+        "groundTruthType": "numeric",
+        "groundTruthMetric": "revenue_delta",
+        "evaluationReason": "structured numeric claim",
+        "issues": [
+          "trend evidence missing: revenue_delta"
+        ],
+        "claims": [
+          {
+            "type": "numeric",
+            "metric": "revenue_delta",
+            "value": 133847.87
+          },
+          {
+            "type": "trend",
+            "metric": "revenue_delta",
+            "value": "increase"
+          }
+        ]
+      },
+      {
+        "mode": "ADAPTIVE_RULE_LLM",
+        "queryId": "Q029",
+        "intent": "top_products",
+        "route": "LLM_ASSISTED",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": null,
+        "failureCategory": "CLAIM_CONTRACT_MISMATCH",
+        "evidenceAvailable": true,
+        "groundTruthType": "evidence",
+        "groundTruthMetric": "top_products",
+        "evaluationReason": "NON_DETERMINISTIC",
+        "issues": [
+          "ranking claim conflicts with evidence",
+          "numeric evidence missing: top_products",
+          "ranking claim conflicts with evidence",
+          "numeric evidence missing: top_products",
+          "ranking claim conflicts with evidence"
+        ],
+        "claims": [
+          {
+            "type": "ranking",
+            "metric": "top_products",
+            "value": "CUSTOMER_002"
+          },
+          {
+            "type": "numeric",
+            "metric": "top_products",
+            "value": 105425
+          },
+          {
+            "type": "ranking",
+            "metric": "top_products",
+            "value": "CUSTOMER_006"
+          },
+          {
+            "type": "numeric",
+            "metric": "top_products",
+            "value": 93610
+          },
+          {
+            "type": "ranking",
+            "metric": "top_products",
+            "value": "CUSTOMER_010"
+          }
+        ]
+      },
+      {
+        "mode": "ADAPTIVE_RULE_LLM",
+        "queryId": "Q031",
+        "intent": "cause_analysis",
+        "route": "LLM_ASSISTED",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": null,
+        "failureCategory": "QUALITATIVE_CAUSE_ANALYSIS",
+        "evidenceAvailable": true,
+        "groundTruthType": "evidence",
+        "groundTruthMetric": "status_counts",
+        "evaluationReason": "structured claims unavailable",
+        "issues": [],
+        "claims": []
+      },
+      {
+        "mode": "ADAPTIVE_RULE_LLM",
+        "queryId": "Q032",
+        "intent": "summary",
+        "route": "HYBRID",
+        "reanchorStatus": "FAIL",
+        "answerCorrect": null,
+        "failureCategory": "EVIDENCE_MISSING",
+        "evidenceAvailable": true,
+        "groundTruthType": "numeric",
+        "groundTruthMetric": "business_summary",
+        "evaluationReason": "NON_DETERMINISTIC",
+        "issues": [
+          "numeric evidence missing: business_summary",
+          "numeric evidence missing: business_summary",
+          "numeric evidence missing: business_summary"
+        ],
+        "claims": [
+          {
+            "type": "numeric",
+            "metric": "business_summary",
+            "value": 36969
+          },
+          {
+            "type": "numeric",
+            "metric": "business_summary",
+            "value": 17431551.16
+          },
+          {
+            "type": "numeric",
+            "metric": "business_summary",
+            "value": 4631
+          }
+        ]
+      }
+    ]
+  },
+  "repairCases": {
+    "STATIC_HYBRID": [
+      {
+        "queryId": "Q026",
+        "beforeClaims": [
+          {
+            "type": "numeric",
+            "metric": "total_revenue",
+            "value": 184367.28
+          },
+          {
+            "type": "trend",
+            "metric": "total_revenue",
+            "value": "increase"
+          }
+        ],
+        "reanchorStatus": "REPAIR",
+        "issues": [
+          "trend direction corrected to decrease"
+        ],
+        "afterAnswerCorrect": true,
+        "evaluationReason": "structured numeric claim"
+      },
+      {
+        "queryId": "Q034",
+        "beforeClaims": [
+          {
+            "type": "numeric",
+            "metric": "revenue",
+            "value": 17431551.16
+          }
+        ],
+        "reanchorStatus": "REPAIR",
+        "issues": [
+          "numeric claim corrected for revenue"
+        ],
+        "afterAnswerCorrect": true,
+        "evaluationReason": "structured numeric claim"
+      }
+    ],
+    "ADAPTIVE_RULE_LLM": [
+      {
+        "queryId": "Q026",
+        "beforeClaims": [
+          {
+            "type": "numeric",
+            "metric": "total_revenue",
+            "value": 184367.28
+          },
+          {
+            "type": "trend",
+            "metric": "total_revenue",
+            "value": "increase"
+          }
+        ],
+        "reanchorStatus": "REPAIR",
+        "issues": [
+          "trend direction corrected to decrease"
+        ],
+        "afterAnswerCorrect": true,
+        "evaluationReason": "structured numeric claim"
+      },
+      {
+        "queryId": "Q034",
+        "beforeClaims": [
+          {
+            "type": "numeric",
+            "metric": "revenue",
+            "value": 17431551.16
+          }
+        ],
+        "reanchorStatus": "REPAIR",
+        "issues": [
+          "numeric claim corrected for revenue"
+        ],
+        "afterAnswerCorrect": true,
+        "evaluationReason": "structured numeric claim"
+      }
+    ]
+  },
+  "q025": {
+    "queryId": "Q025",
+    "route": "LLM_ASSISTED",
+    "evidence": "customer_history evidence; minimized records plus supporting metrics",
+    "claim": {
+      "metric": "customer_records_truncated",
+      "value": 0
+    },
+    "evidenceCompatibleValue": true,
+    "whyIncorrect": "the claim says no truncation while evidence metadata indicates truncation",
+    "static": {
+      "queryId": "Q025",
+      "beforeClaims": [
+        {
+          "type": "numeric",
+          "metric": "customer_count",
+          "value": 5878
+        },
+        {
+          "type": "numeric",
+          "metric": "customer_records_truncated",
+          "value": 0
+        }
+      ],
+      "reanchorStatus": "FAIL",
+      "issues": [
+        "numeric claim conflicts with customer_records_truncated"
+      ],
+      "afterAnswerCorrect": false,
+      "evaluationReason": "supporting metric customer_records_truncated"
+    },
+    "adaptive": {
+      "queryId": "Q025",
+      "beforeClaims": [
+        {
+          "type": "numeric",
+          "metric": "customer_count",
+          "value": 5878
+        },
+        {
+          "type": "numeric",
+          "metric": "customer_records_truncated",
+          "value": 0
+        }
+      ],
+      "reanchorStatus": "FAIL",
+      "issues": [
+        "numeric claim conflicts with customer_records_truncated"
+      ],
+      "afterAnswerCorrect": false,
+      "evaluationReason": "supporting metric customer_records_truncated"
+    }
+  },
+  "outputGuard": {
+    "currentProductionFlow": "ai.service.ask -> reanchoringService.reanchor -> FAIL => ruleService.answer(intent, data)",
+    "pass": "returns anchored answer",
+    "repair": "returns repaired anchored answer",
+    "fail": "returns deterministic Rule answer; it does not return the unsupported LLM answer to the production user",
+    "providerError": "returns PROVIDER_ERROR marker and logs redacted provider metadata",
+    "experimentRunner": "run-experiment keeps the LLM answer/status for audit records; this is not the production user path",
+    "requiredChange": false
+  }
+}

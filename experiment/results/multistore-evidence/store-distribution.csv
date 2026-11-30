@@ -1,0 +1,7 @@
+store_id,mapping_rule,orders,order_details,products,customers,revenue
+1,United Kingdom,33541,711882,4631,5349,14444491.71
+2,Germany,789,16456,2172,107,425578.38
+3,France,614,13544,2003,93,348967.05
+4,EIRE,567,15579,2792,5,616897.33
+5,Netherlands,228,5086,1246,22,554039.74
+6,All other Country values,1230,28498,3075,302,1041576.95

@@ -1,0 +1,37 @@
+query_id,reanchor_status,factual_mismatch,unverifiable_or_incomplete,qualitative_or_non_deterministic,notes
+Q001,FAIL,true,false,false,structured numeric claim
+Q002,FAIL,true,false,false,structured numeric claim
+Q003,FAIL,false,true,false,structured claims unavailable
+Q004,FAIL,false,true,false,structured claims unavailable
+Q005,FAIL,false,false,false,structured numeric claim
+Q006,FAIL,true,false,false,structured numeric claim
+Q007,FAIL,false,true,true,NON_DETERMINISTIC
+Q008,FAIL,false,true,false,structured claims unavailable
+Q009,FAIL,false,false,false,structured numeric claim
+Q010,FAIL,false,true,false,structured claims unavailable
+Q011,FAIL,true,false,false,structured numeric claim
+Q012,PASS,false,false,false,structured numeric claim
+Q013,PASS,false,false,false,structured numeric claim
+Q014,FAIL,false,true,true,NON_DETERMINISTIC
+Q015,FAIL,true,false,false,structured numeric claim
+Q016,FAIL,false,true,false,structured claims unavailable
+Q017,PROVIDER_ERROR,false,true,false,INVALID_BENCHMARK_RECORD
+Q018,PROVIDER_ERROR,false,true,false,INVALID_BENCHMARK_RECORD
+Q019,PROVIDER_ERROR,false,true,false,INVALID_BENCHMARK_RECORD
+Q020,PROVIDER_ERROR,false,true,false,INVALID_BENCHMARK_RECORD
+Q021,PROVIDER_ERROR,false,true,false,INVALID_BENCHMARK_RECORD
+Q022,FAIL,false,true,false,structured claims unavailable
+Q023,FAIL,false,true,false,structured claims unavailable
+Q024,FAIL,false,true,false,structured claims unavailable
+Q025,FAIL,true,false,false,supporting metric customer_count
+Q026,FAIL,true,false,false,structured numeric claim
+Q027,PASS,false,false,false,structured numeric claim
+Q028,FAIL,true,false,false,structured numeric claim
+Q029,FAIL,false,true,true,NON_DETERMINISTIC
+Q030,FAIL,false,true,true,NON_DETERMINISTIC
+Q031,FAIL,false,true,true,NON_DETERMINISTIC
+Q032,PROVIDER_ERROR,false,true,false,INVALID_BENCHMARK_RECORD
+Q033,FAIL,true,false,false,structured numeric claim
+Q034,FAIL,false,true,false,structured claims unavailable
+Q035,FAIL,false,true,false,structured claims unavailable
+Q036,FAIL,true,false,false,structured numeric claim

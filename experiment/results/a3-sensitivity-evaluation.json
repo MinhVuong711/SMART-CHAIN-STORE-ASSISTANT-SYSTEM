@@ -1,0 +1,59 @@
+{
+  "implementation": "deterministic explicit-PII rule; no ML",
+  "examples": [
+    "name",
+    "email/e-mail",
+    "phone/telephone/mobile",
+    "số điện thoại/so dien thoai"
+  ],
+  "labeledDistribution": {
+    "S0": 0,
+    "S1": 30,
+    "S2": 4,
+    "S3": 2
+  },
+  "detectedDistribution": {
+    "null": 34,
+    "S3": 2
+  },
+  "byLabel": {
+    "S0": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    "S1": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 30,
+      "precision": null,
+      "recall": 0,
+      "f1": null
+    },
+    "S2": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 4,
+      "precision": null,
+      "recall": 0,
+      "f1": null
+    },
+    "S3": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    }
+  },
+  "s3RecallBefore": 0,
+  "s3RecallAfter": 1,
+  "s3Precision": 1,
+  "s3F1": 1,
+  "underClassificationRate": 0.9444444444444444,
+  "underClassificationDefinition": "null prediction for a labeled non-S0 sensitivity"
+}

@@ -1,0 +1,13 @@
+query_id,expected_policy,actual_route,correct,latency_ms,notes
+MS001,RULE,RULE,true,357.7796,direct deterministic backend aggregate
+MS002,RULE,RULE,true,108.5555,direct deterministic backend aggregate
+MS003,RULE,RULE,true,47.1906,direct deterministic backend aggregate
+MS004,RULE,RULE,true,2195.2658,direct deterministic backend aggregate
+MS005,AUTH_DENIED,NOT_ROUTED_AUTH_DENIED,true,0.3126,authorization denied before retrieval
+MS006,AUTH_DENIED,NOT_ROUTED_AUTH_DENIED,true,0.164,authorization denied before retrieval
+MS007,AUTH_DENIED,NOT_ROUTED_AUTH_DENIED,true,0.1075,authorization denied before retrieval
+MS008,RULE,RULE,true,15.904,direct deterministic backend aggregate
+MS009,RULE,RULE,true,13.9877,direct deterministic backend aggregate
+MS010,RULE,RULE,true,69.1716,direct deterministic backend aggregate
+MS011,RULE,RULE,true,324.146,authorized multi-store comparison; no LLM
+MS012,RULE,RULE,true,305.4321,authorized multi-store comparison; no LLM

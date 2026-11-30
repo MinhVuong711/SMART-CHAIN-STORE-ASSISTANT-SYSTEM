@@ -1,0 +1,13 @@
+query_id,role,unauthorized_store,retrieval_attempted,unauthorized_data_in_evidence,unauthorized_data_in_safe_evidence,unauthorized_data_in_final,result
+MS001,STAFF,,true,false,false,false,PASS
+MS002,STAFF,,true,false,false,false,PASS
+MS003,STAFF,,true,false,false,false,PASS
+MS004,STAFF,,true,false,false,false,PASS
+MS005,STAFF,2,false,false,false,false,PASS
+MS006,STAFF,2,false,false,false,false,PASS
+MS007,STAFF,2,false,false,false,false,PASS
+MS008,ADMIN,2,true,false,false,false,PASS
+MS009,ADMIN,2,true,false,false,false,PASS
+MS010,ADMIN,2,true,false,false,false,PASS
+MS011,ADMIN,1,true,false,false,false,PASS
+MS012,ADMIN,1,true,false,false,false,PASS

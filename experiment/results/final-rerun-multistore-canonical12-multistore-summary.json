@@ -1,0 +1,35 @@
+{
+  "total": 12,
+  "authorization": {
+    "expectedAllow": 9,
+    "correctlyAllowed": 9,
+    "expectedDeny": 3,
+    "correctlyDenied": 3,
+    "violations": 0,
+    "leakage": 0
+  },
+  "factual": {
+    "correct": 9,
+    "incorrect": 0,
+    "null": 0,
+    "coverage": 1,
+    "accuracy": 1
+  },
+  "routes": {
+    "RULE": 9,
+    "NOT_ROUTED_AUTH_DENIED": 3
+  },
+  "latencyAllowed": {
+    "mean": 260.9180666666667,
+    "p50": 112.6533,
+    "p95": 1471.5496,
+    "max": 1471.5496
+  },
+  "latencyDenied": {
+    "mean": 0.17790000000000003,
+    "p50": 0.1461,
+    "p95": 0.2854,
+    "max": 0.2854
+  },
+  "llmCalls": 0
+}

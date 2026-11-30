@@ -1,0 +1,18 @@
+{
+  "store_1": {
+    "revenue": 14444491.710000062,
+    "orders": 33541,
+    "customers": 5349
+  },
+  "store_2": {
+    "revenue": 425578.37999999995,
+    "orders": 789,
+    "customers": 107
+  },
+  "difference": {
+    "revenue_difference": 14018913.330000062,
+    "order_difference": 32752,
+    "customer_difference": 5242
+  },
+  "source": "runtime backend aggregation"
+}

@@ -1,0 +1,216 @@
+{
+  "sourceArtifacts": {
+    "routerV1": "ai-service/services/router.service.js",
+    "routerV2": "ai-service/services/router-v2.service.js",
+    "selector": "ai-service/services/router-selector.service.js",
+    "sensitivityScript": "experiment/scripts/adaptive-router-v2-sensitivity.js",
+    "sensitivityJson": "experiment/results/adaptive-router-v2-sensitivity.json",
+    "driftScript": "experiment/scripts/adaptive-router-v2-drift.js",
+    "driftJson": "experiment/results/adaptive-router-v2-drift.json"
+  },
+  "routerV1": {
+    "pipeline": [
+      "hard constraints",
+      "score candidates + operational state adjustment",
+      "Pareto front",
+      "utility",
+      "semantic policy"
+    ],
+    "semanticPolicy": [
+      "requiresPlanning -> LLM_ASSISTED",
+      "lookup -> RULE",
+      "evidenceAvailable -> HYBRID"
+    ],
+    "retailqa": {
+      "total": 36,
+      "hardConstraints": {
+        "distinctProfiles": [
+          {}
+        ],
+        "profileCount": 36
+      },
+      "selectedRouteDistribution": {
+        "RULE": 12,
+        "HYBRID": 16,
+        "LLM_ASSISTED": 8
+      },
+      "expectedRouteMatch": 36,
+      "adaptiveDivergence": [],
+      "interpretation": "V1 has adaptive scoring/state adjustment, but final semantic policy strongly controls the RetailQA route."
+    }
+  },
+  "routerV2": {
+    "pipeline": [
+      "hard constraints",
+      "eligible routes",
+      "semantic prior",
+      "operational adjustment",
+      "Pareto front",
+      "utility",
+      "final route"
+    ],
+    "weights": {
+      "Q": 0.3,
+      "L": 0.15,
+      "C": 0.15,
+      "P": 0.15,
+      "G": 0.25
+    },
+    "stateAggregation": "20 independent observations per cell; arithmetic mean",
+    "stateFields": [
+      "observations",
+      "avgLatencyMs",
+      "providerFailureRate",
+      "groundingSuccessRate",
+      "avgInputTokens",
+      "avgOutputTokens"
+    ],
+    "stateKey": "shared RoutingState; provider/model/config keying is handled by benchmark state policy, not store-keyed in this Router implementation"
+  },
+  "sensitivity": {
+    "latencyLevels": [
+      100,
+      500,
+      1000,
+      2000,
+      5000,
+      10000
+    ],
+    "failureLevels": [
+      0,
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      1
+    ],
+    "profiles": [
+      {
+        "query_id": "Q001",
+        "baseline_route": "LLM_ASSISTED",
+        "first_switch_latency": 1000,
+        "first_switch_failure_rate": 1,
+        "new_route": "RULE",
+        "utility_selected": 0.616,
+        "utility_alternative": 0.609,
+        "margin": 0.007000000000000006,
+        "no_switch_in_grid": false,
+        "baseline_utility": {
+          "RULE": 0.616,
+          "HYBRID": 0.6065,
+          "LLM_ASSISTED": 0.684
+        },
+        "boundary_note": null
+      },
+      {
+        "query_id": "Q005",
+        "baseline_route": "LLM_ASSISTED",
+        "first_switch_latency": 2000,
+        "first_switch_failure_rate": 1,
+        "new_route": "HYBRID",
+        "utility_selected": 0.661,
+        "utility_alternative": 0.6599999999999999,
+        "margin": 0.001000000000000112,
+        "no_switch_in_grid": false,
+        "baseline_utility": {
+          "RULE": 0.5,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.75
+        },
+        "boundary_note": null
+      },
+      {
+        "query_id": "Q019",
+        "baseline_route": "LLM_ASSISTED",
+        "first_switch_latency": null,
+        "first_switch_failure_rate": null,
+        "new_route": null,
+        "utility_selected": 0.6745,
+        "utility_alternative": 0.661,
+        "margin": 0.013499999999999956,
+        "no_switch_in_grid": true,
+        "baseline_utility": {
+          "RULE": 0.47,
+          "HYBRID": 0.661,
+          "LLM_ASSISTED": 0.7645000000000001
+        },
+        "boundary_note": "At 10000ms/failure=1: LLM_ASSISTED=0.6745, HYBRID=0.661; no switch in grid."
+      }
+    ],
+    "totalDecisions": 108,
+    "stateDivergences": 10,
+    "divergenceRate": 0.09259259259259259,
+    "definition": "A decision in the independent latency/failure grid whose V2 state-adjusted route differs from its empty-state baseline."
+  },
+  "drift": {
+    "seed": 42,
+    "total": 180,
+    "phaseSizes": {
+      "A_NORMAL": 60,
+      "B_DEGRADED": 60,
+      "C_RECOVERY": 60
+    },
+    "faultSchedule": {
+      "A_NORMAL": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 100,
+        "providerError": false,
+        "groundingSuccess": true
+      },
+      "B_DEGRADED": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 2500,
+        "providerError": true,
+        "groundingSuccess": false
+      },
+      "C_RECOVERY": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 100,
+        "providerError": false,
+        "groundingSuccess": true
+      }
+    },
+    "stateTiming": "decision uses S_t; observation updates S_(t+1)",
+    "stateDrivenDivergences": 7,
+    "divergenceRate": 0.03888888888888889,
+    "affectedQueryIds": [
+      "Q012",
+      "Q009",
+      "Q030",
+      "Q035",
+      "Q013",
+      "Q028",
+      "Q015"
+    ],
+    "firstSwitch": {
+      "sequence": 115,
+      "phase": "B_DEGRADED",
+      "phaseStep": 55,
+      "queryId": "Q012",
+      "routeChange": "LLM_ASSISTED -> RULE"
+    },
+    "detection": {
+      "Q009": 55,
+      "Q012": 54
+    },
+    "recovery": {
+      "Q009": 19,
+      "Q012": 18,
+      "Q028": 54,
+      "Q030": 44,
+      "Q035": "not observed",
+      "Q013": "not observed",
+      "Q015": "not observed"
+    },
+    "definition": "A sequential workload decision whose stateful V2 route differs from that profile's empty-state baseline."
+  },
+  "interpretation": {
+    "divergenceNotError": true,
+    "sensitivityVsDrift": "Sensitivity is an independent 108-cell grid; drift is a 180-step sequential workload with accumulated state.",
+    "limitation": "These experiments demonstrate operational decision-boundary and detection/recovery behavior, not improved factual accuracy.",
+    "arithmeticMeanInertia": true
+  },
+  "discrepancies": [
+    "The drift JSON summary's detectionDelayByProfile/recoveryDelayByProfile only tracks Q001/Q005/Q019 and is null for those profiles; detailed drift rows and adaptive-drift-content.md provide the verified Q009/Q012 detection and Q009/Q012/Q028/Q030 recovery observations reported here."
+  ]
+}

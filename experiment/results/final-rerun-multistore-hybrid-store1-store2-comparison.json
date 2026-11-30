@@ -1,0 +1,10 @@
+{
+  "store_1": {},
+  "store_2": {},
+  "difference": {
+    "revenue_difference": 0,
+    "order_difference": 0,
+    "customer_difference": 0
+  },
+  "source": "runtime backend aggregation"
+}

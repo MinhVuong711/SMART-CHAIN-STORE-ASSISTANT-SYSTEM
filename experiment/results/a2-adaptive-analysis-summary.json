@@ -1,0 +1,120 @@
+{
+  "latency": {
+    "source": "experiment/results/adaptive-full-v4.jsonl",
+    "records": 36,
+    "methodCanonical": "nearest-rank equivalent: sorted[Math.ceil(n*p)-1]",
+    "meanMs": 7491.166666666667,
+    "medianMs": 3806,
+    "p90Ms": 14873,
+    "p95CanonicalMs": 43916,
+    "p95NearestRankMs": 43916,
+    "p95LinearMs": 27169.25,
+    "p99Ms": 49816,
+    "maxMs": 49816,
+    "note": "Canonical benchmark p95 uses the runner nearest-rank convention; linear interpolation is reported for audit only and does not replace the frozen value."
+  },
+  "emptyDistribution": {
+    "LLM_ASSISTED": 36
+  },
+  "normalDistribution": {
+    "LLM_ASSISTED": 36
+  },
+  "degradedDistribution": {
+    "RULE": 9,
+    "HYBRID": 27
+  },
+  "recoveryDistribution": {
+    "LLM_ASSISTED": 36
+  },
+  "replayDivergence": {
+    "emptyToNormal": [],
+    "normalToDegraded": [
+      "Q001",
+      "Q002",
+      "Q003",
+      "Q004",
+      "Q005",
+      "Q006",
+      "Q007",
+      "Q008",
+      "Q009",
+      "Q010",
+      "Q011",
+      "Q012",
+      "Q013",
+      "Q014",
+      "Q015",
+      "Q016",
+      "Q017",
+      "Q018",
+      "Q019",
+      "Q020",
+      "Q021",
+      "Q022",
+      "Q023",
+      "Q024",
+      "Q025",
+      "Q026",
+      "Q027",
+      "Q028",
+      "Q029",
+      "Q030",
+      "Q031",
+      "Q032",
+      "Q033",
+      "Q034",
+      "Q035",
+      "Q036"
+    ],
+    "degradedToRecovery": [
+      "Q001",
+      "Q002",
+      "Q003",
+      "Q004",
+      "Q005",
+      "Q006",
+      "Q007",
+      "Q008",
+      "Q009",
+      "Q010",
+      "Q011",
+      "Q012",
+      "Q013",
+      "Q014",
+      "Q015",
+      "Q016",
+      "Q017",
+      "Q018",
+      "Q019",
+      "Q020",
+      "Q021",
+      "Q022",
+      "Q023",
+      "Q024",
+      "Q025",
+      "Q026",
+      "Q027",
+      "Q028",
+      "Q029",
+      "Q030",
+      "Q031",
+      "Q032",
+      "Q033",
+      "Q034",
+      "Q035",
+      "Q036"
+    ]
+  },
+  "v1Distribution": {
+    "RULE": 9,
+    "HYBRID": 17,
+    "LLM_ASSISTED": 10
+  },
+  "v2EmptyDistribution": {
+    "LLM_ASSISTED": 36
+  },
+  "existingControlled": {
+    "sensitivity": "10/108",
+    "drift": "7/180"
+  }
+}

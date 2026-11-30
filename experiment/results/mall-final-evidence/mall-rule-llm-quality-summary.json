@@ -1,0 +1,13 @@
+{
+  "v1": {
+    "PASS": 0,
+    "REPAIR": 0,
+    "FAIL": 6
+  },
+  "v2": {
+    "PASS": 0,
+    "REPAIR": 0,
+    "FAIL": 5,
+    "NOT_APPLICABLE": 1
+  }
+}

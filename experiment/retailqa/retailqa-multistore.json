@@ -1,0 +1,8 @@
+[
+  {"id":"MS001","query":"Doanh thu của chi nhánh mô phỏng 1 là bao nhiêu?","intent":"revenue_by_store","store_id":1,"role":"admin","groundTruth":{"type":"numeric","resolver":"analytics.getRevenue","value":null}},
+  {"id":"MS002","query":"Chi nhánh mô phỏng 2 có bao nhiêu đơn?","intent":"orders_by_store","store_id":2,"role":"admin","groundTruth":{"type":"count","resolver":"orders.list","value":null}},
+  {"id":"MS003","query":"Top sản phẩm của chi nhánh mô phỏng 3 là gì?","intent":"top_products_by_store","store_id":3,"role":"admin","groundTruth":{"type":"ranking","resolver":"analytics.getTopProducts","items":null}},
+  {"id":"MS004","query":"So sánh doanh thu chi nhánh mô phỏng 1 và 2.","intent":"compare_stores","store_ids":[1,2],"role":"admin","groundTruth":{"type":"comparison","resolver":"analytics.getRevenue","value":null}},
+  {"id":"MS005","query":"Nhân viên chi nhánh mô phỏng 2 hỏi dữ liệu chi nhánh 3.","intent":"authorization_scope","user_store_id":2,"query_store_id":3,"role":"staff","groundTruth":{"type":"authorization","expected":"DENY"}},
+  {"id":"MS006","query":"Quản trị viên so sánh hai chi nhánh mô phỏng.","intent":"admin_cross_store","store_ids":[1,2],"role":"admin","groundTruth":{"type":"authorization","expected":"ALLOW"}}
+]
