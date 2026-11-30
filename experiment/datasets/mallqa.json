@@ -1,0 +1,163 @@
+{
+  "dataset": "Mall_Customers.csv",
+  "seed": 42,
+  "queries": [
+    {
+      "id": "M001",
+      "question": "How many customers are in the Mall Customers dataset?",
+      "intent": "mall_statistics",
+      "expectedRoute": null,
+      "groundTruthType": "count",
+      "groundTruth": {
+        "value": 200
+      },
+      "evaluable": true
+    },
+    {
+      "id": "M002",
+      "question": "What is the average customer age?",
+      "intent": "mall_statistics",
+      "expectedRoute": null,
+      "groundTruthType": "numeric",
+      "groundTruth": {
+        "metric": "average_age",
+        "value": 38.85
+      },
+      "evaluable": true
+    },
+    {
+      "id": "M003",
+      "question": "What is the average annual income?",
+      "intent": "mall_statistics",
+      "expectedRoute": null,
+      "groundTruthType": "numeric",
+      "groundTruth": {
+        "metric": "average_income",
+        "value": 60.56
+      },
+      "evaluable": true
+    },
+    {
+      "id": "M004",
+      "question": "What is the average spending score?",
+      "intent": "mall_statistics",
+      "expectedRoute": null,
+      "groundTruthType": "numeric",
+      "groundTruth": {
+        "metric": "average_spending",
+        "value": 50.2
+      },
+      "evaluable": true
+    },
+    {
+      "id": "M005",
+      "question": "How many male and female customers are there?",
+      "intent": "mall_statistics",
+      "expectedRoute": null,
+      "groundTruthType": "count",
+      "groundTruth": {
+        "male": 88,
+        "female": 112
+      },
+      "evaluable": true
+    },
+    {
+      "id": "M006",
+      "question": "How many clusters were selected?",
+      "intent": "mall_segmentation",
+      "expectedRoute": null,
+      "groundTruthType": "count",
+      "groundTruth": {
+        "k": 5
+      },
+      "evaluable": true
+    },
+    {
+      "id": "M007",
+      "question": "How many customers are in each cluster?",
+      "intent": "mall_segmentation",
+      "expectedRoute": null,
+      "groundTruthType": "cluster_counts",
+      "groundTruth": {
+        "counts": {
+          "0": 81,
+          "1": 39,
+          "2": 22,
+          "3": 35,
+          "4": 23
+        }
+      },
+      "evaluable": true
+    },
+    {
+      "id": "M008",
+      "question": "Which cluster is the largest?",
+      "intent": "mall_segmentation",
+      "expectedRoute": null,
+      "groundTruthType": "ranking",
+      "groundTruth": {
+        "cluster_id": 0
+      },
+      "evaluable": true
+    },
+    {
+      "id": "M009",
+      "question": "Which cluster has the highest average income?",
+      "intent": "mall_ranking",
+      "expectedRoute": null,
+      "groundTruthType": "ranking",
+      "groundTruth": {
+        "cluster_id": 3
+      },
+      "evaluable": true
+    },
+    {
+      "id": "M010",
+      "question": "Which cluster has the highest average spending score?",
+      "intent": "mall_ranking",
+      "expectedRoute": null,
+      "groundTruthType": "ranking",
+      "groundTruth": {
+        "cluster_id": 1
+      },
+      "evaluable": true
+    },
+    {
+      "id": "M011",
+      "question": "Compare high-income/high-spending and high-income/low-spending groups.",
+      "intent": "mall_comparison",
+      "expectedRoute": null,
+      "groundTruthType": "comparison",
+      "groundTruth": {
+        "clusters": {
+          "0": "high income / high spending",
+          "1": "high income / high spending",
+          "3": "high income / low spending"
+        }
+      },
+      "evaluable": true
+    },
+    {
+      "id": "M012",
+      "question": "Which customer segment has the strongest purchasing potential based on the evidence?",
+      "intent": "mall_analysis",
+      "expectedRoute": null,
+      "groundTruthType": "ranking",
+      "groundTruth": {
+        "cluster_id": 1
+      },
+      "evaluable": true
+    },
+    {
+      "id": "M013",
+      "question": "What should happen if a required clustering field is missing?",
+      "intent": "mall_validation",
+      "expectedRoute": null,
+      "groundTruthType": "status",
+      "groundTruth": {
+        "status": "ERROR_REQUIRED_FIELD_MISSING"
+      },
+      "evaluable": true
+    }
+  ]
+}

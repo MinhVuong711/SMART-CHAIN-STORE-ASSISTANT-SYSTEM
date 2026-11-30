@@ -1,0 +1,17 @@
+{
+  "offDistribution": {
+    "RULE": 9,
+    "HYBRID": 17,
+    "LLM_ASSISTED": 10
+  },
+  "onDistribution": {
+    "RULE": 9,
+    "HYBRID": 17,
+    "LLM_ASSISTED": 10
+  },
+  "divergenceCount": 0,
+  "affectedIds": [],
+  "estimatedLlmCallsOff": 10,
+  "estimatedLlmCallsOn": 10,
+  "conclusion": "OFF=ON; this benchmark replay primarily reflects semantic policy, not RoutingState."
+}

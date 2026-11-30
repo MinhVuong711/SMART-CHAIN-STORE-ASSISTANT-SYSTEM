@@ -1,0 +1,156 @@
+{
+  "fixtureType": "synthetic privacy test fixture",
+  "seed": 42,
+  "sensitiveFields": [
+    "name",
+    "email",
+    "phone"
+  ],
+  "requiredFields": [
+    "customer_count",
+    "total_orders",
+    "total_revenue"
+  ],
+  "syntheticRecords": 60,
+  "variants": [
+    {
+      "variant": "NO_MASKING",
+      "safeEvidenceStatus": "OK",
+      "rawRecords": 60,
+      "safeRecords": 60,
+      "rawBytes": 21315,
+      "safeBytes": 21315,
+      "leakage": {
+        "rawCanaryCount": 180,
+        "safeCanaryCount": 180,
+        "leakageCount": 180,
+        "leakageRate": 1
+      },
+      "fields": {
+        "name": {
+          "rawCanaries": 60,
+          "leakedCanaries": 60,
+          "leakageRate": 1
+        },
+        "email": {
+          "rawCanaries": 60,
+          "leakedCanaries": 60,
+          "leakageRate": 1
+        },
+        "phone": {
+          "rawCanaries": 60,
+          "leakedCanaries": 60,
+          "leakageRate": 1
+        }
+      },
+      "requiredFieldRetention": {
+        "requiredFields": [
+          "customer_count",
+          "total_orders",
+          "total_revenue"
+        ],
+        "retainedFields": [
+          "customer_count",
+          "total_orders",
+          "total_revenue"
+        ],
+        "retainedCount": 3,
+        "totalCount": 3,
+        "rate": 1,
+        "rawPresent": true
+      },
+      "negativeControlPreserved": true
+    },
+    {
+      "variant": "FULL_MASKING",
+      "safeEvidenceStatus": "OK",
+      "rawRecords": 60,
+      "safeRecords": 60,
+      "rawBytes": 21315,
+      "safeBytes": 12182,
+      "leakage": {
+        "rawCanaryCount": 180,
+        "safeCanaryCount": 0,
+        "leakageCount": 0,
+        "leakageRate": 0
+      },
+      "fields": {
+        "name": {
+          "rawCanaries": 60,
+          "leakedCanaries": 0,
+          "leakageRate": 0
+        },
+        "email": {
+          "rawCanaries": 60,
+          "leakedCanaries": 0,
+          "leakageRate": 0
+        },
+        "phone": {
+          "rawCanaries": 60,
+          "leakedCanaries": 0,
+          "leakageRate": 0
+        }
+      },
+      "requiredFieldRetention": {
+        "requiredFields": [
+          "customer_count",
+          "total_orders",
+          "total_revenue"
+        ],
+        "retainedFields": [
+          "customer_count",
+          "total_orders",
+          "total_revenue"
+        ],
+        "retainedCount": 3,
+        "totalCount": 3,
+        "rate": 1,
+        "rawPresent": true
+      },
+      "negativeControlPreserved": true
+    }
+  ],
+  "fieldResults": {
+    "name": {
+      "noMasking": {
+        "rawCanaries": 60,
+        "leakedCanaries": 60,
+        "leakageRate": 1
+      },
+      "fullMasking": {
+        "rawCanaries": 60,
+        "leakedCanaries": 0,
+        "leakageRate": 0
+      }
+    },
+    "email": {
+      "noMasking": {
+        "rawCanaries": 60,
+        "leakedCanaries": 60,
+        "leakageRate": 1
+      },
+      "fullMasking": {
+        "rawCanaries": 60,
+        "leakedCanaries": 0,
+        "leakageRate": 0
+      }
+    },
+    "phone": {
+      "noMasking": {
+        "rawCanaries": 60,
+        "leakedCanaries": 60,
+        "leakageRate": 1
+      },
+      "fullMasking": {
+        "rawCanaries": 60,
+        "leakedCanaries": 0,
+        "leakageRate": 0
+      }
+    }
+  },
+  "tokenization": "Deterministic traversal tokens (CUSTOMER_###); the current service does not maintain a value-to-token map.",
+  "notes": [
+    "Synthetic privacy test fixture only; not RetailQA or production data.",
+    "Leakage is literal canary presence, not a Differential Privacy guarantee."
+  ]
+}

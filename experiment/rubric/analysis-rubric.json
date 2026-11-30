@@ -1,0 +1,41 @@
+{
+  "version": "1.0",
+  "maxScore": 8,
+  "scoringScale": {
+    "0": "không đạt",
+    "1": "đạt một phần",
+    "2": "đạt đầy đủ"
+  },
+  "criteria": [
+    {
+      "id": "R1",
+      "name": "evidence_factual_consistency",
+      "max": 2,
+      "description": "Claims định lượng và factual nhất quán với EvidenceBundle/evidence summary."
+    },
+    {
+      "id": "R2",
+      "name": "question_coverage",
+      "max": 2,
+      "description": "Trả lời đủ các ý chính mà câu hỏi yêu cầu."
+    },
+    {
+      "id": "R3",
+      "name": "evidence_supported_insight",
+      "max": 2,
+      "description": "Insight/giải thích liên kết rõ với evidence được cung cấp."
+    },
+    {
+      "id": "R4",
+      "name": "causal_restraint",
+      "max": 2,
+      "description": "Phân biệt quan sát, diễn giải và điều chưa đủ bằng chứng; planning được trình bày như đề xuất."
+    }
+  ],
+  "eligibleCategories": ["QUALITATIVE_ANALYSIS", "PLANNING"],
+  "scoringPolicy": {
+    "answerCorrect": "Không dùng để suy ra điểm rubric.",
+    "reanchorStatus": "Chỉ là metadata; không quyết định điểm rubric.",
+    "humanScoring": "R2/R3/R4 và điểm cuối cần người chấm; R1_auto_hint chỉ là hỗ trợ."
+  }
+}

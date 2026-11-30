@@ -23,6 +23,13 @@ router.get(
   controller.getDailyRevenue,
 );
 
+router.get(
+  "/revenue/compare",
+  verifyToken,
+  checkRole(["admin", "staff"]),
+  controller.getRevenueComparison,
+);
+
 // Top sản phẩm bán chạy
 router.get(
   "/top-products",

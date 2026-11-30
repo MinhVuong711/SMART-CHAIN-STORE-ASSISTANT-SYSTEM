@@ -74,6 +74,9 @@ exports.getAll = async (req, res) => {
     }
     // staff chỉ xem store của mình
     else {
+      if (queryStoreId !== undefined && Number(queryStoreId) !== Number(user.store_id)) {
+        return res.status(403).json({ error: "Forbidden" });
+      }
       data = await service.getAll(user.store_id);
     }
 

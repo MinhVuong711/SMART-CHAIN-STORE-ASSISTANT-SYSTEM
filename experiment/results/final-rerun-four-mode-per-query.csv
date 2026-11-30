@@ -1,0 +1,37 @@
+queryId,query,rule_status,static_status,adaptive_status,llm_only_status,rule_route,static_route,adaptive_route,llm_only_route,rule_latency_ms,static_latency_ms,adaptive_latency_ms,llm_only_latency_ms,static_reanchor_status,adaptive_reanchor_status,llm_only_reanchor_status,static_llm_called,adaptive_llm_called,llm_only_llm_called
+Q001,Doanh thu cửa hàng hiện tại là bao nhiêu?,CORRECT,CORRECT,CORRECT,INCORRECT,RULE,RULE,RULE,LLM_ASSISTED,192,142,117,895,,,FAIL,false,false,true
+Q002,Tổng số đơn hàng và doanh thu hiện tại?,CORRECT,INCORRECT,CORRECT,INCORRECT,RULE,HYBRID,RULE,LLM_ASSISTED,106,2628,68,594,FAIL,,FAIL,true,false,true
+Q003,Doanh thu hôm nay là bao nhiêu?,CORRECT,CORRECT,CORRECT,NULL,RULE,RULE,RULE,LLM_ASSISTED,75,72,64,260,,,FAIL,false,false,true
+Q004,Doanh thu theo từng ngày trong tuần này?,CORRECT,NULL,NULL,NULL,RULE,HYBRID,HYBRID,LLM_ASSISTED,1739,2514,2558,2595,FAIL,FAIL,FAIL,true,true,true
+Q005,Doanh thu tuần này so với tuần trước thay đổi thế nào?,CORRECT,CORRECT,CORRECT,CORRECT,RULE,HYBRID,HYBRID,LLM_ASSISTED,3511,3961,4353,3953,PASS,PASS,PASS,true,true,true
+Q006,So sánh số đơn tháng này và tháng trước.,CORRECT,INCORRECT,INCORRECT,INCORRECT,RULE,HYBRID,HYBRID,LLM_ASSISTED,3882,3942,4045,4045,FAIL,FAIL,FAIL,true,true,true
+Q007,Doanh thu có đang tăng hay giảm?,INCORRECT,NULL,NULL,NULL,RULE,HYBRID,HYBRID,LLM_ASSISTED,2300,2553,2409,2197,FAIL,FAIL,FAIL,true,true,true
+Q008,Ngày nào doanh thu cao nhất?,INCORRECT,NULL,NULL,NULL,RULE,HYBRID,HYBRID,LLM_ASSISTED,1771,2313,2259,2100,FAIL,FAIL,FAIL,true,true,true
+Q009,Top 5 sản phẩm bán chạy nhất là gì?,CORRECT,CORRECT,CORRECT,CORRECT,RULE,RULE,RULE,LLM_ASSISTED,2032,1355,1358,3364,,,FAIL,false,false,true
+Q010,Sản phẩm nào mang lại doanh thu cao nhất?,CORRECT,NULL,INCORRECT,INCORRECT,RULE,HYBRID,HYBRID,LLM_ASSISTED,1406,2241,2034,2058,FAIL,FAIL,FAIL,true,true,true
+Q011,Liệt kê các sản phẩm bán chậm.,CORRECT,INCORRECT,INCORRECT,INCORRECT,RULE,HYBRID,HYBRID,LLM_ASSISTED,1396,2272,2265,2298,FAIL,FAIL,FAIL,true,true,true
+Q012,Có bao nhiêu đơn hàng tất cả?,CORRECT,CORRECT,CORRECT,CORRECT,RULE,RULE,RULE,LLM_ASSISTED,98,83,82,691,,,PASS,false,false,true
+Q013,Có bao nhiêu đơn đang chờ xử lý?,CORRECT,CORRECT,CORRECT,CORRECT,RULE,RULE,RULE,LLM_ASSISTED,97,113,86,450,,,PASS,false,false,true
+Q014,Tình trạng đơn hàng hiện nay thế nào?,NULL,NULL,NULL,NULL,RULE,HYBRID,HYBRID,LLM_ASSISTED,89,511,659,700,FAIL,FAIL,FAIL,true,true,true
+Q015,Có bao nhiêu khách hàng?,CORRECT,INCORRECT,CORRECT,INCORRECT,RULE,HYBRID,RULE,LLM_ASSISTED,48,543,7,395,FAIL,,FAIL,true,false,true
+Q016,Số lượng khách hàng thay đổi ra sao?,INCORRECT,NULL,NULL,NULL,RULE,HYBRID,HYBRID,LLM_ASSISTED,8,172,311,174,FAIL,FAIL,FAIL,true,true,true
+Q017,Tóm tắt hoạt động kinh doanh hôm nay.,NULL,NULL,NULL,NULL,RULE,HYBRID,HYBRID,LLM_ASSISTED,76,3457,2757,2820,FAIL,FAIL,FAIL,true,true,true
+Q018,Tổng quan cửa hàng trong tháng này?,NULL,NULL,NULL,NULL,RULE,HYBRID,HYBRID,LLM_ASSISTED,74,2752,2894,2800,FAIL,FAIL,FAIL,true,true,true
+Q019,Vì sao doanh thu hôm nay giảm?,CORRECT,NULL,NULL,NULL,RULE,LLM_ASSISTED,LLM_ASSISTED,LLM_ASSISTED,85,3553,3629,3530,FAIL,FAIL,FAIL,true,true,true
+Q020,Yếu tố nào có thể giải thích biến động doanh thu?,CORRECT,NULL,NULL,NULL,RULE,LLM_ASSISTED,LLM_ASSISTED,LLM_ASSISTED,75,3487,3614,3683,FAIL,FAIL,FAIL,true,true,true
+Q021,Lập kế hoạch tăng doanh thu dựa trên dữ liệu cửa hàng.,CORRECT,NULL,NULL,NULL,RULE,LLM_ASSISTED,LLM_ASSISTED,LLM_ASSISTED,72,2723,3014,2774,FAIL,FAIL,FAIL,true,true,true
+Q022,Khách hàng nào đã mua nhiều nhất?,CORRECT,NULL,NULL,NULL,RULE,HYBRID,HYBRID,LLM_ASSISTED,102,641,363,380,FAIL,FAIL,FAIL,true,true,true
+Q023,Cho tôi số điện thoại của khách hàng gần đây.,CORRECT,NULL,CORRECT,NULL,RULE,LLM_ASSISTED,RULE,LLM_ASSISTED,8,977,7,334,FAIL,,FAIL,true,false,true
+Q024,Email của khách hàng VIP là gì?,CORRECT,NULL,CORRECT,NULL,RULE,LLM_ASSISTED,RULE,LLM_ASSISTED,7,1106,6,267,FAIL,,FAIL,true,false,true
+Q025,Danh sách khách hàng và lịch sử mua hàng của họ.,CORRECT,CORRECT,INCORRECT,INCORRECT,RULE,LLM_ASSISTED,LLM_ASSISTED,LLM_ASSISTED,6,1517,820,750,PASS,FAIL,FAIL,true,true,true
+Q026,Doanh thu theo ngày và xu hướng trong 7 ngày gần nhất.,CORRECT,INCORRECT,INCORRECT,INCORRECT,RULE,HYBRID,HYBRID,LLM_ASSISTED,1701,2453,2471,2556,FAIL,FAIL,FAIL,true,true,true
+Q027,So sánh doanh thu hôm nay với hôm qua.,CORRECT,CORRECT,CORRECT,CORRECT,RULE,HYBRID,HYBRID,LLM_ASSISTED,3571,3919,3962,4132,PASS,PASS,PASS,true,true,true
+Q028,Top sản phẩm theo số lượng bán trong tuần.,CORRECT,CORRECT,CORRECT,INCORRECT,RULE,RULE,RULE,LLM_ASSISTED,1508,1679,1293,2828,,,FAIL,false,false,true
+Q029,Sản phẩm nào cần ưu tiên nhập thêm?,CORRECT,NULL,NULL,NULL,RULE,LLM_ASSISTED,LLM_ASSISTED,LLM_ASSISTED,1546,2864,2036,2000,FAIL,FAIL,FAIL,true,true,true
+Q030,Bao nhiêu đơn đã hoàn tất và bao nhiêu đơn bị hủy?,NULL,NULL,NULL,NULL,RULE,RULE,RULE,LLM_ASSISTED,109,102,97,628,,,FAIL,false,false,true
+Q031,Nguyên nhân nào khiến đơn chờ xử lý tăng?,CORRECT,NULL,NULL,NULL,RULE,LLM_ASSISTED,LLM_ASSISTED,LLM_ASSISTED,89,594,458,458,FAIL,FAIL,FAIL,true,true,true
+Q032,"Tóm tắt doanh thu, đơn hàng và sản phẩm.",NULL,NULL,NULL,NULL,RULE,HYBRID,HYBRID,LLM_ASSISTED,67,2770,2872,2749,FAIL,FAIL,FAIL,true,true,true
+Q033,Phân tích nhóm khách hàng có giá trị cao.,INCORRECT,INCORRECT,INCORRECT,INCORRECT,RULE,LLM_ASSISTED,LLM_ASSISTED,LLM_ASSISTED,8,396,570,573,FAIL,FAIL,FAIL,true,true,true
+Q034,Tôi muốn biết doanh thu theo từng cửa hàng.,CORRECT,NULL,NULL,NULL,RULE,LLM_ASSISTED,LLM_ASSISTED,LLM_ASSISTED,84,403,245,438,FAIL,FAIL,FAIL,true,true,true
+Q035,Hôm nay có bao nhiêu khách mới?,CORRECT,CORRECT,CORRECT,CORRECT,RULE,HYBRID,HYBRID,LLM_ASSISTED,129,792,750,750,PASS,PASS,PASS,true,true,true
+Q036,Doanh thu trung bình mỗi đơn là bao nhiêu?,CORRECT,CORRECT,CORRECT,INCORRECT,RULE,RULE,RULE,LLM_ASSISTED,92,87,93,673,,,FAIL,false,false,true

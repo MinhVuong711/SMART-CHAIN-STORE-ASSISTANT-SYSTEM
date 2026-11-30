@@ -6,5 +6,7 @@ const { verifyToken, checkRole } = require("../../shared/auth.middleware");
 
 // Hỏi AI — admin + staff đều dùng được
 router.post("/ask", verifyToken, checkRole(["admin", "staff"]), controller.ask);
+router.get("/experiment/health", controller.experimentHealth);
+router.post("/experiment/generate", controller.experimentGenerate);
 
 module.exports = router;

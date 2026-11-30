@@ -1,0 +1,9 @@
+query_id,intent,route,llm_called,latency_ms,input_tokens,output_tokens,reanchor_status,provider_error,error_type,cause_evidence
+Q025,customers,LLM_ASSISTED,true,49816,1743,69,FAIL,,,"UNCONFIRMED / INSUFFICIENT LOGGING: no component timing or provider trace"
+Q016,customers,HYBRID,true,43916,113,108,PASS,,,"UNCONFIRMED / INSUFFICIENT LOGGING: no component timing or provider trace"
+Q020,cause_analysis,LLM_ASSISTED,true,21587,18801,367,FAIL,,,"CONFIRMED: reported input_tokens=18801 indicates an unusually large prompt; component causal share unavailable"
+Q007,trend,HYBRID,true,14873,514,88,FAIL,,,"UNCONFIRMED / INSUFFICIENT LOGGING: no component timing or provider trace"
+Q017,summary,HYBRID,true,14710,18849,68,FAIL,,,"UNCONFIRMED / INSUFFICIENT LOGGING: no component timing or provider trace"
+Q011,top_products,HYBRID,true,13894,518,217,FAIL,,,"UNCONFIRMED / INSUFFICIENT LOGGING: no component timing or provider trace"
+Q018,summary,HYBRID,true,13334,18847,178,FAIL,,,"UNCONFIRMED / INSUFFICIENT LOGGING: no component timing or provider trace"
+Q021,planning,LLM_ASSISTED,true,12175,18857,232,FAIL,,,"UNCONFIRMED / INSUFFICIENT LOGGING: no component timing or provider trace"

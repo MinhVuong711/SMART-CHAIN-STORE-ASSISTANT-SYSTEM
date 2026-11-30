@@ -63,8 +63,8 @@ exports.getAll = async (req, res) => {
       return res.status(401).json({ error: "Unauthorized" });
     }
 
-    const { store_id } = req.query;
-    const parsedStoreId = Number(store_id);
+    const requestedStoreId = req.query.store_id === undefined && req.user.role !== "admin" ? req.user.store_id : req.query.store_id;
+    const parsedStoreId = Number(requestedStoreId);
 
     if (!Number.isInteger(parsedStoreId)) {
       return res.status(400).json({ error: "Invalid store_id" });
@@ -84,6 +84,29 @@ exports.getAll = async (req, res) => {
       error: "Failed to fetch orders",
     });
   }
+};
+
+exports.getProductSalesAggregate = async (req, res) => {
+  try {
+    if (!req.user) return res.status(401).json({ error: "Unauthorized" });
+    const requestedStoreId = req.query.store_id === undefined && req.user.role !== "admin" ? req.user.store_id : req.query.store_id;
+    const storeId = Number(requestedStoreId);
+    if (!Number.isInteger(storeId) || storeId <= 0) return res.status(400).json({ error: "Invalid store_id" });
+    if (req.user.role !== "admin" && req.user.store_id !== storeId) return res.status(403).json({ error: "Forbidden" });
+    const rows = await service.getProductSalesAggregate(storeId, req.query.from, req.query.to);
+    res.json({ store_id: storeId, product_sales: rows });
+  } catch (err) { res.status(500).json({ error: err.message || "Failed to aggregate product sales" }); }
+};
+
+exports.getSummaryAggregate = async (req, res) => {
+  try {
+    if (!req.user) return res.status(401).json({ error: "Unauthorized" });
+    const requestedStoreId = req.query.store_id === undefined && req.user.role !== "admin" ? req.user.store_id : req.query.store_id;
+    const storeId = Number(requestedStoreId);
+    if (!Number.isInteger(storeId) || storeId <= 0) return res.status(400).json({ error: "Invalid store_id" });
+    if (req.user.role !== "admin" && req.user.store_id !== storeId) return res.status(403).json({ error: "Forbidden" });
+    res.json({ store_id: storeId, ...(await service.getSummaryAggregate(storeId)) });
+  } catch (err) { res.status(500).json({ error: err.message || "Failed to aggregate order summary" }); }
 };
 
 // GET ORDER DETAILS

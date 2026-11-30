@@ -1,0 +1,15 @@
+{
+  "ollama": {
+    "version": "0.40.14",
+    "endpoint": "http://localhost:11434",
+    "health": "PASS",
+    "model": "qwen2.5:3b-instruct"
+  },
+  "timestamp": "2026-11-11T17:25:34.950Z",
+  "generation": {
+    "temperature": 0,
+    "retries": 0,
+    "timeoutMs": 120000,
+    "execution": "local"
+  }
+}

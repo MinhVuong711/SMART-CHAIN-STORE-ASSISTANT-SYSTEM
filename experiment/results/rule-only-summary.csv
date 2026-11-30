@@ -1,0 +1,11 @@
+section,metric,value
+rule-only,benchmarkValid,"36/36"
+rule-only,rawAnswerCorrect,{"true":27,"false":4,"null":5}
+rule-only,reevaluatedAnswerCorrect,{"true":27,"false":4,"null":5}
+rule-only,evaluableCount,31
+rule-only,evaluableAccuracy,0.8709677419354839
+rule-only,latencyMs,{"avg":899.25,"p50":101,"p95":4043}
+rule-only,llmCalls,0
+rule-only,inputTokens,0
+rule-only,outputTokens,0
+rule-only,changedByReevaluation,[]

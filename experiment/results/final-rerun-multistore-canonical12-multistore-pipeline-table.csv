@@ -1,0 +1,13 @@
+query_id,role,scope,question_type,selected_route,authorization,http_status,correct,latency_ms,reanchor_status,notes
+MS001,STAFF,1,numeric_revenue,RULE,ALLOW,200,true,114.7324,PASS,direct lookup uses deterministic rule path
+MS002,STAFF,1,count_orders,RULE,ALLOW,200,true,112.6533,PASS,direct lookup uses deterministic rule path
+MS003,STAFF,1,count_customers,RULE,ALLOW,200,true,8.4891,PASS,direct lookup uses deterministic rule path
+MS004,STAFF,1,top_products,RULE,ALLOW,200,true,1471.5496,PASS,direct lookup uses deterministic rule path
+MS005,STAFF,1,authorization,NOT_ROUTED_AUTH_DENIED,DENY,403,true,0.2854,,AUTHORIZATION_DENIED
+MS006,STAFF,1,authorization,NOT_ROUTED_AUTH_DENIED,DENY,403,true,0.1461,,AUTHORIZATION_DENIED
+MS007,STAFF,1,authorization,NOT_ROUTED_AUTH_DENIED,DENY,403,true,0.1022,,AUTHORIZATION_DENIED
+MS008,ADMIN,2,numeric_revenue,RULE,ALLOW,200,true,15.2262,PASS,direct lookup uses deterministic rule path
+MS009,ADMIN,2,count_orders,RULE,ALLOW,200,true,16.841,PASS,direct lookup uses deterministic rule path
+MS010,ADMIN,2,top_products,RULE,ALLOW,200,true,50.3713,PASS,direct lookup uses deterministic rule path
+MS011,ADMIN,1|2,store_comparison_revenue,RULE,ALLOW,200,true,278.8269,PASS,authorized multi-store comparison uses deterministic backend aggregates
+MS012,ADMIN,1|2,store_comparison_business,RULE,ALLOW,200,true,279.5728,PASS,authorized multi-store comparison uses deterministic backend aggregates

@@ -1,0 +1,257 @@
+{
+  "query_id": "MLLM001",
+  "question": "Giải thích sự khác biệt giữa nhóm thu nhập cao/chi tiêu cao và nhóm thu nhập cao/chi tiêu thấp dựa trên số liệu phân cụm.",
+  "domain": "mall_customer",
+  "route": "HYBRID",
+  "query_profile": {
+    "intent": "customer_comparison",
+    "sensitivity": "S1",
+    "complexity": "MEDIUM",
+    "relatedDomains": [
+      "mall_customer"
+    ],
+    "confidence": 0.95,
+    "objectives": [
+      "customer_synthesis",
+      "mall_customer"
+    ],
+    "hardConstraints": {},
+    "requiresPlanning": false,
+    "lookup": false,
+    "evidenceAvailable": true,
+    "scores": {
+      "Q": 0.98,
+      "G": 0.98
+    }
+  },
+  "evidence_before": {
+    "domain": "mall_customer",
+    "intent": "customer_comparison",
+    "source": "Mall_Customers.csv",
+    "metrics": {
+      "customer_count": 200,
+      "avg_age": 38.85,
+      "avg_income": 60.56,
+      "avg_spending": 50.2,
+      "male_count": 88,
+      "female_count": 112,
+      "selected_k": 5,
+      "silhouette": 0.5546571631111091,
+      "davies_bouldin": 0.5722356162263352,
+      "cluster_count": 5,
+      "cluster_counts": {
+        "0": 81,
+        "1": 39,
+        "2": 22,
+        "3": 35,
+        "4": 23
+      },
+      "cluster_count_0": 81,
+      "cluster_0_avg_income": 55.2962962962963,
+      "cluster_0_avg_spending": 49.51851851851852,
+      "cluster_count_1": 39,
+      "cluster_1_avg_income": 86.53846153846153,
+      "cluster_1_avg_spending": 82.12820512820512,
+      "cluster_count_2": 22,
+      "cluster_2_avg_income": 25.727272727272727,
+      "cluster_2_avg_spending": 79.36363636363636,
+      "cluster_count_3": 35,
+      "cluster_3_avg_income": 88.2,
+      "cluster_3_avg_spending": 17.114285714285714,
+      "cluster_count_4": 23,
+      "cluster_4_avg_income": 26.304347826086957,
+      "cluster_4_avg_spending": 20.91304347826087,
+      "selected_behavior_cluster": 1
+    },
+    "records": [
+      {
+        "cluster_id": 0,
+        "customer_count": 81,
+        "percentage": "40.5",
+        "avg_age": 42.71604938271605,
+        "avg_income": 55.2962962962963,
+        "avg_spending": 49.51851851851852,
+        "min_income": 39,
+        "max_income": 76,
+        "min_spending": 34,
+        "max_spending": 61,
+        "female_count": 48,
+        "male_count": 33,
+        "description": "high income / high spending"
+      },
+      {
+        "cluster_id": 1,
+        "customer_count": 39,
+        "percentage": "19.5",
+        "avg_age": 32.69230769230769,
+        "avg_income": 86.53846153846153,
+        "avg_spending": 82.12820512820512,
+        "min_income": 69,
+        "max_income": 137,
+        "min_spending": 63,
+        "max_spending": 97,
+        "female_count": 21,
+        "male_count": 18,
+        "description": "high income / high spending"
+      },
+      {
+        "cluster_id": 2,
+        "customer_count": 22,
+        "percentage": "11.0",
+        "avg_age": 25.272727272727273,
+        "avg_income": 25.727272727272727,
+        "avg_spending": 79.36363636363636,
+        "min_income": 15,
+        "max_income": 39,
+        "min_spending": 61,
+        "max_spending": 99,
+        "female_count": 13,
+        "male_count": 9,
+        "description": "low income / high spending"
+      },
+      {
+        "cluster_id": 3,
+        "customer_count": 35,
+        "percentage": "17.5",
+        "avg_age": 41.114285714285714,
+        "avg_income": 88.2,
+        "avg_spending": 17.114285714285714,
+        "min_income": 70,
+        "max_income": 137,
+        "min_spending": 1,
+        "max_spending": 39,
+        "female_count": 16,
+        "male_count": 19,
+        "description": "high income / low spending"
+      },
+      {
+        "cluster_id": 4,
+        "customer_count": 23,
+        "percentage": "11.5",
+        "avg_age": 45.21739130434783,
+        "avg_income": 26.304347826086957,
+        "avg_spending": 20.91304347826087,
+        "min_income": 15,
+        "max_income": 39,
+        "min_spending": 3,
+        "max_spending": 40,
+        "female_count": 14,
+        "male_count": 9,
+        "description": "low income / low spending"
+      }
+    ],
+    "required_fields": []
+  },
+  "safe_evidence": {
+    "domain": "mall_customer",
+    "source": "Mall_Customers.csv",
+    "metrics": {
+      "customer_count": 200,
+      "selected_k": 5,
+      "cluster_count": 5,
+      "cluster_counts": {
+        "0": 81,
+        "1": 39,
+        "2": 22,
+        "3": 35,
+        "4": 23
+      },
+      "cluster_0_customer_count": 81,
+      "cluster_0_avg_age": 42.71604938271605,
+      "cluster_0_avg_income": 55.2962962962963,
+      "cluster_0_avg_spending": 49.51851851851852,
+      "cluster_1_customer_count": 39,
+      "cluster_1_avg_age": 32.69230769230769,
+      "cluster_1_avg_income": 86.53846153846153,
+      "cluster_1_avg_spending": 82.12820512820512,
+      "cluster_2_customer_count": 22,
+      "cluster_2_avg_age": 25.272727272727273,
+      "cluster_2_avg_income": 25.727272727272727,
+      "cluster_2_avg_spending": 79.36363636363636,
+      "cluster_3_customer_count": 35,
+      "cluster_3_avg_age": 41.114285714285714,
+      "cluster_3_avg_income": 88.2,
+      "cluster_3_avg_spending": 17.114285714285714,
+      "cluster_4_customer_count": 23,
+      "cluster_4_avg_age": 45.21739130434783,
+      "cluster_4_avg_income": 26.304347826086957,
+      "cluster_4_avg_spending": 20.91304347826087
+    },
+    "records": [
+      {
+        "cluster_id": 0,
+        "customer_count": 81,
+        "avg_age": 42.71604938271605,
+        "avg_income": 55.2962962962963,
+        "avg_spending": 49.51851851851852,
+        "semantic_label": "high income / high spending"
+      },
+      {
+        "cluster_id": 1,
+        "customer_count": 39,
+        "avg_age": 32.69230769230769,
+        "avg_income": 86.53846153846153,
+        "avg_spending": 82.12820512820512,
+        "semantic_label": "high income / high spending"
+      },
+      {
+        "cluster_id": 2,
+        "customer_count": 22,
+        "avg_age": 25.272727272727273,
+        "avg_income": 25.727272727272727,
+        "avg_spending": 79.36363636363636,
+        "semantic_label": "low income / high spending"
+      },
+      {
+        "cluster_id": 3,
+        "customer_count": 35,
+        "avg_age": 41.114285714285714,
+        "avg_income": 88.2,
+        "avg_spending": 17.114285714285714,
+        "semantic_label": "high income / low spending"
+      },
+      {
+        "cluster_id": 4,
+        "customer_count": 23,
+        "avg_age": 45.21739130434783,
+        "avg_income": 26.304347826086957,
+        "avg_spending": 20.91304347826087,
+        "semantic_label": "low income / low spending"
+      }
+    ],
+    "masking": {
+      "suppressedFields": [
+        "CustomerID",
+        "Gender"
+      ],
+      "rawRowsExcluded": true
+    }
+  },
+  "provider": "local",
+  "model": "qwen2.5:3b-instruct",
+  "llm_called": true,
+  "raw_llm_answer": "{\n  \"answer\": \"Nhóm thu nhập cao/chi tiêu cao (cluster_id 0 và 1) có mức độ chi tiêu cao hơn nhóm thu nhập cao/chi tiêu thấp (cluster_id 2, 3 và 4).\",\n  \"claims\": [\n    {\n      \"type\": \"numeric\",\n      \"metric\": \"cluster_0_avg_spending\",\n      \"value\": \">(cluster_3_avg_spending)\"\n    },\n    {\n      \"type\": \"ranking\",\n      \"metric\": \"cluster_0_avg_income\",\n      \"value\": \">\"\n    }\n  ]\n}",
+  "factual_claims": [
+    {
+      "type": "numeric",
+      "metric": "cluster_0_avg_spending",
+      "value": 3
+    },
+    {
+      "type": "ranking",
+      "metric": "cluster_0_avg_income",
+      "value": ">"
+    }
+  ],
+  "reanchor_status": "FAIL",
+  "reanchor_issues": [
+    "numeric claim conflicts with cluster_0_avg_spending",
+    "ranking claim conflicts with evidence"
+  ],
+  "verified_answer": "Nhóm thu nhập cao/chi tiêu cao (cluster_id 0 và 1) có mức độ chi tiêu cao hơn nhóm thu nhập cao/chi tiêu thấp (cluster_id 2, 3 và 4).",
+  "final_answer": "Nhóm thu nhập cao/chi tiêu cao (cluster_id 0 và 1) có mức độ chi tiêu cao hơn nhóm thu nhập cao/chi tiêu thấp (cluster_id 2, 3 và 4).",
+  "latency_ms": 2099.8827,
+  "input_tokens": 986,
+  "output_tokens": 129,
+  "error": "REANCHOR_FAIL"
+}

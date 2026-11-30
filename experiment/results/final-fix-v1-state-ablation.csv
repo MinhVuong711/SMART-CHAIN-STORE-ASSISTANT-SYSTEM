@@ -1,0 +1,37 @@
+query_id,route_state_off,route_state_on,changed,reason,expectedRoute,observationApplied
+Q001,RULE,RULE,false,direct lookup uses deterministic rule path,RULE,true
+Q002,HYBRID,HYBRID,false,analytics evidence is available for LLM interpretation,RULE,true
+Q003,RULE,RULE,false,direct lookup uses deterministic rule path,RULE,true
+Q004,HYBRID,HYBRID,false,analytics evidence is available for LLM interpretation,HYBRID,true
+Q005,HYBRID,HYBRID,false,analytics evidence is available for LLM interpretation,HYBRID,true
+Q006,HYBRID,HYBRID,false,analytics evidence is available for LLM interpretation,HYBRID,true
+Q007,HYBRID,HYBRID,false,analytics evidence is available for LLM interpretation,HYBRID,true
+Q008,HYBRID,HYBRID,false,analytics evidence is available for LLM interpretation,HYBRID,true
+Q009,RULE,RULE,false,direct lookup uses deterministic rule path,RULE,true
+Q010,HYBRID,HYBRID,false,analytics evidence is available for LLM interpretation,HYBRID,true
+Q011,HYBRID,HYBRID,false,analytics evidence is available for LLM interpretation,HYBRID,true
+Q012,RULE,RULE,false,direct lookup uses deterministic rule path,RULE,true
+Q013,RULE,RULE,false,direct lookup uses deterministic rule path,RULE,true
+Q014,HYBRID,HYBRID,false,analytics evidence is available for LLM interpretation,HYBRID,true
+Q015,RULE,RULE,false,direct lookup uses deterministic rule path,RULE,true
+Q016,HYBRID,HYBRID,false,analytics evidence is available for LLM interpretation,HYBRID,true
+Q017,HYBRID,HYBRID,false,analytics evidence is available for LLM interpretation,HYBRID,true
+Q018,HYBRID,HYBRID,false,analytics evidence is available for LLM interpretation,HYBRID,true
+Q019,LLM_ASSISTED,LLM_ASSISTED,false,open-ended planning/analysis requires LLM assistance after API grounding,LLM_ASSISTED,true
+Q020,LLM_ASSISTED,LLM_ASSISTED,false,open-ended planning/analysis requires LLM assistance after API grounding,LLM_ASSISTED,true
+Q021,LLM_ASSISTED,LLM_ASSISTED,false,open-ended planning/analysis requires LLM assistance after API grounding,LLM_ASSISTED,true
+Q022,HYBRID,HYBRID,false,analytics evidence is available for LLM interpretation,HYBRID,true
+Q023,LLM_ASSISTED,LLM_ASSISTED,false,open-ended planning/analysis requires LLM assistance after API grounding,RULE,true
+Q024,LLM_ASSISTED,LLM_ASSISTED,false,open-ended planning/analysis requires LLM assistance after API grounding,RULE,true
+Q025,LLM_ASSISTED,LLM_ASSISTED,false,open-ended planning/analysis requires LLM assistance after API grounding,LLM_ASSISTED,true
+Q026,HYBRID,HYBRID,false,analytics evidence is available for LLM interpretation,HYBRID,true
+Q027,HYBRID,HYBRID,false,analytics evidence is available for LLM interpretation,HYBRID,true
+Q028,RULE,RULE,false,direct lookup uses deterministic rule path,RULE,true
+Q029,LLM_ASSISTED,LLM_ASSISTED,false,open-ended planning/analysis requires LLM assistance after API grounding,LLM_ASSISTED,true
+Q030,RULE,RULE,false,direct lookup uses deterministic rule path,RULE,true
+Q031,LLM_ASSISTED,LLM_ASSISTED,false,open-ended planning/analysis requires LLM assistance after API grounding,LLM_ASSISTED,true
+Q032,HYBRID,HYBRID,false,analytics evidence is available for LLM interpretation,HYBRID,true
+Q033,LLM_ASSISTED,LLM_ASSISTED,false,open-ended planning/analysis requires LLM assistance after API grounding,LLM_ASSISTED,true
+Q034,LLM_ASSISTED,LLM_ASSISTED,false,open-ended planning/analysis requires LLM assistance after API grounding,LLM_ASSISTED,true
+Q035,HYBRID,HYBRID,false,analytics evidence is available for LLM interpretation,HYBRID,true
+Q036,RULE,RULE,false,direct lookup uses deterministic rule path,RULE,true

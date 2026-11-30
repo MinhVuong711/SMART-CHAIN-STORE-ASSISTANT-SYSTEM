@@ -1,0 +1,18 @@
+{
+  "total": 6,
+  "RULE": 0,
+  "HYBRID": 3,
+  "LLM_ASSISTED": 3,
+  "llm_calls": 6,
+  "PASS": 0,
+  "REPAIR": 0,
+  "FAIL": 6,
+  "NOT_APPLICABLE": 0,
+  "mean_latency_ms": 2365.18935,
+  "p50_latency_ms": 2267.09895,
+  "p95_latency_ms": 3265.5688499999997,
+  "input_tokens": 5911,
+  "output_tokens": 977,
+  "model": "qwen2.5:3b-instruct",
+  "provider": "local/ollama"
+}

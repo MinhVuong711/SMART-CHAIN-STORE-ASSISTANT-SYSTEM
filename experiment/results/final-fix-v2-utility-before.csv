@@ -1,0 +1,10 @@
+query_id,intent,lookup,evidenceAvailable,requiresPlanning,route,Q,L,C,P,G,base_utility,semantic_prior_bonus,effective_utility,selected
+Q001,revenue,true,true,false,RULE,0.94,0.83,0.83,0.78,1,0.616,0.08,0.696,RULE
+Q001,revenue,true,true,false,HYBRID,0.8400000000000001,0.72,0.68,0.82,0.95,0.6065,0,0.6065,RULE
+Q001,revenue,true,true,false,LLM_ASSISTED,0.84,0.42,0.35,0.45,0.66,0.684,0,0.684,RULE
+Q005,comparison,false,true,false,RULE,0.82,0.98,0.98,0.98,0.98,0.5,0,0.5,HYBRID
+Q005,comparison,false,true,false,HYBRID,0.98,0.72,0.68,0.82,1,0.661,0.1,0.761,HYBRID
+Q005,comparison,false,true,false,LLM_ASSISTED,0.96,0.42,0.35,0.45,0.78,0.75,0,0.75,HYBRID
+Q019,cause_analysis,false,true,true,RULE,0.72,0.98,0.98,0.98,0.98,0.47,0,0.47,LLM_ASSISTED
+Q019,cause_analysis,false,true,true,HYBRID,0.98,0.72,0.68,0.82,1,0.661,0,0.661,LLM_ASSISTED
+Q019,cause_analysis,false,true,true,LLM_ASSISTED,1,0.42,0.35,0.45,0.79,0.7645000000000001,0,0.7645000000000001,LLM_ASSISTED

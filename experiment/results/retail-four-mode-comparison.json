@@ -1,0 +1,299 @@
+{
+  "generatedAt": "2026-11-11T17:25:34.951Z",
+  "summaries": {
+    "RULE_ONLY": {
+      "mode": "RULE_ONLY",
+      "total": 36,
+      "validQueries": 36,
+      "correct": 27,
+      "incorrect": 4,
+      "null": 5,
+      "resolved": 36,
+      "evaluable": 31,
+      "coverage": 0.8611111111111112,
+      "evaluableAccuracy": 0.8709677419354839,
+      "overallSuccessRate": 0.75,
+      "nullRate": 0.1388888888888889,
+      "meanLatencyMs": 899.25,
+      "p50LatencyMs": 101,
+      "p95LatencyMs": 4043,
+      "maxLatencyMs": 4096,
+      "worstQuery": "Q006",
+      "llmCalls": 0,
+      "llmCallRate": 0,
+      "inputTokens": 0,
+      "inputTokensAvg": 0,
+      "outputTokens": 0,
+      "outputTokensAvg": 0,
+      "pass": 0,
+      "repair": 0,
+      "fail": 0,
+      "notApplicable": 36,
+      "routeDistribution": {
+        "RULE": 36
+      },
+      "expectedRouteMismatchIds": [
+        "Q004",
+        "Q005",
+        "Q006",
+        "Q007",
+        "Q008",
+        "Q010",
+        "Q011",
+        "Q014",
+        "Q016",
+        "Q017",
+        "Q018",
+        "Q019",
+        "Q020",
+        "Q021",
+        "Q022",
+        "Q025",
+        "Q026",
+        "Q027",
+        "Q029",
+        "Q031",
+        "Q032",
+        "Q033",
+        "Q034",
+        "Q035"
+      ],
+      "factualFailIds": [],
+      "repairIds": [],
+      "providerQuotaEvents": 0,
+      "providerNetworkEvents": 0,
+      "rawAnswerCorrect": {
+        "true": 27,
+        "null": 9
+      },
+      "reanchor": {
+        "NOT_APPLICABLE": 36
+      }
+    },
+    "STATIC_HYBRID": {
+      "mode": "STATIC_HYBRID",
+      "total": 36,
+      "validQueries": 36,
+      "correct": 17,
+      "incorrect": 3,
+      "null": 16,
+      "resolved": 36,
+      "evaluable": 20,
+      "coverage": 0.5555555555555556,
+      "evaluableAccuracy": 0.85,
+      "overallSuccessRate": 0.4722222222222222,
+      "nullRate": 0.4444444444444444,
+      "meanLatencyMs": 4848.5,
+      "p50LatencyMs": 3407,
+      "p95LatencyMs": 13427,
+      "maxLatencyMs": 28607,
+      "worstQuery": "Q034",
+      "llmCalls": 28,
+      "llmCallRate": 0.7777777777777778,
+      "inputTokens": 123360,
+      "inputTokensAvg": 3426.6666666666665,
+      "outputTokens": 3691,
+      "outputTokensAvg": 102.52777777777777,
+      "pass": 7,
+      "repair": 2,
+      "fail": 19,
+      "notApplicable": 8,
+      "routeDistribution": {
+        "RULE": 8,
+        "HYBRID": 18,
+        "LLM_ASSISTED": 10
+      },
+      "expectedRouteMismatchIds": [
+        "Q002",
+        "Q015",
+        "Q023",
+        "Q024"
+      ],
+      "factualFailIds": [
+        "Q004",
+        "Q010",
+        "Q025"
+      ],
+      "repairIds": [
+        "Q026",
+        "Q034"
+      ],
+      "providerQuotaEvents": 0,
+      "providerNetworkEvents": 0,
+      "rawAnswerCorrect": {
+        "true": 17,
+        "null": 19
+      },
+      "reanchor": {
+        "NOT_APPLICABLE": 8,
+        "PASS": 7,
+        "FAIL": 19,
+        "REPAIR": 2
+      }
+    },
+    "ADAPTIVE_RULE_LLM": {
+      "mode": "ADAPTIVE_RULE_LLM",
+      "total": 36,
+      "validQueries": 36,
+      "correct": 20,
+      "incorrect": 1,
+      "null": 15,
+      "resolved": 36,
+      "evaluable": 21,
+      "coverage": 0.5833333333333334,
+      "evaluableAccuracy": 0.9523809523809523,
+      "overallSuccessRate": 0.5555555555555556,
+      "nullRate": 0.4166666666666667,
+      "meanLatencyMs": 7491.166666666667,
+      "p50LatencyMs": 3806,
+      "p95LatencyMs": 43916,
+      "maxLatencyMs": 49816,
+      "worstQuery": "Q025",
+      "llmCalls": 24,
+      "llmCallRate": 0.6666666666666666,
+      "inputTokens": 159005,
+      "inputTokensAvg": 4416.805555555556,
+      "outputTokens": 3295,
+      "outputTokensAvg": 91.52777777777777,
+      "pass": 6,
+      "repair": 2,
+      "fail": 16,
+      "notApplicable": 12,
+      "routeDistribution": {
+        "RULE": 12,
+        "HYBRID": 16,
+        "LLM_ASSISTED": 8
+      },
+      "expectedRouteMismatchIds": [],
+      "factualFailIds": [
+        "Q025"
+      ],
+      "repairIds": [
+        "Q026",
+        "Q034"
+      ],
+      "providerQuotaEvents": 0,
+      "providerNetworkEvents": 0,
+      "rawAnswerCorrect": {
+        "true": 19,
+        "null": 17
+      },
+      "reanchor": {
+        "NOT_APPLICABLE": 12,
+        "FAIL": 16,
+        "PASS": 6,
+        "REPAIR": 2
+      }
+    },
+    "LLM_ONLY": {
+      "mode": "LLM_ONLY",
+      "total": 36,
+      "validQueries": 36,
+      "correct": 5,
+      "incorrect": 10,
+      "null": 21,
+      "resolved": 36,
+      "evaluable": 15,
+      "coverage": 0.4166666666666667,
+      "evaluableAccuracy": 0.3333333333333333,
+      "overallSuccessRate": 0.1388888888888889,
+      "nullRate": 0.5833333333333334,
+      "meanLatencyMs": 2070.277777777778,
+      "p50LatencyMs": 1437,
+      "p95LatencyMs": 4396,
+      "maxLatencyMs": 6062,
+      "worstQuery": "Q025",
+      "llmCalls": 36,
+      "llmCallRate": 1,
+      "inputTokens": 14514,
+      "inputTokensAvg": 403.1666666666667,
+      "outputTokens": 1280,
+      "outputTokensAvg": 35.55555555555556,
+      "pass": 3,
+      "repair": 0,
+      "fail": 27,
+      "notApplicable": 0,
+      "routeDistribution": {
+        "LLM_ASSISTED": 36
+      },
+      "expectedRouteMismatchIds": [
+        "Q001",
+        "Q002",
+        "Q003",
+        "Q004",
+        "Q005",
+        "Q006",
+        "Q007",
+        "Q008",
+        "Q009",
+        "Q010",
+        "Q011",
+        "Q012",
+        "Q013",
+        "Q014",
+        "Q015",
+        "Q016",
+        "Q017",
+        "Q018",
+        "Q022",
+        "Q023",
+        "Q024",
+        "Q026",
+        "Q027",
+        "Q028",
+        "Q030",
+        "Q032",
+        "Q035",
+        "Q036"
+      ],
+      "factualFailIds": [
+        "Q001",
+        "Q002",
+        "Q006",
+        "Q011",
+        "Q015",
+        "Q025",
+        "Q026",
+        "Q028",
+        "Q033",
+        "Q036"
+      ],
+      "repairIds": [],
+      "providerQuotaEvents": 0,
+      "providerNetworkEvents": 6,
+      "rawAnswerCorrect": {
+        "null": 31,
+        "true": 5
+      },
+      "reanchor": {
+        "FAIL": 27,
+        "PASS": 3,
+        "PROVIDER_ERROR": 6
+      }
+    }
+  },
+  "commonSet": {
+    "size": 13,
+    "ids": [
+      "Q001",
+      "Q002",
+      "Q006",
+      "Q009",
+      "Q012",
+      "Q013",
+      "Q015",
+      "Q025",
+      "Q026",
+      "Q027",
+      "Q028",
+      "Q033",
+      "Q036"
+    ],
+    "counts": {
+      "RULE_ONLY": 12,
+      "STATIC_HYBRID": 12,
+      "ADAPTIVE_RULE_LLM": 12,
+      "LLM_ONLY": 4
+    }
+  }
+}

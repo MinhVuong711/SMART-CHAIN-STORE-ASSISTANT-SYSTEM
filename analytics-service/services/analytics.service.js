@@ -13,6 +13,30 @@ function formatReportDate(dateValue) {
   }).format(new Date(dateValue));
 }
 
+function summarizeOrders(orders) {
+  return {
+    order_count: orders.length,
+    revenue: orders.reduce((sum, order) => sum + Number(order.total_price), 0),
+  };
+}
+
+function calculateRevenueComparison(orders, currentFrom, currentTo, previousFrom, previousTo) {
+  const inRange = (order, from, to) => {
+    const date = formatReportDate(order.created_at);
+    return (!from || date >= from) && (!to || date <= to);
+  };
+  const current = summarizeOrders(orders.filter((o) => inRange(o, currentFrom, currentTo)));
+  const previous = summarizeOrders(orders.filter((o) => inRange(o, previousFrom, previousTo)));
+  return {
+    current: { ...current, from: currentFrom || null, to: currentTo || null },
+    previous: { ...previous, from: previousFrom || null, to: previousTo || null },
+    revenue_delta: current.revenue - previous.revenue,
+    order_delta: current.order_count - previous.order_count,
+  };
+}
+
+exports.calculateRevenueComparison = calculateRevenueComparison;
+
 // Helper: lấy tất cả orders của store
 async function fetchOrders(store_id, token) {
   const res = await axios.get(
@@ -37,9 +61,24 @@ async function fetchOrderDetails(order_id, token) {
   return res.data;
 }
 
+async function fetchProductSalesAggregate(store_id, token) {
+  const res = await axios.get(`${ORDER_SERVICE_URL}/orders/aggregate/product-sales`, {
+    params: { store_id },
+    headers: { Authorization: `Bearer ${token}` },
+    timeout: 5000,
+  });
+  return res.data.product_sales || [];
+}
+
+async function fetchSummaryAggregate(store_id, token) {
+  const res = await axios.get(`${ORDER_SERVICE_URL}/orders/aggregate/summary`, { params: { store_id }, headers: { Authorization: `Bearer ${token}` }, timeout: 5000 });
+  return res.data;
+}
+
 // Helper: lấy tất cả products của store
-async function fetchProducts(store_id) {
+async function fetchProducts(store_id, token) {
   const res = await axios.get(`${PRODUCT_SERVICE_URL}/${store_id}/products`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
     timeout: 5000,
   });
   return res.data;
@@ -91,56 +130,31 @@ exports.getDailyRevenue = async (store_id, token) => {
   return result;
 };
 
+exports.getRevenueComparison = async (store_id, token, ranges) => {
+  const orders = await fetchOrders(store_id, token);
+  return {
+    store_id,
+    ...calculateRevenueComparison(orders, ranges.current_from, ranges.current_to, ranges.previous_from, ranges.previous_to),
+  };
+};
+
 // GET TOP PRODUCTS — dùng order details thật ✅
 exports.getTopProducts = async (store_id, limit = 5, token) => {
   if (!Number.isInteger(limit) || limit <= 0 || limit > 50) {
     throw new Error("limit must be between 1 and 50");
   }
 
-  const orders = await fetchOrders(store_id, token);
-
-  if (orders.length === 0) {
-    return { store_id, top_products: [] };
-  }
-
-  let allDetails;
-  try {
-    allDetails = await Promise.all(
-      orders.map((order) => fetchOrderDetails(order.id, token)),
-    );
-  } catch (err) {
-    throw new Error("Failed to fetch order details for analytics");
-  }
-
-  // Gộp tất cả items lại, đếm số lượng bán theo product
-  const productSales = {};
-
-  for (const detail of allDetails) {
-    for (const item of detail.items) {
-      const pid = item.product_id;
-
-      if (!productSales[pid]) {
-        productSales[pid] = {
-          product_id: pid,
-          total_quantity: 0,
-          total_revenue: 0,
-        };
-      }
-
-      productSales[pid].total_quantity += item.quantity;
-      productSales[pid].total_revenue += Number(item.price) * item.quantity;
-    }
-  }
+  const productSales = await fetchProductSalesAggregate(store_id, token);
 
   // Lấy tên product từ product-service
-  const products = await fetchProducts(store_id);
+  const products = await fetchProducts(store_id, token);
   const productMap = {};
   for (const p of products) {
     productMap[p.id] = p.name;
   }
 
   // Sort theo số lượng bán, lấy top N
-  const result = Object.values(productSales)
+  const result = productSales
     .sort((a, b) => b.total_quantity - a.total_quantity)
     .slice(0, limit)
     .map((p) => ({
@@ -159,34 +173,29 @@ exports.getTopProducts = async (store_id, limit = 5, token) => {
 // GET SUMMARY — tổng hợp tất cả
 exports.getSummary = async (store_id, token) => {
   // Gọi song song để nhanh hơn
-  const [orders, products] = await Promise.all([
-    fetchOrders(store_id, token),
-    fetchProducts(store_id),
+  const [aggregate, products] = await Promise.all([
+    fetchSummaryAggregate(store_id, token),
+    fetchProducts(store_id, token),
   ]);
 
-  const totalRevenue = orders.reduce(
-    (sum, o) => sum + Number(o.total_price),
-    0,
-  );
+  const totalRevenue = aggregate.total_revenue;
 
   // Doanh thu hôm nay
   const today = formatReportDate(new Date());
-  const todayOrders = orders.filter((o) => {
-    const orderDate = formatReportDate(o.created_at);
-    return orderDate === today;
-  });
+  const todayRow = aggregate.daily_revenue.find((row) => formatReportDate(row.date) === today);
 
-  const todayRevenue = todayOrders.reduce(
-    (sum, o) => sum + Number(o.total_price),
-    0,
-  );
+  const todayRevenue = todayRow?.revenue || 0;
 
   return {
     store_id,
-    total_orders: orders.length,
+    total_orders: aggregate.total_orders,
     total_revenue: totalRevenue,
-    today_orders: todayOrders.length,
+    today_orders: todayRow?.order_count || 0,
     today_revenue: todayRevenue,
     total_products: products.length,
+    cause_analysis_evidence: {
+      status_counts: aggregate.status_counts,
+      daily_revenue: aggregate.daily_revenue,
+    },
   };
 };

@@ -1,0 +1,77 @@
+{
+  "groundTruthResolved": {
+    "RULE_ONLY": 36,
+    "STATIC_HYBRID": 36,
+    "ADAPTIVE_RULE_LLM": 36
+  },
+  "comparisonSource": "evaluation-coverage-summary.json canonical offline reevaluation",
+  "commonSet": {
+    "count": 17,
+    "queryIds": [
+      "Q001",
+      "Q002",
+      "Q003",
+      "Q006",
+      "Q009",
+      "Q012",
+      "Q013",
+      "Q015",
+      "Q022",
+      "Q025",
+      "Q026",
+      "Q027",
+      "Q028",
+      "Q033",
+      "Q034",
+      "Q035",
+      "Q036"
+    ],
+    "comparison": [
+      {
+        "mode": "RULE_ONLY",
+        "commonSetSize": 17,
+        "correct": 16,
+        "incorrect": 1,
+        "accuracy": 0.9411764705882353
+      },
+      {
+        "mode": "STATIC_HYBRID",
+        "commonSetSize": 17,
+        "correct": 16,
+        "incorrect": 1,
+        "accuracy": 0.9411764705882353
+      },
+      {
+        "mode": "ADAPTIVE_RULE_LLM",
+        "commonSetSize": 17,
+        "correct": 16,
+        "incorrect": 1,
+        "accuracy": 0.9411764705882353
+      }
+    ]
+  },
+  "canonicalGroundedness": {
+    "STATIC_HYBRID": {
+      "null": 8,
+      "PASS": 7,
+      "FAIL": 19,
+      "REPAIR": 2
+    },
+    "ADAPTIVE_RULE_LLM": {
+      "null": 12,
+      "FAIL": 16,
+      "PASS": 6,
+      "REPAIR": 2
+    }
+  },
+  "factualFailIds": {
+    "STATIC_HYBRID": [],
+    "ADAPTIVE_RULE_LLM": [
+      "Q025"
+    ]
+  },
+  "discrepancies": [
+    "Raw adaptive rows contain 19 true / 0 false / 17 null; canonical offline re-evaluation is 20 / 1 / 15.",
+    "Raw adaptive legacy rows omit enough structured metadata for direct re-evaluation; Q022/Q025 use the existing canonical re-evaluation artifact without mutating JSONL."
+  ]
+}

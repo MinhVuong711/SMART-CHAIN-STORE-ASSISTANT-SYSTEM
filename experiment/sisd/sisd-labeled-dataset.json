@@ -1,0 +1,3246 @@
+{
+  "datasetType": "controlled template-labeled SISD benchmark",
+  "seed": 42,
+  "records": [
+    {
+      "id": "SISD172",
+      "text": "show the best-selling product group at store 4. (sample 12)",
+      "intent": "top_products",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "top_products_F",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD178",
+      "text": "top_products store 2 recent period (sample 18)",
+      "intent": "top_products",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "top_products_F",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD091",
+      "text": "is sales revenue going up or down at store 3? (sample 11)",
+      "intent": "trend",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_E",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD189",
+      "text": "Please provide a detailed answer based on year 2024: Which product has the highest revenue at store 1? (sample 29)",
+      "intent": "top_products",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "top_products_E",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD239",
+      "text": "What is the order status for store 3 in this month? (sample 39)",
+      "intent": "orders",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "orders_C",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD254",
+      "text": "customers store 2 last week (sample 14)",
+      "intent": "customers",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "customers_B",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD314",
+      "text": "What caused the revenue movement at store 2? (sample 34)",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_D",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD054",
+      "text": "summary store 2 last week (sample 14)",
+      "intent": "summary",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "summary_B",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD329",
+      "text": "what should store 1 prioritize to sell more? (sample 9)",
+      "intent": "planning",
+      "sensitivity": "S0",
+      "complexity": "HIGH",
+      "templateFamily": "planning_C",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD110",
+      "text": "Please provide a detailed answer based on recent period: Describe revenue movement for store 2 in recent period. (sample 30)",
+      "intent": "trend",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_F",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD090",
+      "text": "analyze the revenue trend of store 2 for q1 2024. (sample 10)",
+      "intent": "trend",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_D",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD157",
+      "text": "Compare revenue at store 1 between periods. (sample 37)",
+      "intent": "comparison",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_A",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD100",
+      "text": "last week: What is the revenue trend for store 4 during last week? (sample 20)",
+      "intent": "trend",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_B",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD067",
+      "text": "Please provide a detailed answer based on this month: Provide a quick report for store 3, this month. (sample 27)",
+      "intent": "summary",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "summary_C",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD228",
+      "text": "Please provide a detailed answer based on Q1 2024: List pending or completed orders for store 4. (sample 28)",
+      "intent": "orders",
+      "sensitivity": "S2",
+      "complexity": "LOW",
+      "templateFamily": "orders_D",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD188",
+      "text": "Please provide a detailed answer based on Q1 2024: List the top products for store 4 in Q1 2024. (sample 28)",
+      "intent": "top_products",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "top_products_D",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD223",
+      "text": "year 2024: Report the total number of orders for store 3. (sample 23)",
+      "intent": "orders",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "orders_E",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD104",
+      "text": "recent period: Describe revenue movement for store 4 in recent period. (sample 24)",
+      "intent": "trend",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_F",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD323",
+      "text": "What should store 3 prioritize to sell more? (sample 3)",
+      "intent": "planning",
+      "sensitivity": "S0",
+      "complexity": "HIGH",
+      "templateFamily": "planning_C",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD101",
+      "text": "this month: How does revenue change over time at store 1? (sample 21)",
+      "intent": "trend",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_C",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD078",
+      "text": "What is the business overview for store 2 in last week? (sample 38)",
+      "intent": "summary",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "summary_B",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD200",
+      "text": "List the top products for store 4 in Q1 2024. (sample 40)",
+      "intent": "top_products",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "top_products_D",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD191",
+      "text": "Which product sells best at store 3 in today? (sample 31)",
+      "intent": "top_products",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "top_products_A",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD213",
+      "text": "orders store 1 today (sample 13)",
+      "intent": "orders",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "orders_A",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD097",
+      "text": "trend store 1 year 2024 (sample 17)",
+      "intent": "trend",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_E",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD238",
+      "text": "Count transactions at store 2 during last week. (sample 38)",
+      "intent": "orders",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "orders_B",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD204",
+      "text": "List pending or completed orders for store 4. (sample 4)",
+      "intent": "orders",
+      "sensitivity": "S2",
+      "complexity": "LOW",
+      "templateFamily": "orders_D",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD293",
+      "text": "cause_analysis store 1 today (sample 13)",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_A",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD218",
+      "text": "orders store 2 recent period (sample 18)",
+      "intent": "orders",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "orders_F",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD295",
+      "text": "cause_analysis store 3 this month (sample 15)",
+      "intent": "cause_analysis",
+      "sensitivity": "S0",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_C",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD350",
+      "text": "Please provide a detailed answer based on recent period: How can store 2 increase its orders? (sample 30)",
+      "intent": "planning",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "planning_F",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD035",
+      "text": "Report sales revenue for store 3, year 2024. (sample 35)",
+      "intent": "revenue",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "revenue_E",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD168",
+      "text": "rank products by quantity sold at store 4. (sample 8)",
+      "intent": "top_products",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "top_products_B",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD155",
+      "text": "Compare orders for store 3 across two periods. (sample 35)",
+      "intent": "comparison",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_E",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD290",
+      "text": "what caused the revenue movement at store 2? (sample 10)",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_D",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD269",
+      "text": "Please provide a detailed answer based on year 2024: Count buyers at store 1 during year 2024. (sample 29)",
+      "intent": "customers",
+      "sensitivity": "S2",
+      "complexity": "LOW",
+      "templateFamily": "customers_E",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD321",
+      "text": "Create a plan to increase revenue for store 1. (sample 1)",
+      "intent": "planning",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "planning_A",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD027",
+      "text": "Please provide a detailed answer based on this month: How much money did store 3 make during this month? (sample 27)",
+      "intent": "revenue",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "revenue_C",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD086",
+      "text": "Describe revenue movement for store 2 in recent period. (sample 6)",
+      "intent": "trend",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_F",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD231",
+      "text": "How many orders did store 3 have in today? (sample 31)",
+      "intent": "orders",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "orders_A",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD258",
+      "text": "customers store 2 recent period (sample 18)",
+      "intent": "customers",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "customers_F",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD166",
+      "text": "Show the best-selling product group at store 2. (sample 6)",
+      "intent": "top_products",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "top_products_F",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD047",
+      "text": "give a summary of store 3 for today. (sample 7)",
+      "intent": "summary",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "summary_A",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD264",
+      "text": "recent period: Who are the VIP customers of store 4? (sample 24)",
+      "intent": "customers",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "customers_F",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD234",
+      "text": "List pending or completed orders for store 2. (sample 34)",
+      "intent": "orders",
+      "sensitivity": "S2",
+      "complexity": "LOW",
+      "templateFamily": "orders_D",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD026",
+      "text": "Please provide a detailed answer based on last week: Calculate total revenue at store 2 for last week. (sample 26)",
+      "intent": "revenue",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "revenue_B",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD183",
+      "text": "year 2024: Which product has the highest revenue at store 3? (sample 23)",
+      "intent": "top_products",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "top_products_E",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD121",
+      "text": "Compare revenue at store 1 between periods. (sample 1)",
+      "intent": "comparison",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_A",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD201",
+      "text": "How many orders did store 1 have in today? (sample 1)",
+      "intent": "orders",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "orders_A",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD039",
+      "text": "How much money did store 3 make during this month? (sample 39)",
+      "intent": "revenue",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "revenue_C",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD291",
+      "text": "explain factors related to store 3 performance. (sample 11)",
+      "intent": "cause_analysis",
+      "sensitivity": "S2",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_E",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD089",
+      "text": "how does revenue change over time at store 1? (sample 9)",
+      "intent": "trend",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_C",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD282",
+      "text": "What factors explain the change at store 2? (sample 2)",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_B",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD075",
+      "text": "Summarize store activity for store 3 during year 2024. (sample 35)",
+      "intent": "summary",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "summary_E",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD092",
+      "text": "describe revenue movement for store 4 in recent period. (sample 12)",
+      "intent": "trend",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_F",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD011",
+      "text": "report sales revenue for store 3, year 2024. (sample 11)",
+      "intent": "revenue",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "revenue_E",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD219",
+      "text": "today: How many orders did store 3 have in today? (sample 19)",
+      "intent": "orders",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "orders_A",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD073",
+      "text": "Provide a quick report for store 1, this month. (sample 33)",
+      "intent": "summary",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "summary_C",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD176",
+      "text": "top_products store 4 Q1 2024 (sample 16)",
+      "intent": "top_products",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "top_products_D",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD232",
+      "text": "Count transactions at store 4 during last week. (sample 32)",
+      "intent": "orders",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "orders_B",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD171",
+      "text": "which product has the highest revenue at store 3? (sample 11)",
+      "intent": "top_products",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "top_products_E",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD095",
+      "text": "trend store 3 this month (sample 15)",
+      "intent": "trend",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_C",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD330",
+      "text": "build a business plan for store 2 from the data. (sample 10)",
+      "intent": "planning",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "planning_D",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD360",
+      "text": "Build a business plan for store 4 from the data. (sample 40)",
+      "intent": "planning",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "planning_D",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD066",
+      "text": "Please provide a detailed answer based on last week: What is the business overview for store 2 in last week? (sample 26)",
+      "intent": "summary",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "summary_B",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD081",
+      "text": "Is revenue increasing or decreasing at store 1 in today? (sample 1)",
+      "intent": "trend",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_A",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD159",
+      "text": "Compare store 3 results with the reference period. (sample 39)",
+      "intent": "comparison",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_C",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD038",
+      "text": "Calculate total revenue at store 2 for last week. (sample 38)",
+      "intent": "revenue",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "revenue_B",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD106",
+      "text": "Please provide a detailed answer based on last week: What is the revenue trend for store 2 during last week? (sample 26)",
+      "intent": "trend",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_B",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD020",
+      "text": "last week: Calculate total revenue at store 4 for last week. (sample 20)",
+      "intent": "revenue",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "revenue_B",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD253",
+      "text": "customers store 1 today (sample 13)",
+      "intent": "customers",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "customers_A",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD226",
+      "text": "Please provide a detailed answer based on last week: Count transactions at store 2 during last week. (sample 26)",
+      "intent": "orders",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "orders_B",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD338",
+      "text": "planning store 2 recent period (sample 18)",
+      "intent": "planning",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "planning_F",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD287",
+      "text": "why did revenue decrease at store 3 in today? (sample 7)",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_A",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD145",
+      "text": "Please provide a detailed answer based on today: Compare revenue at store 1 between periods. (sample 25)",
+      "intent": "comparison",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_A",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD260",
+      "text": "last week: List customers who bought at store 4. (sample 20)",
+      "intent": "customers",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "customers_B",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD319",
+      "text": "Analyze the causes of sales changes at store 3. (sample 39)",
+      "intent": "cause_analysis",
+      "sensitivity": "S0",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_C",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD251",
+      "text": "count buyers at store 3 during year 2024. (sample 11)",
+      "intent": "customers",
+      "sensitivity": "S2",
+      "complexity": "LOW",
+      "templateFamily": "customers_E",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD244",
+      "text": "Show the customer records for store 4. (sample 4)",
+      "intent": "customers",
+      "sensitivity": "S3",
+      "complexity": "LOW",
+      "templateFamily": "customers_D",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD276",
+      "text": "Who are the VIP customers of store 4? (sample 36)",
+      "intent": "customers",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "customers_F",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD114",
+      "text": "Analyze the revenue trend of store 2 for Q1 2024. (sample 34)",
+      "intent": "trend",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_D",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD273",
+      "text": "Which customers frequently transact with store 1? (sample 33)",
+      "intent": "customers",
+      "sensitivity": "S2",
+      "complexity": "LOW",
+      "templateFamily": "customers_C",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD207",
+      "text": "how many orders did store 3 have in today? (sample 7)",
+      "intent": "orders",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "orders_A",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD318",
+      "text": "What factors explain the change at store 2? (sample 38)",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_B",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD160",
+      "text": "Was store 4 better or worse than before? (sample 40)",
+      "intent": "comparison",
+      "sensitivity": "S3",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_D",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD123",
+      "text": "Compare store 3 results with the reference period. (sample 3)",
+      "intent": "comparison",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_C",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD181",
+      "text": "this month: Which product has the highest sales at store 1? (sample 21)",
+      "intent": "top_products",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "top_products_C",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD158",
+      "text": "How did sales change at store 2 compared with the previous period? (sample 38)",
+      "intent": "comparison",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_B",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD012",
+      "text": "i need revenue data for store 4 during recent period. (sample 12)",
+      "intent": "revenue",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "revenue_F",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD148",
+      "text": "Please provide a detailed answer based on Q1 2024: Was store 4 better or worse than before? (sample 28)",
+      "intent": "comparison",
+      "sensitivity": "S3",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_D",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD070",
+      "text": "Please provide a detailed answer based on recent period: How is store 2 performing in recent period? (sample 30)",
+      "intent": "summary",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "summary_F",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD216",
+      "text": "orders store 4 Q1 2024 (sample 16)",
+      "intent": "orders",
+      "sensitivity": "S2",
+      "complexity": "LOW",
+      "templateFamily": "orders_D",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD119",
+      "text": "How does revenue change over time at store 3? (sample 39)",
+      "intent": "trend",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_C",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD355",
+      "text": "Suggest a revenue growth strategy for store 3. (sample 35)",
+      "intent": "planning",
+      "sensitivity": "S2",
+      "complexity": "HIGH",
+      "templateFamily": "planning_E",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD071",
+      "text": "a summary of store 3 for today. (sample 31)",
+      "intent": "summary",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "summary_A",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD300",
+      "text": "last week: What factors explain the change at store 4? (sample 20)",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_B",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD010",
+      "text": "give the revenue amount of store 2 in q1 2024. (sample 10)",
+      "intent": "revenue",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "revenue_D",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD289",
+      "text": "analyze the causes of sales changes at store 1. (sample 9)",
+      "intent": "cause_analysis",
+      "sensitivity": "S0",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_C",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD140",
+      "text": "last week: How did sales change at store 4 compared with the previous period? (sample 20)",
+      "intent": "comparison",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_B",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD255",
+      "text": "customers store 3 this month (sample 15)",
+      "intent": "customers",
+      "sensitivity": "S2",
+      "complexity": "LOW",
+      "templateFamily": "customers_C",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD252",
+      "text": "who are the vip customers of store 4? (sample 12)",
+      "intent": "customers",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "customers_F",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD124",
+      "text": "Was store 4 better or worse than before? (sample 4)",
+      "intent": "comparison",
+      "sensitivity": "S3",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_D",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD144",
+      "text": "recent period: What is the business difference for store 4 between periods? (sample 24)",
+      "intent": "comparison",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_F",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD227",
+      "text": "Please provide a detailed answer based on this month: What is the order status for store 3 in this month? (sample 27)",
+      "intent": "orders",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "orders_C",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD224",
+      "text": "recent period: Give the order transaction report for store 4. (sample 24)",
+      "intent": "orders",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "orders_F",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD107",
+      "text": "Please provide a detailed answer based on this month: How does revenue change over time at store 3? (sample 27)",
+      "intent": "trend",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_C",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD128",
+      "text": "how did sales change at store 4 compared with the previous period? (sample 8)",
+      "intent": "comparison",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_B",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD032",
+      "text": "Calculate total revenue at store 4 for last week. (sample 32)",
+      "intent": "revenue",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "revenue_B",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD340",
+      "text": "last week: Suggest improvements for store 4 in last week. (sample 20)",
+      "intent": "planning",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "planning_B",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD163",
+      "text": "Which product has the highest sales at store 3? (sample 3)",
+      "intent": "top_products",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "top_products_C",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD044",
+      "text": "Show the key metrics for store 4 in Q1 2024. (sample 4)",
+      "intent": "summary",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "summary_D",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD313",
+      "text": "Analyze the causes of sales changes at store 1. (sample 33)",
+      "intent": "cause_analysis",
+      "sensitivity": "S0",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_C",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD222",
+      "text": "Q1 2024: List pending or completed orders for store 2. (sample 22)",
+      "intent": "orders",
+      "sensitivity": "S2",
+      "complexity": "LOW",
+      "templateFamily": "orders_D",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD008",
+      "text": "calculate total revenue at store 4 for last week. (sample 8)",
+      "intent": "revenue",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "revenue_B",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD250",
+      "text": "show the customer records for store 2. (sample 10)",
+      "intent": "customers",
+      "sensitivity": "S3",
+      "complexity": "LOW",
+      "templateFamily": "customers_D",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD192",
+      "text": "Rank products by quantity sold at store 4. (sample 32)",
+      "intent": "top_products",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "top_products_B",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD308",
+      "text": "Please provide a detailed answer based on Q1 2024: What caused the revenue movement at store 4? (sample 28)",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_D",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD225",
+      "text": "Please provide a detailed answer based on today: How many orders did store 1 have in today? (sample 25)",
+      "intent": "orders",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "orders_A",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD007",
+      "text": "what is the revenue for store 3 in today? (sample 7)",
+      "intent": "revenue",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "revenue_A",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD094",
+      "text": "trend store 2 last week (sample 14)",
+      "intent": "trend",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_B",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD324",
+      "text": "Build a business plan for store 4 from the data. (sample 4)",
+      "intent": "planning",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "planning_D",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD060",
+      "text": "last week: What is the business overview for store 4 in last week? (sample 20)",
+      "intent": "summary",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "summary_B",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD322",
+      "text": "Suggest improvements for store 2 in last week. (sample 2)",
+      "intent": "planning",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "planning_B",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD170",
+      "text": "list the top products for store 2 in q1 2024. (sample 10)",
+      "intent": "top_products",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "top_products_D",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD209",
+      "text": "what is the order status for store 1 in this month? (sample 9)",
+      "intent": "orders",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "orders_C",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD056",
+      "text": "summary store 4 Q1 2024 (sample 16)",
+      "intent": "summary",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "summary_D",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD152",
+      "text": "How did sales change at store 4 compared with the previous period? (sample 32)",
+      "intent": "comparison",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_B",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD211",
+      "text": "report the total number of orders for store 3. (sample 11)",
+      "intent": "orders",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "orders_E",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD025",
+      "text": "Please provide a detailed answer based on today: What is the revenue for store 1 in today? (sample 25)",
+      "intent": "revenue",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "revenue_A",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD049",
+      "text": "provide a quick report for store 1, this month. (sample 9)",
+      "intent": "summary",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "summary_C",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD105",
+      "text": "Please provide a detailed answer based on today: Is revenue increasing or decreasing at store 1 in today? (sample 25)",
+      "intent": "trend",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_A",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD134",
+      "text": "comparison store 2 last week (sample 14)",
+      "intent": "comparison",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_B",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD063",
+      "text": "year 2024: Summarize store activity for store 3 during year 2024. (sample 23)",
+      "intent": "summary",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "summary_E",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD174",
+      "text": "top_products store 2 last week (sample 14)",
+      "intent": "top_products",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "top_products_B",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD271",
+      "text": "How many customers belong to store 3 in today? (sample 31)",
+      "intent": "customers",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "customers_A",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD278",
+      "text": "List customers who bought at store 2. (sample 38)",
+      "intent": "customers",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "customers_B",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD180",
+      "text": "last week: Rank products by quantity sold at store 4. (sample 20)",
+      "intent": "top_products",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "top_products_B",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD262",
+      "text": "Q1 2024: Show the customer records for store 2. (sample 22)",
+      "intent": "customers",
+      "sensitivity": "S3",
+      "complexity": "LOW",
+      "templateFamily": "customers_D",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD061",
+      "text": "this month: Provide a quick report for store 1, this month. (sample 21)",
+      "intent": "summary",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "summary_C",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD132",
+      "text": "what is the business difference for store 4 between periods? (sample 12)",
+      "intent": "comparison",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_F",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD147",
+      "text": "Please provide a detailed answer based on this month: Compare store 3 results with the reference period. (sample 27)",
+      "intent": "comparison",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_C",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD085",
+      "text": "Is sales revenue going up or down at store 1? (sample 5)",
+      "intent": "trend",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_E",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD009",
+      "text": "how much money did store 1 make during this month? (sample 9)",
+      "intent": "revenue",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "revenue_C",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD179",
+      "text": "today: Which product sells best at store 3 in today? (sample 19)",
+      "intent": "top_products",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "top_products_A",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD150",
+      "text": "Please provide a detailed answer based on recent period: What is the business difference for store 2 between periods? (sample 30)",
+      "intent": "comparison",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_F",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD346",
+      "text": "Please provide a detailed answer based on last week: Suggest improvements for store 2 in last week. (sample 26)",
+      "intent": "planning",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "planning_B",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD019",
+      "text": "today: What is the revenue for store 3 in today? (sample 19)",
+      "intent": "revenue",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "revenue_A",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD002",
+      "text": "Calculate total revenue at store 2 for last week. (sample 2)",
+      "intent": "revenue",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "revenue_B",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD057",
+      "text": "summary store 1 year 2024 (sample 17)",
+      "intent": "summary",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "summary_E",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD059",
+      "text": "today: Give a summary of store 3 for today. (sample 19)",
+      "intent": "summary",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "summary_A",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD294",
+      "text": "cause_analysis store 2 last week (sample 14)",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_B",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD307",
+      "text": "Please provide a detailed answer based on this month: Analyze the causes of sales changes at store 3. (sample 27)",
+      "intent": "cause_analysis",
+      "sensitivity": "S0",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_C",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD006",
+      "text": "I need revenue data for store 2 during recent period. (sample 6)",
+      "intent": "revenue",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "revenue_F",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD087",
+      "text": "is revenue increasing or decreasing at store 3 in today? (sample 7)",
+      "intent": "trend",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_A",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD240",
+      "text": "List pending or completed orders for store 4. (sample 40)",
+      "intent": "orders",
+      "sensitivity": "S2",
+      "complexity": "LOW",
+      "templateFamily": "orders_D",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD359",
+      "text": "What should store 3 prioritize to sell more? (sample 39)",
+      "intent": "planning",
+      "sensitivity": "S0",
+      "complexity": "HIGH",
+      "templateFamily": "planning_C",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD311",
+      "text": "Why did revenue decrease at store 3 in today? (sample 31)",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_A",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD031",
+      "text": "the revenue for store 3 in today? (sample 31)",
+      "intent": "revenue",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "revenue_A",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD116",
+      "text": "Describe revenue movement for store 4 in recent period. (sample 36)",
+      "intent": "trend",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_F",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD133",
+      "text": "comparison store 1 today (sample 13)",
+      "intent": "comparison",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_A",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD267",
+      "text": "Please provide a detailed answer based on this month: Which customers frequently transact with store 3? (sample 27)",
+      "intent": "customers",
+      "sensitivity": "S2",
+      "complexity": "LOW",
+      "templateFamily": "customers_C",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD199",
+      "text": "Which product has the highest sales at store 3? (sample 39)",
+      "intent": "top_products",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "top_products_C",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD103",
+      "text": "year 2024: Is sales revenue going up or down at store 3? (sample 23)",
+      "intent": "trend",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_E",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD325",
+      "text": "Suggest a revenue growth strategy for store 1. (sample 5)",
+      "intent": "planning",
+      "sensitivity": "S2",
+      "complexity": "HIGH",
+      "templateFamily": "planning_E",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD297",
+      "text": "cause_analysis store 1 year 2024 (sample 17)",
+      "intent": "cause_analysis",
+      "sensitivity": "S2",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_E",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD198",
+      "text": "Rank products by quantity sold at store 2. (sample 38)",
+      "intent": "top_products",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "top_products_B",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD055",
+      "text": "summary store 3 this month (sample 15)",
+      "intent": "summary",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "summary_C",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD242",
+      "text": "List customers who bought at store 2. (sample 2)",
+      "intent": "customers",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "customers_B",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD202",
+      "text": "Count transactions at store 2 during last week. (sample 2)",
+      "intent": "orders",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "orders_B",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD281",
+      "text": "Why did revenue decrease at store 1 in today? (sample 1)",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_A",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD212",
+      "text": "give the order transaction report for store 4. (sample 12)",
+      "intent": "orders",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "orders_F",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD043",
+      "text": "Provide a quick report for store 3, this month. (sample 3)",
+      "intent": "summary",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "summary_C",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD357",
+      "text": "Create a plan to increase revenue for store 1. (sample 37)",
+      "intent": "planning",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "planning_A",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD122",
+      "text": "How did sales change at store 2 compared with the previous period? (sample 2)",
+      "intent": "comparison",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_B",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD169",
+      "text": "which product has the highest sales at store 1? (sample 9)",
+      "intent": "top_products",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "top_products_C",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD317",
+      "text": "Why did revenue decrease at store 1 in today? (sample 37)",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_A",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD033",
+      "text": "How much money did store 1 make during this month? (sample 33)",
+      "intent": "revenue",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "revenue_C",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD339",
+      "text": "today: Create a plan to increase revenue for store 3. (sample 19)",
+      "intent": "planning",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "planning_A",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD018",
+      "text": "revenue store 2 recent period (sample 18)",
+      "intent": "revenue",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "revenue_F",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD125",
+      "text": "Compare orders for store 1 across two periods. (sample 5)",
+      "intent": "comparison",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_E",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD022",
+      "text": "Q1 2024: Give the revenue amount of store 2 in Q1 2024. (sample 22)",
+      "intent": "revenue",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "revenue_D",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD021",
+      "text": "this month: How much money did store 1 make during this month? (sample 21)",
+      "intent": "revenue",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "revenue_C",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD146",
+      "text": "Please provide a detailed answer based on last week: How did sales change at store 2 compared with the previous period? (sample 26)",
+      "intent": "comparison",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_B",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD257",
+      "text": "customers store 1 year 2024 (sample 17)",
+      "intent": "customers",
+      "sensitivity": "S2",
+      "complexity": "LOW",
+      "templateFamily": "customers_E",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD015",
+      "text": "revenue store 3 this month (sample 15)",
+      "intent": "revenue",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "revenue_C",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD062",
+      "text": "Q1 2024: Show the key metrics for store 2 in Q1 2024. (sample 22)",
+      "intent": "summary",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "summary_D",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD079",
+      "text": "Provide a quick report for store 3, this month. (sample 39)",
+      "intent": "summary",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "summary_C",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD093",
+      "text": "trend store 1 today (sample 13)",
+      "intent": "trend",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_A",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD342",
+      "text": "Q1 2024: Build a business plan for store 2 from the data. (sample 22)",
+      "intent": "planning",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "planning_D",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD005",
+      "text": "Report sales revenue for store 1, year 2024. (sample 5)",
+      "intent": "revenue",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "revenue_E",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD284",
+      "text": "What caused the revenue movement at store 4? (sample 4)",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_D",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD083",
+      "text": "How does revenue change over time at store 3? (sample 3)",
+      "intent": "trend",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_C",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD154",
+      "text": "Was store 2 better or worse than before? (sample 34)",
+      "intent": "comparison",
+      "sensitivity": "S3",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_D",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD335",
+      "text": "planning store 3 this month (sample 15)",
+      "intent": "planning",
+      "sensitivity": "S0",
+      "complexity": "HIGH",
+      "templateFamily": "planning_C",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD265",
+      "text": "Please provide a detailed answer based on today: How many customers belong to store 1 in today? (sample 25)",
+      "intent": "customers",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "customers_A",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD336",
+      "text": "planning store 4 Q1 2024 (sample 16)",
+      "intent": "planning",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "planning_D",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD042",
+      "text": "What is the business overview for store 2 in last week? (sample 2)",
+      "intent": "summary",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "summary_B",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD210",
+      "text": "list pending or completed orders for store 2. (sample 10)",
+      "intent": "orders",
+      "sensitivity": "S2",
+      "complexity": "LOW",
+      "templateFamily": "orders_D",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD096",
+      "text": "trend store 4 Q1 2024 (sample 16)",
+      "intent": "trend",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_D",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD247",
+      "text": "how many customers belong to store 3 in today? (sample 7)",
+      "intent": "customers",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "customers_A",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD051",
+      "text": "summarize store activity for store 3 during year 2024. (sample 11)",
+      "intent": "summary",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "summary_E",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD156",
+      "text": "the business difference for store 4 between periods? (sample 36)",
+      "intent": "comparison",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_F",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD208",
+      "text": "count transactions at store 4 during last week. (sample 8)",
+      "intent": "orders",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "orders_B",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD164",
+      "text": "List the top products for store 4 in Q1 2024. (sample 4)",
+      "intent": "top_products",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "top_products_D",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD077",
+      "text": "Give a summary of store 1 for today. (sample 37)",
+      "intent": "summary",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "summary_A",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD246",
+      "text": "Who are the VIP customers of store 2? (sample 6)",
+      "intent": "customers",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "customers_F",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD028",
+      "text": "Please provide a detailed answer based on Q1 2024: Give the revenue amount of store 4 in Q1 2024. (sample 28)",
+      "intent": "revenue",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "revenue_D",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD130",
+      "text": "was store 2 better or worse than before? (sample 10)",
+      "intent": "comparison",
+      "sensitivity": "S3",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_D",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD046",
+      "text": "How is store 2 performing in recent period? (sample 6)",
+      "intent": "summary",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "summary_F",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD196",
+      "text": "Show the best-selling product group at store 4. (sample 36)",
+      "intent": "top_products",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "top_products_F",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD129",
+      "text": "compare store 1 results with the reference period. (sample 9)",
+      "intent": "comparison",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_C",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD068",
+      "text": "Please provide a detailed answer based on Q1 2024: Show the key metrics for store 4 in Q1 2024. (sample 28)",
+      "intent": "summary",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "summary_D",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD214",
+      "text": "orders store 2 last week (sample 14)",
+      "intent": "orders",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "orders_B",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD229",
+      "text": "Please provide a detailed answer based on year 2024: Report the total number of orders for store 1. (sample 29)",
+      "intent": "orders",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "orders_E",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD001",
+      "text": "What is the revenue for store 1 in today? (sample 1)",
+      "intent": "revenue",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "revenue_A",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD301",
+      "text": "this month: Analyze the causes of sales changes at store 1. (sample 21)",
+      "intent": "cause_analysis",
+      "sensitivity": "S0",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_C",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD245",
+      "text": "Count buyers at store 1 during year 2024. (sample 5)",
+      "intent": "customers",
+      "sensitivity": "S2",
+      "complexity": "LOW",
+      "templateFamily": "customers_E",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD344",
+      "text": "recent period: How can store 4 increase its orders? (sample 24)",
+      "intent": "planning",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "planning_F",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD076",
+      "text": "How is store 4 performing in recent period? (sample 36)",
+      "intent": "summary",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "summary_F",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD248",
+      "text": "list customers who bought at store 4. (sample 8)",
+      "intent": "customers",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "customers_B",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD286",
+      "text": "Why might the order count differ at store 2? (sample 6)",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_F",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD165",
+      "text": "Which product has the highest revenue at store 1? (sample 5)",
+      "intent": "top_products",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "top_products_E",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD197",
+      "text": "Which product sells best at store 1 in today? (sample 37)",
+      "intent": "top_products",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "top_products_A",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD069",
+      "text": "Please provide a detailed answer based on year 2024: Summarize store activity for store 1 during year 2024. (sample 29)",
+      "intent": "summary",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "summary_E",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD193",
+      "text": "Which product has the highest sales at store 1? (sample 33)",
+      "intent": "top_products",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "top_products_C",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD272",
+      "text": "List customers who bought at store 4. (sample 32)",
+      "intent": "customers",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "customers_B",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD337",
+      "text": "planning store 1 year 2024 (sample 17)",
+      "intent": "planning",
+      "sensitivity": "S2",
+      "complexity": "HIGH",
+      "templateFamily": "planning_E",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD030",
+      "text": "Please provide a detailed answer based on recent period: I need revenue data for store 2 during recent period. (sample 30)",
+      "intent": "revenue",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "revenue_F",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD185",
+      "text": "Please provide a detailed answer based on today: Which product sells best at store 1 in today? (sample 25)",
+      "intent": "top_products",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "top_products_A",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD243",
+      "text": "Which customers frequently transact with store 3? (sample 3)",
+      "intent": "customers",
+      "sensitivity": "S2",
+      "complexity": "LOW",
+      "templateFamily": "customers_C",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD003",
+      "text": "How much money did store 3 make during this month? (sample 3)",
+      "intent": "revenue",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "revenue_C",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD249",
+      "text": "which customers frequently transact with store 1? (sample 9)",
+      "intent": "customers",
+      "sensitivity": "S2",
+      "complexity": "LOW",
+      "templateFamily": "customers_C",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD142",
+      "text": "Q1 2024: Was store 2 better or worse than before? (sample 22)",
+      "intent": "comparison",
+      "sensitivity": "S3",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_D",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD065",
+      "text": "Please provide a detailed answer based on today: Give a summary of store 1 for today. (sample 25)",
+      "intent": "summary",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "summary_A",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD263",
+      "text": "year 2024: Count buyers at store 3 during year 2024. (sample 23)",
+      "intent": "customers",
+      "sensitivity": "S2",
+      "complexity": "LOW",
+      "templateFamily": "customers_E",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD298",
+      "text": "cause_analysis store 2 recent period (sample 18)",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_F",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD241",
+      "text": "How many customers belong to store 1 in today? (sample 1)",
+      "intent": "customers",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "customers_A",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD098",
+      "text": "trend store 2 recent period (sample 18)",
+      "intent": "trend",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_F",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD304",
+      "text": "recent period: Why might the order count differ at store 4? (sample 24)",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_F",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD312",
+      "text": "What factors explain the change at store 4? (sample 32)",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_B",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD153",
+      "text": "Compare store 1 results with the reference period. (sample 33)",
+      "intent": "comparison",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_C",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD268",
+      "text": "Please provide a detailed answer based on Q1 2024: Show the customer records for store 4. (sample 28)",
+      "intent": "customers",
+      "sensitivity": "S3",
+      "complexity": "LOW",
+      "templateFamily": "customers_D",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD327",
+      "text": "create a plan to increase revenue for store 3. (sample 7)",
+      "intent": "planning",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "planning_A",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD266",
+      "text": "Please provide a detailed answer based on last week: List customers who bought at store 2. (sample 26)",
+      "intent": "customers",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "customers_B",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD299",
+      "text": "today: Why did revenue decrease at store 3 in today? (sample 19)",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_A",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD161",
+      "text": "Which product sells best at store 1 in today? (sample 1)",
+      "intent": "top_products",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "top_products_A",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD040",
+      "text": "Give the revenue amount of store 4 in Q1 2024. (sample 40)",
+      "intent": "revenue",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "revenue_D",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD277",
+      "text": "How many customers belong to store 1 in today? (sample 37)",
+      "intent": "customers",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "customers_A",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD221",
+      "text": "this month: What is the order status for store 1 in this month? (sample 21)",
+      "intent": "orders",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "orders_C",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD358",
+      "text": "Suggest improvements for store 2 in last week. (sample 38)",
+      "intent": "planning",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "planning_B",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD316",
+      "text": "Why might the order count differ at store 4? (sample 36)",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_F",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD332",
+      "text": "how can store 4 increase its orders? (sample 12)",
+      "intent": "planning",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "planning_F",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD261",
+      "text": "this month: Which customers frequently transact with store 1? (sample 21)",
+      "intent": "customers",
+      "sensitivity": "S2",
+      "complexity": "LOW",
+      "templateFamily": "customers_C",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD131",
+      "text": "compare orders for store 3 across two periods. (sample 11)",
+      "intent": "comparison",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_E",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD349",
+      "text": "Please provide a detailed answer based on year 2024: Suggest a revenue growth strategy for store 1. (sample 29)",
+      "intent": "planning",
+      "sensitivity": "S2",
+      "complexity": "HIGH",
+      "templateFamily": "planning_E",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD279",
+      "text": "Which customers frequently transact with store 3? (sample 39)",
+      "intent": "customers",
+      "sensitivity": "S2",
+      "complexity": "LOW",
+      "templateFamily": "customers_C",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD306",
+      "text": "Please provide a detailed answer based on last week: What factors explain the change at store 2? (sample 26)",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_B",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD205",
+      "text": "Report the total number of orders for store 1. (sample 5)",
+      "intent": "orders",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "orders_E",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD220",
+      "text": "last week: Count transactions at store 4 during last week. (sample 20)",
+      "intent": "orders",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "orders_B",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD135",
+      "text": "comparison store 3 this month (sample 15)",
+      "intent": "comparison",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_C",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD127",
+      "text": "compare revenue at store 3 between periods. (sample 7)",
+      "intent": "comparison",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_A",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD354",
+      "text": "Build a business plan for store 2 from the data. (sample 34)",
+      "intent": "planning",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "planning_D",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD315",
+      "text": "Explain factors related to store 3 performance. (sample 35)",
+      "intent": "cause_analysis",
+      "sensitivity": "S2",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_E",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD074",
+      "text": "Show the key metrics for store 2 in Q1 2024. (sample 34)",
+      "intent": "summary",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "summary_D",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD235",
+      "text": "Report the total number of orders for store 3. (sample 35)",
+      "intent": "orders",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "orders_E",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD203",
+      "text": "What is the order status for store 3 in this month? (sample 3)",
+      "intent": "orders",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "orders_C",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD256",
+      "text": "customers store 4 Q1 2024 (sample 16)",
+      "intent": "customers",
+      "sensitivity": "S3",
+      "complexity": "LOW",
+      "templateFamily": "customers_D",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD270",
+      "text": "Please provide a detailed answer based on recent period: Who are the VIP customers of store 2? (sample 30)",
+      "intent": "customers",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "customers_F",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD285",
+      "text": "Explain factors related to store 1 performance. (sample 5)",
+      "intent": "cause_analysis",
+      "sensitivity": "S2",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_E",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD109",
+      "text": "Please provide a detailed answer based on year 2024: Is sales revenue going up or down at store 1? (sample 29)",
+      "intent": "trend",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_E",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD034",
+      "text": "the revenue amount of store 2 in Q1 2024. (sample 34)",
+      "intent": "revenue",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "revenue_D",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD138",
+      "text": "comparison store 2 recent period (sample 18)",
+      "intent": "comparison",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_F",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD206",
+      "text": "Give the order transaction report for store 2. (sample 6)",
+      "intent": "orders",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "orders_F",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD162",
+      "text": "Rank products by quantity sold at store 2. (sample 2)",
+      "intent": "top_products",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "top_products_B",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD352",
+      "text": "Suggest improvements for store 4 in last week. (sample 32)",
+      "intent": "planning",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "planning_B",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD118",
+      "text": "What is the revenue trend for store 2 during last week? (sample 38)",
+      "intent": "trend",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_B",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD029",
+      "text": "Please provide a detailed answer based on year 2024: Report sales revenue for store 1, year 2024. (sample 29)",
+      "intent": "revenue",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "revenue_E",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD167",
+      "text": "which product sells best at store 3 in today? (sample 7)",
+      "intent": "top_products",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "top_products_A",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD334",
+      "text": "planning store 2 last week (sample 14)",
+      "intent": "planning",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "planning_B",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD139",
+      "text": "today: Compare revenue at store 3 between periods. (sample 19)",
+      "intent": "comparison",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_A",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD305",
+      "text": "Please provide a detailed answer based on today: Why did revenue decrease at store 1 in today? (sample 25)",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_A",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD237",
+      "text": "How many orders did store 1 have in today? (sample 37)",
+      "intent": "orders",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "orders_A",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD292",
+      "text": "why might the order count differ at store 4? (sample 12)",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_F",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD356",
+      "text": "How can store 4 increase its orders? (sample 36)",
+      "intent": "planning",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "planning_F",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD274",
+      "text": "Show the customer records for store 2. (sample 34)",
+      "intent": "customers",
+      "sensitivity": "S3",
+      "complexity": "LOW",
+      "templateFamily": "customers_D",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD088",
+      "text": "what is the revenue trend for store 4 during last week? (sample 8)",
+      "intent": "trend",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_B",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD037",
+      "text": "What is the revenue for store 1 in today? (sample 37)",
+      "intent": "revenue",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "revenue_A",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD137",
+      "text": "comparison store 1 year 2024 (sample 17)",
+      "intent": "comparison",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_E",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD108",
+      "text": "Please provide a detailed answer based on Q1 2024: Analyze the revenue trend of store 4 for Q1 2024. (sample 28)",
+      "intent": "trend",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_D",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD182",
+      "text": "Q1 2024: List the top products for store 2 in Q1 2024. (sample 22)",
+      "intent": "top_products",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "top_products_D",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD190",
+      "text": "Please provide a detailed answer based on recent period: Show the best-selling product group at store 2. (sample 30)",
+      "intent": "top_products",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "top_products_F",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD084",
+      "text": "Analyze the revenue trend of store 4 for Q1 2024. (sample 4)",
+      "intent": "trend",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_D",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD187",
+      "text": "Please provide a detailed answer based on this month: Which product has the highest sales at store 3? (sample 27)",
+      "intent": "top_products",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "top_products_C",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD233",
+      "text": "the order status for store 1 in this month? (sample 33)",
+      "intent": "orders",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "orders_C",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD326",
+      "text": "How can store 2 increase its orders? (sample 6)",
+      "intent": "planning",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "planning_F",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD320",
+      "text": "What caused the revenue movement at store 4? (sample 40)",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_D",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD052",
+      "text": "how is store 4 performing in recent period? (sample 12)",
+      "intent": "summary",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "summary_F",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD343",
+      "text": "year 2024: Suggest a revenue growth strategy for store 3. (sample 23)",
+      "intent": "planning",
+      "sensitivity": "S2",
+      "complexity": "HIGH",
+      "templateFamily": "planning_E",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD341",
+      "text": "this month: What should store 1 prioritize to sell more? (sample 21)",
+      "intent": "planning",
+      "sensitivity": "S0",
+      "complexity": "HIGH",
+      "templateFamily": "planning_C",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD149",
+      "text": "Please provide a detailed answer based on year 2024: Compare orders for store 1 across two periods. (sample 29)",
+      "intent": "comparison",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_E",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD117",
+      "text": "Is revenue increasing or decreasing at store 1 in today? (sample 37)",
+      "intent": "trend",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_A",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD024",
+      "text": "recent period: I need revenue data for store 4 during recent period. (sample 24)",
+      "intent": "revenue",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "revenue_F",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD036",
+      "text": "I need revenue data for store 4 during recent period. (sample 36)",
+      "intent": "revenue",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "revenue_F",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD099",
+      "text": "today: Is revenue increasing or decreasing at store 3 in today? (sample 19)",
+      "intent": "trend",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_A",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD296",
+      "text": "cause_analysis store 4 Q1 2024 (sample 16)",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_D",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD186",
+      "text": "Please provide a detailed answer based on last week: Rank products by quantity sold at store 2. (sample 26)",
+      "intent": "top_products",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "top_products_B",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD151",
+      "text": "Compare revenue at store 3 between periods. (sample 31)",
+      "intent": "comparison",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_A",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD283",
+      "text": "Analyze the causes of sales changes at store 3. (sample 3)",
+      "intent": "cause_analysis",
+      "sensitivity": "S0",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_C",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD041",
+      "text": "Give a summary of store 1 for today. (sample 1)",
+      "intent": "summary",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "summary_A",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD194",
+      "text": "List the top products for store 2 in Q1 2024. (sample 34)",
+      "intent": "top_products",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "top_products_D",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD064",
+      "text": "recent period: How is store 4 performing in recent period? (sample 24)",
+      "intent": "summary",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "summary_F",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD275",
+      "text": "Count buyers at store 3 during year 2024. (sample 35)",
+      "intent": "customers",
+      "sensitivity": "S2",
+      "complexity": "LOW",
+      "templateFamily": "customers_E",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD236",
+      "text": "the order transaction report for store 4. (sample 36)",
+      "intent": "orders",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "orders_F",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD023",
+      "text": "year 2024: Report sales revenue for store 3, year 2024. (sample 23)",
+      "intent": "revenue",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "revenue_E",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD136",
+      "text": "comparison store 4 Q1 2024 (sample 16)",
+      "intent": "comparison",
+      "sensitivity": "S3",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_D",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD310",
+      "text": "Please provide a detailed answer based on recent period: Why might the order count differ at store 2? (sample 30)",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_F",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD177",
+      "text": "top_products store 1 year 2024 (sample 17)",
+      "intent": "top_products",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "top_products_E",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD184",
+      "text": "recent period: Show the best-selling product group at store 4. (sample 24)",
+      "intent": "top_products",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "top_products_F",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD050",
+      "text": "show the key metrics for store 2 in q1 2024. (sample 10)",
+      "intent": "summary",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "summary_D",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD195",
+      "text": "Which product has the highest revenue at store 3? (sample 35)",
+      "intent": "top_products",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "top_products_E",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD345",
+      "text": "Please provide a detailed answer based on today: Create a plan to increase revenue for store 1. (sample 25)",
+      "intent": "planning",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "planning_A",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD353",
+      "text": "What should store 1 prioritize to sell more? (sample 33)",
+      "intent": "planning",
+      "sensitivity": "S0",
+      "complexity": "HIGH",
+      "templateFamily": "planning_C",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD173",
+      "text": "top_products store 1 today (sample 13)",
+      "intent": "top_products",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "top_products_A",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD111",
+      "text": "Is revenue increasing or decreasing at store 3 in today? (sample 31)",
+      "intent": "trend",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_A",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD080",
+      "text": "Show the key metrics for store 4 in Q1 2024. (sample 40)",
+      "intent": "summary",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "summary_D",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD331",
+      "text": "suggest a revenue growth strategy for store 3. (sample 11)",
+      "intent": "planning",
+      "sensitivity": "S2",
+      "complexity": "HIGH",
+      "templateFamily": "planning_E",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD175",
+      "text": "top_products store 3 this month (sample 15)",
+      "intent": "top_products",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "top_products_C",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD348",
+      "text": "Please provide a detailed answer based on Q1 2024: Build a business plan for store 4 from the data. (sample 28)",
+      "intent": "planning",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "planning_D",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD082",
+      "text": "What is the revenue trend for store 2 during last week? (sample 2)",
+      "intent": "trend",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_B",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD004",
+      "text": "Give the revenue amount of store 4 in Q1 2024. (sample 4)",
+      "intent": "revenue",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "revenue_D",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD143",
+      "text": "year 2024: Compare orders for store 3 across two periods. (sample 23)",
+      "intent": "comparison",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_E",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD302",
+      "text": "Q1 2024: What caused the revenue movement at store 2? (sample 22)",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_D",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD230",
+      "text": "Please provide a detailed answer based on recent period: Give the order transaction report for store 2. (sample 30)",
+      "intent": "orders",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "orders_F",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD113",
+      "text": "How does revenue change over time at store 1? (sample 33)",
+      "intent": "trend",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_C",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD215",
+      "text": "orders store 3 this month (sample 15)",
+      "intent": "orders",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "orders_C",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD351",
+      "text": "Create a plan to increase revenue for store 3. (sample 31)",
+      "intent": "planning",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "planning_A",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD333",
+      "text": "planning store 1 today (sample 13)",
+      "intent": "planning",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "planning_A",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD102",
+      "text": "Q1 2024: Analyze the revenue trend of store 2 for Q1 2024. (sample 22)",
+      "intent": "trend",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_D",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD288",
+      "text": "what factors explain the change at store 4? (sample 8)",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_B",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD014",
+      "text": "revenue store 2 last week (sample 14)",
+      "intent": "revenue",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "revenue_B",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD309",
+      "text": "Please provide a detailed answer based on year 2024: Explain factors related to store 1 performance. (sample 29)",
+      "intent": "cause_analysis",
+      "sensitivity": "S2",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_E",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD259",
+      "text": "today: How many customers belong to store 3 in today? (sample 19)",
+      "intent": "customers",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "customers_A",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD120",
+      "text": "Analyze the revenue trend of store 4 for Q1 2024. (sample 40)",
+      "intent": "trend",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_D",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD112",
+      "text": "the revenue trend for store 4 during last week? (sample 32)",
+      "intent": "trend",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_B",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD048",
+      "text": "what is the business overview for store 4 in last week? (sample 8)",
+      "intent": "summary",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "summary_B",
+      "variantType": "no_diacritics"
+    },
+    {
+      "id": "SISD016",
+      "text": "revenue store 4 Q1 2024 (sample 16)",
+      "intent": "revenue",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "revenue_D",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD017",
+      "text": "revenue store 1 year 2024 (sample 17)",
+      "intent": "revenue",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "revenue_E",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD217",
+      "text": "orders store 1 year 2024 (sample 17)",
+      "intent": "orders",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "orders_E",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD303",
+      "text": "year 2024: Explain factors related to store 3 performance. (sample 23)",
+      "intent": "cause_analysis",
+      "sensitivity": "S2",
+      "complexity": "HIGH",
+      "templateFamily": "cause_analysis_E",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD045",
+      "text": "Summarize store activity for store 1 during year 2024. (sample 5)",
+      "intent": "summary",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "summary_E",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD280",
+      "text": "Show the customer records for store 4. (sample 40)",
+      "intent": "customers",
+      "sensitivity": "S3",
+      "complexity": "LOW",
+      "templateFamily": "customers_D",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD347",
+      "text": "Please provide a detailed answer based on this month: What should store 3 prioritize to sell more? (sample 27)",
+      "intent": "planning",
+      "sensitivity": "S0",
+      "complexity": "HIGH",
+      "templateFamily": "planning_C",
+      "variantType": "long"
+    },
+    {
+      "id": "SISD053",
+      "text": "summary store 1 today (sample 13)",
+      "intent": "summary",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "summary_A",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD072",
+      "text": "the business overview for store 4 in last week? (sample 32)",
+      "intent": "summary",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "summary_B",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD115",
+      "text": "Is sales revenue going up or down at store 3? (sample 35)",
+      "intent": "trend",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "trend_E",
+      "variantType": "direct"
+    },
+    {
+      "id": "SISD126",
+      "text": "What is the business difference for store 2 between periods? (sample 6)",
+      "intent": "comparison",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_F",
+      "variantType": "diacritics"
+    },
+    {
+      "id": "SISD141",
+      "text": "this month: Compare store 1 results with the reference period. (sample 21)",
+      "intent": "comparison",
+      "sensitivity": "S0",
+      "complexity": "MEDIUM",
+      "templateFamily": "comparison_C",
+      "variantType": "reordered"
+    },
+    {
+      "id": "SISD013",
+      "text": "revenue store 1 today (sample 13)",
+      "intent": "revenue",
+      "sensitivity": "S0",
+      "complexity": "LOW",
+      "templateFamily": "revenue_A",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD058",
+      "text": "summary store 2 recent period (sample 18)",
+      "intent": "summary",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "templateFamily": "summary_F",
+      "variantType": "short"
+    },
+    {
+      "id": "SISD328",
+      "text": "suggest improvements for store 4 in last week. (sample 8)",
+      "intent": "planning",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "templateFamily": "planning_B",
+      "variantType": "no_diacritics"
+    }
+  ]
+}

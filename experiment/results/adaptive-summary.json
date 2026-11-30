@@ -1,0 +1,147 @@
+{
+  "benchmarkValid": "36/36",
+  "groundTruthResolved": "36/36",
+  "expectedRouteDistribution": {
+    "RULE": 12,
+    "HYBRID": 16,
+    "LLM_ASSISTED": 8
+  },
+  "selectedRouteDistribution": {
+    "RULE": 12,
+    "HYBRID": 16,
+    "LLM_ASSISTED": 8
+  },
+  "routeMatch": 36,
+  "adaptiveDivergence": [],
+  "llmCalls": 24,
+  "llmCallRate": 0.6666666666666666,
+  "rawAnswerCorrect": {
+    "true": 19,
+    "false": 0,
+    "null": 17
+  },
+  "reevaluatedAnswerCorrect": {
+    "true": 20,
+    "false": 1,
+    "null": 15
+  },
+  "evaluableCount": 21,
+  "evaluableAccuracy": 0.9523809523809523,
+  "rawReanchoring": {
+    "null": 12,
+    "FAIL": 17,
+    "PASS": 5,
+    "REPAIR": 2
+  },
+  "reevaluatedReanchoring": {
+    "null": 12,
+    "FAIL": 16,
+    "PASS": 6,
+    "REPAIR": 2
+  },
+  "repairCases": [
+    "Q026",
+    "Q034"
+  ],
+  "confirmedFactualFail": [
+    "Q025"
+  ],
+  "latencyMs": {
+    "avg": 7491.166666666667,
+    "p50": 3806,
+    "p95": 43916
+  },
+  "inputTokens": {
+    "total": 159005,
+    "avg": 6625.208333333333
+  },
+  "outputTokens": {
+    "total": 3295,
+    "avg": 137.29166666666666
+  },
+  "routingStateFinal": {
+    "RULE": {
+      "observations": 12,
+      "avgLatencyMs": 562.4166666666666,
+      "providerFailureRate": 0,
+      "groundingSuccessRate": 1,
+      "avgInputTokens": null,
+      "avgOutputTokens": null
+    },
+    "HYBRID": {
+      "observations": 21,
+      "avgLatencyMs": 8921.380952380952,
+      "providerFailureRate": 0.23809523809523808,
+      "groundingSuccessRate": 0.3012979497354497,
+      "avgInputTokens": 8952.991413926682,
+      "avgOutputTokens": 146.8331207482993
+    },
+    "LLM_ASSISTED": {
+      "observations": 10,
+      "avgLatencyMs": 10694,
+      "providerFailureRate": 0.2,
+      "groundingSuccessRate": 0.2,
+      "avgInputTokens": 8584.3625,
+      "avgOutputTokens": 164.85
+    }
+  },
+  "providerOperationalFailureEvents": 11,
+  "quota429AuditEvents": 7,
+  "eaccesAuditEvents": 6,
+  "evidenceMinimization": {
+    "Q022": {
+      "evidenceBundleBytes": 484097,
+      "safeEvidenceBytes": 643,
+      "recordCountBefore": 5878,
+      "recordCountAfter": 5
+    },
+    "Q025": {
+      "evidenceBundleBytes": 752502,
+      "safeEvidenceBytes": 3674,
+      "recordCountBefore": 5878,
+      "recordCountAfter": 50
+    }
+  },
+  "remainingInvalidRetryableRaw": [
+    {
+      "queryId": "Q006",
+      "providerStatus": 429,
+      "code": "RESOURCE_EXHAUSTED"
+    },
+    {
+      "queryId": "Q007",
+      "providerStatus": 200,
+      "code": "INVALID_STRUCTURED_OUTPUT"
+    },
+    {
+      "queryId": "Q007",
+      "providerStatus": 429,
+      "code": "RESOURCE_EXHAUSTED"
+    },
+    {
+      "queryId": "Q026",
+      "providerStatus": 429,
+      "code": "RESOURCE_EXHAUSTED"
+    },
+    {
+      "queryId": "Q027",
+      "providerStatus": 429,
+      "code": "RESOURCE_EXHAUSTED"
+    },
+    {
+      "queryId": "Q032",
+      "providerStatus": 429,
+      "code": "RESOURCE_EXHAUSTED"
+    },
+    {
+      "queryId": "Q033",
+      "providerStatus": 429,
+      "code": "RESOURCE_EXHAUSTED"
+    },
+    {
+      "queryId": "Q033",
+      "providerStatus": 429,
+      "code": "RESOURCE_EXHAUSTED"
+    }
+  ]
+}

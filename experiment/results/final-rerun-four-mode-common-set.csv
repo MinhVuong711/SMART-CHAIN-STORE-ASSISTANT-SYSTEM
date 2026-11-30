@@ -1,0 +1,17 @@
+query_id,intent,rule_correct,static_correct,adaptive_correct,llm_only_correct
+Q001,revenue,true,true,true,false
+Q002,revenue,true,false,true,false
+Q005,comparison,true,true,true,true
+Q006,comparison,true,false,false,false
+Q009,top_products,true,true,true,true
+Q011,top_products,true,false,false,false
+Q012,orders,true,true,true,true
+Q013,orders,true,true,true,true
+Q015,customers,true,false,true,false
+Q025,customers,true,true,false,false
+Q026,trend,true,false,false,false
+Q027,comparison,true,true,true,true
+Q028,top_products,true,true,true,false
+Q033,customers,false,false,false,false
+Q035,customers,true,true,true,true
+Q036,revenue,true,true,true,false

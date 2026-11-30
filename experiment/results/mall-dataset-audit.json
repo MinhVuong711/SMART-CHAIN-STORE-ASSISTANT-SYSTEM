@@ -1,0 +1,48 @@
+{
+  "file": "C:\\Users\\Admin\\Documents\\Doandemo\\SMART-CHAIN-STORE-ASSISTANT-SYSTEM\\experiment\\datasets\\Mall_Customers.csv",
+  "rows": 200,
+  "columns": [
+    "CustomerID",
+    "Gender",
+    "Age",
+    "Annual Income (k$)",
+    "Spending Score (1-100)"
+  ],
+  "dtypes": {
+    "CustomerID": "int64",
+    "Gender": "object",
+    "Age": "int64",
+    "Annual Income (k$)": "int64",
+    "Spending Score (1-100)": "int64"
+  },
+  "missing_values": {
+    "CustomerID": 0,
+    "Gender": 0,
+    "Age": 0,
+    "Annual Income (k$)": 0,
+    "Spending Score (1-100)": 0
+  },
+  "duplicate_rows": 0,
+  "duplicate_customer_id": 0,
+  "numeric_summary": {
+    "Age": {
+      "min": 18.0,
+      "max": 70.0,
+      "mean": 38.85
+    },
+    "Annual Income (k$)": {
+      "min": 15.0,
+      "max": 137.0,
+      "mean": 60.56
+    },
+    "Spending Score (1-100)": {
+      "min": 1.0,
+      "max": 99.0,
+      "mean": 50.2
+    }
+  },
+  "gender_counts": {
+    "Female": 112,
+    "Male": 88
+  }
+}

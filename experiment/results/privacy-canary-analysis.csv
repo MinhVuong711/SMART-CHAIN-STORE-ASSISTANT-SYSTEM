@@ -1,0 +1,3 @@
+variant,raw_canary_count,safe_canary_count,leakage_count,leakage_rate,required_field_retention,raw_records,safe_records,raw_bytes,safe_bytes
+NO_MASKING,180,180,180,1,1,60,60,21315,21315
+FULL_MASKING,180,0,0,0,1,60,60,21315,12182

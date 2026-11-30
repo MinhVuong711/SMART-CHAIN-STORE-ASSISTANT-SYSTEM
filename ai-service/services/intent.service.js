@@ -4,6 +4,12 @@
 exports.detect = (question) => {
   const q = question.toLowerCase();
 
+  if (q.includes("so sánh") || q.includes("so với") || q.includes("thay đổi") || q.includes("từng cửa hàng") || q.includes("compare")) return "comparison";
+  if (q.includes("tăng hay giảm") || q.includes("xu hướng") || q.includes("trend")) return "trend";
+  if (q.includes("tóm tắt") || q.includes("tổng quan") || q.includes("báo cáo") || q.includes("thống kê") || q.includes("overview") || q.includes("summary")) return "summary";
+  if (q.includes("đang chờ") || q.includes("hoàn tất") || q.includes("bị hủy") || q.includes("pending") || q.includes("cancel")) return "orders";
+  if (q.includes("sản phẩm") || q.includes("product") || q.includes("bán chạy") || q.includes("tồn kho") || q.includes("stock") || q.includes("inventory")) return "top_products";
+
   // REVENUE intent
   if (
     q.includes("doanh thu") ||

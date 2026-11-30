@@ -4,9 +4,10 @@ const router = express.Router();
 const controller = require("../controllers/product.controller");
 const { verifyToken, checkRole } = require("../../shared/auth.middleware");
 
-// PUBLIC
-router.get("/:store_id/products", controller.getAll);
-router.get("/:store_id/products/:id", controller.getById);
+// Product data is store-scoped.  Require the same auth boundary as the
+// other store APIs so a staff token cannot read another simulated branch.
+router.get("/:store_id/products", verifyToken, checkRole(["admin", "staff"]), controller.getAll);
+router.get("/:store_id/products/:id", verifyToken, checkRole(["admin", "staff"]), controller.getById);
 
 // CREATE -> admin + staff
 router.post(

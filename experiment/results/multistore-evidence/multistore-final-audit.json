@@ -1,0 +1,252 @@
+{
+  "mapping": {
+    "UnitedKingdom": 1,
+    "Germany": 2,
+    "France": 3,
+    "EIRE": 4,
+    "Netherlands": 5,
+    "allOthers": 6,
+    "terminology": "simulated store derived from Country"
+  },
+  "orderMapping": {
+    "totalOrders": 36969,
+    "mappedOrders": 36969,
+    "unmappedOrders": 0,
+    "orderDetailStoreMismatch": 0,
+    "customerStoreMismatch": 6
+  },
+  "stores": [
+    {
+      "store_id": 1,
+      "mapping_rule": "United Kingdom",
+      "orders": 33541,
+      "order_details": 711882,
+      "products": 4631,
+      "customers": 5349,
+      "revenue": 14444491.71
+    },
+    {
+      "store_id": 2,
+      "mapping_rule": "Germany",
+      "orders": 789,
+      "order_details": 16456,
+      "products": 2172,
+      "customers": 107,
+      "revenue": 425578.38
+    },
+    {
+      "store_id": 3,
+      "mapping_rule": "France",
+      "orders": 614,
+      "order_details": 13544,
+      "products": 2003,
+      "customers": 93,
+      "revenue": 348967.05
+    },
+    {
+      "store_id": 4,
+      "mapping_rule": "EIRE",
+      "orders": 567,
+      "order_details": 15579,
+      "products": 2792,
+      "customers": 5,
+      "revenue": 616897.33
+    },
+    {
+      "store_id": 5,
+      "mapping_rule": "Netherlands",
+      "orders": 228,
+      "order_details": 5086,
+      "products": 1246,
+      "customers": 22,
+      "revenue": 554039.74
+    },
+    {
+      "store_id": 6,
+      "mapping_rule": "All other Country values",
+      "orders": 1230,
+      "order_details": 28498,
+      "products": 3075,
+      "customers": 302,
+      "revenue": 1041576.95
+    }
+  ],
+  "authorization": {
+    "cases": [
+      {
+        "case": "Staff same-store",
+        "role": "staff",
+        "userStore": 1,
+        "requestedStore": 1,
+        "request": "3003/orders?store_id=1",
+        "http": 200,
+        "expected": "ALLOW",
+        "expectedHttp": 200,
+        "result": "PASS",
+        "responseSummary": {
+          "kind": "array",
+          "count": 33541,
+          "sampleKeys": [
+            "id",
+            "created_by",
+            "customer_id",
+            "store_id",
+            "total_price",
+            "status",
+            "created_at"
+          ]
+        },
+        "rawError": null
+      },
+      {
+        "case": "Staff cross-store",
+        "role": "staff",
+        "userStore": 1,
+        "requestedStore": 2,
+        "request": "3003/orders?store_id=2",
+        "http": 403,
+        "expected": "DENY",
+        "expectedHttp": 403,
+        "result": "PASS",
+        "responseSummary": {
+          "keys": [
+            "error"
+          ]
+        },
+        "rawError": {
+          "error": "Forbidden"
+        }
+      },
+      {
+        "case": "Missing store_id",
+        "role": "staff",
+        "userStore": 1,
+        "requestedStore": null,
+        "request": "3003/orders",
+        "http": 200,
+        "expected": "ALLOW (effective store 1)",
+        "expectedHttp": 200,
+        "result": "PASS",
+        "responseSummary": {
+          "kind": "array",
+          "count": 33541,
+          "sampleKeys": [
+            "id",
+            "created_by",
+            "customer_id",
+            "store_id",
+            "total_price",
+            "status",
+            "created_at"
+          ]
+        },
+        "rawError": null
+      },
+      {
+        "case": "Admin cross-store",
+        "role": "admin",
+        "userStore": null,
+        "requestedStore": 2,
+        "request": "3006/analytics/revenue?store_id=2",
+        "http": 200,
+        "expected": "ALLOW",
+        "expectedHttp": 200,
+        "result": "PASS",
+        "responseSummary": {
+          "keys": [
+            "store_id",
+            "total_orders",
+            "total_revenue"
+          ],
+          "store_id": 2,
+          "total_orders": 789,
+          "total_revenue": 425578.37999999995
+        },
+        "rawError": null
+      },
+      {
+        "case": "Tampered store_id",
+        "role": "staff",
+        "userStore": 1,
+        "requestedStore": 2,
+        "request": "3006/analytics/revenue?store_id=2",
+        "http": 403,
+        "expected": "DENY",
+        "expectedHttp": 403,
+        "result": "PASS",
+        "responseSummary": {
+          "keys": [
+            "error"
+          ]
+        },
+        "rawError": {
+          "error": "Forbidden"
+        }
+      },
+      {
+        "case": "Unauthorized",
+        "role": "anonymous",
+        "userStore": null,
+        "requestedStore": 1,
+        "request": "3003/orders?store_id=1",
+        "http": 403,
+        "expected": "DENY",
+        "expectedHttp": 403,
+        "result": "PASS",
+        "responseSummary": {
+          "keys": [
+            "message"
+          ]
+        },
+        "rawError": {
+          "message": "Invalid token format"
+        }
+      }
+    ],
+    "authorization_violation_count": 0,
+    "unexpected_order_leakage": false,
+    "unexpected_customer_leakage": false
+  },
+  "apiStatus": {
+    "product": 200,
+    "order": 200,
+    "customer": 200,
+    "analytics": 200
+  },
+  "businessValidation": {
+    "store1": {
+      "store_id": 1,
+      "orders": 33541,
+      "customers": 5349,
+      "revenue": 14444491.71
+    },
+    "store2": {
+      "store_id": 2,
+      "orders": 789,
+      "customers": 107,
+      "revenue": 425578.38
+    },
+    "revenueDifference": 14018913.33
+  },
+  "crossStoreComparison": {
+    "endpoint": "NOT_FOUND",
+    "status": "Cross-store comparison endpoint chưa hoàn thiện; available endpoint is period comparison within one store."
+  },
+  "evidence": {
+    "q025": {
+      "beforeRecords": 5878,
+      "afterRecords": 50,
+      "beforeBytes": 752502,
+      "afterBytes": 3674
+    },
+    "q026Reanchor": "REPAIR",
+    "q025Reanchor": "FAIL"
+  },
+  "limitations": [
+    "Stores are simulated from Country, not deployed physical branches.",
+    "UK dominates the source dataset.",
+    "Manager role is not implemented in current auth middleware.",
+    "Cross-store comparison endpoint is not implemented.",
+    "Router core RoutingState is not store-keyed."
+  ]
+}

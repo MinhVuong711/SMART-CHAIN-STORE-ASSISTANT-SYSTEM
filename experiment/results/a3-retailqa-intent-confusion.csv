@@ -1,0 +1,16 @@
+labeled_intent,detected_intent,count
+cause_analysis,revenue,1
+cause_analysis,general,1
+cause_analysis,revenue_daily,1
+comparison,comparison,4
+customers,comparison,1
+customers,customers,7
+orders,orders,4
+planning,revenue,1
+revenue,revenue,2
+revenue,revenue_daily,1
+summary,revenue,1
+summary,summary,3
+top_products,top_products,5
+trend,trend,2
+trend,revenue_daily,2

@@ -1,0 +1,14 @@
+metric,legacy_prelabeled,sisd_native,difference
+intent source,pre-labeled QueryProfile,raw question → SISD-native,
+RULE,12,25,13
+HYBRID,16,10,-6
+LLM_ASSISTED,8,1,-7
+correct,20,23,3
+incorrect,1,4,3
+null,15,9,-6
+coverage,58.3333333333,75,16.6666666667
+valid execution rate,,91.6666666667,
+evaluable accuracy,95.2380952381,85.1851851852,-10.0529100529
+LLM calls,24,11,-13
+mean latency ms,7491.1666667,929.4848485,-6561.6818182
+p95 latency ms,43916,3927,-39989

@@ -1,0 +1,194 @@
+{
+  "status": "COMPLETE_WITH_PROVIDER_ERRORS",
+  "total": 36,
+  "intentCorrect": 27,
+  "intentAccuracy": 0.75,
+  "majorConfusionPairs": [
+    {
+      "labeled_intent": "customers",
+      "detected_intent": "customers",
+      "count": 7
+    },
+    {
+      "labeled_intent": "top_products",
+      "detected_intent": "top_products",
+      "count": 5
+    },
+    {
+      "labeled_intent": "comparison",
+      "detected_intent": "comparison",
+      "count": 4
+    },
+    {
+      "labeled_intent": "orders",
+      "detected_intent": "orders",
+      "count": 4
+    },
+    {
+      "labeled_intent": "summary",
+      "detected_intent": "summary",
+      "count": 3
+    },
+    {
+      "labeled_intent": "revenue",
+      "detected_intent": "revenue",
+      "count": 2
+    },
+    {
+      "labeled_intent": "trend",
+      "detected_intent": "trend",
+      "count": 2
+    },
+    {
+      "labeled_intent": "trend",
+      "detected_intent": "revenue_daily",
+      "count": 2
+    },
+    {
+      "labeled_intent": "cause_analysis",
+      "detected_intent": "revenue",
+      "count": 1
+    },
+    {
+      "labeled_intent": "cause_analysis",
+      "detected_intent": "general",
+      "count": 1
+    },
+    {
+      "labeled_intent": "cause_analysis",
+      "detected_intent": "revenue_daily",
+      "count": 1
+    },
+    {
+      "labeled_intent": "customers",
+      "detected_intent": "comparison",
+      "count": 1
+    }
+  ],
+  "sensitivity": {
+    "implementation": "deterministic explicit-PII rule; no ML",
+    "examples": [
+      "name",
+      "email/e-mail",
+      "phone/telephone/mobile",
+      "số điện thoại/so dien thoai"
+    ],
+    "labeledDistribution": {
+      "S0": 0,
+      "S1": 30,
+      "S2": 4,
+      "S3": 2
+    },
+    "detectedDistribution": {
+      "null": 34,
+      "S3": 2
+    },
+    "byLabel": {
+      "S0": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "S1": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 30,
+        "precision": null,
+        "recall": 0,
+        "f1": null
+      },
+      "S2": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 4,
+        "precision": null,
+        "recall": 0,
+        "f1": null
+      },
+      "S3": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    },
+    "s3RecallBefore": 0,
+    "s3RecallAfter": 1,
+    "s3Precision": 1,
+    "s3F1": 1,
+    "underClassificationRate": 0.9444444444444444,
+    "underClassificationDefinition": "null prediction for a labeled non-S0 sensitivity"
+  },
+  "preLabeledExpectedRouteDistribution": {
+    "RULE": 12,
+    "HYBRID": 16,
+    "LLM_ASSISTED": 8
+  },
+  "preLabeledRouterDistribution": {
+    "RULE": 11,
+    "HYBRID": 17,
+    "LLM_ASSISTED": 8
+  },
+  "a2ControlledV1Distribution": {
+    "RULE": 9,
+    "HYBRID": 17,
+    "LLM_ASSISTED": 10
+  },
+  "sisdNativeDistribution": {
+    "RULE": 25,
+    "HYBRID": 10,
+    "LLM_ASSISTED": 1
+  },
+  "routeChangedCount": 15,
+  "routeChangedIds": [
+    "Q002",
+    "Q004",
+    "Q008",
+    "Q010",
+    "Q011",
+    "Q014",
+    "Q019",
+    "Q020",
+    "Q021",
+    "Q022",
+    "Q025",
+    "Q029",
+    "Q033",
+    "Q034",
+    "Q035"
+  ],
+  "routeChangedExplanation": "Differences reflect raw-question SISD profiles versus the legacy labeled-profile input; they are not route-error labels.",
+  "endToEnd": {
+    "status": "COMPLETE_WITH_PROVIDER_ERRORS",
+    "total": 36,
+    "valid": 33,
+    "correct": 23,
+    "incorrect": 4,
+    "null": 9,
+    "coverage": 0.75,
+    "validRunRate": 0.9166666666666666,
+    "evaluable": 27,
+    "evaluableAccuracy": 0.8518518518518519,
+    "overallSuccess": 0.6388888888888888,
+    "routes": {
+      "RULE": 25,
+      "HYBRID": 10,
+      "LLM_ASSISTED": 1
+    },
+    "llmCalls": 11,
+    "pass": 2,
+    "repair": 0,
+    "fail": 6,
+    "notApplicable": 25,
+    "providerErrors": 3,
+    "latencyMeanMs": 929.4848484848485,
+    "p50Ms": 139,
+    "p95Ms": 3927,
+    "maxMs": 4168
+  }
+}

@@ -1,0 +1,7 @@
+query_id,route,v1_reanchor,v2_reanchor,v1_latency,v2_latency,v1_factual_claims,v2_factual_claims,change_reason
+MLLM001,HYBRID,FAIL,FAIL,2099.8827,6717.7979,2,5,wrong numeric value; wrong ranking/claim extraction format
+MLLM002,HYBRID,FAIL,FAIL,3394.7459,4130.2058,3,3,unsupported numeric claim; wrong ranking/claim extraction format
+MLLM003,HYBRID,FAIL,FAIL,2033.8361,4656.3766,3,5,wrong numeric value; wrong ranking/claim extraction format
+MLLM004,LLM_ASSISTED,FAIL,FAIL,2434.3152,4739.3511,5,0,wrong numeric value; wrong ranking/claim extraction format
+MLLM005,LLM_ASSISTED,FAIL,FAIL,1350.3185,776.5466,2,0,wrong numeric value
+MLLM006,LLM_ASSISTED,FAIL,NOT_APPLICABLE,2878.0377,5968.579,3,0,wrong numeric value; wrong ranking/claim extraction format

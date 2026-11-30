@@ -1,0 +1,154 @@
+{
+  "mode": "STATIC_HYBRID",
+  "generatedAt": "2026-11-02T12:35:35.470Z",
+  "validQueries": 36,
+  "totalQueries": 36,
+  "routeDistribution": {
+    "RULE": 8,
+    "HYBRID": 18,
+    "LLM_ASSISTED": 10
+  },
+  "expectedRouteDistribution": {
+    "RULE": 12,
+    "HYBRID": 16,
+    "LLM_ASSISTED": 8
+  },
+  "expectedRouteMismatchIds": [
+    "Q002",
+    "Q015",
+    "Q023",
+    "Q024"
+  ],
+  "llmCalls": 28,
+  "llmCallRate": 0.7777777777777778,
+  "rawAnswerCorrect": {
+    "true": 17,
+    "false": 3,
+    "null": 16
+  },
+  "reevaluatedAnswerCorrect": {
+    "true": 17,
+    "false": 3,
+    "null": 16
+  },
+  "evaluableCount": 20,
+  "evaluableAccuracy": 0.85,
+  "rawReanchoring": {
+    "null": 8,
+    "PASS": 7,
+    "FAIL": 19,
+    "REPAIR": 2
+  },
+  "reevaluatedReanchoring": {
+    "null": 8,
+    "PASS": 7,
+    "FAIL": 19,
+    "REPAIR": 2
+  },
+  "repairIds": [
+    "Q026",
+    "Q034"
+  ],
+  "confirmedFactualFailIds": [
+    "Q004",
+    "Q010",
+    "Q025"
+  ],
+  "latencyMs": {
+    "avg": 4848.5,
+    "p50": 3407,
+    "p95": 13427
+  },
+  "tokens": {
+    "inputTotal": 123360,
+    "inputAvg": 4405.714285714285,
+    "outputTotal": 3691,
+    "outputAvg": 131.82142857142858
+  },
+  "providerAuditEvents": [
+    {
+      "queryId": "Q008",
+      "status": 429,
+      "code": "RESOURCE_EXHAUSTED",
+      "type": "GEMINI_ERROR",
+      "retryable": true
+    },
+    {
+      "queryId": "Q016",
+      "status": 429,
+      "code": "RESOURCE_EXHAUSTED",
+      "type": "GEMINI_ERROR",
+      "retryable": true
+    },
+    {
+      "queryId": "Q021",
+      "status": 429,
+      "code": "RESOURCE_EXHAUSTED",
+      "type": "GEMINI_ERROR",
+      "retryable": true
+    },
+    {
+      "queryId": "Q021",
+      "status": 429,
+      "code": "RESOURCE_EXHAUSTED",
+      "type": "GEMINI_ERROR",
+      "retryable": true
+    },
+    {
+      "queryId": "Q022",
+      "status": 429,
+      "code": "RESOURCE_EXHAUSTED",
+      "type": "GEMINI_ERROR",
+      "retryable": true
+    },
+    {
+      "queryId": "Q022",
+      "status": 429,
+      "code": "RESOURCE_EXHAUSTED",
+      "type": "GEMINI_ERROR",
+      "retryable": true
+    },
+    {
+      "queryId": "Q022",
+      "status": 429,
+      "code": "RESOURCE_EXHAUSTED",
+      "type": "GEMINI_ERROR",
+      "retryable": true
+    },
+    {
+      "queryId": "Q022",
+      "status": "EACCES",
+      "code": "EACCES",
+      "type": "GEMINI_ERROR",
+      "retryable": false
+    },
+    {
+      "queryId": "Q023",
+      "status": "EACCES",
+      "code": "EACCES",
+      "type": "GEMINI_ERROR",
+      "retryable": false
+    },
+    {
+      "queryId": "Q024",
+      "status": "EACCES",
+      "code": "EACCES",
+      "type": "GEMINI_ERROR",
+      "retryable": false
+    }
+  ],
+  "evidenceMinimization": {
+    "Q022": {
+      "evidenceBundleBytes": 484097,
+      "safeEvidenceBytes": 643,
+      "recordCountBefore": 5878,
+      "recordCountAfter": 5
+    },
+    "Q025": {
+      "evidenceBundleBytes": 752502,
+      "safeEvidenceBytes": 3674,
+      "recordCountBefore": 5878,
+      "recordCountAfter": 50
+    }
+  }
+}

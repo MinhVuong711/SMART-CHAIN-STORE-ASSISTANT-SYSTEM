@@ -1,0 +1,6 @@
+relative_path,purpose
+experiment/scripts/mall-customer-experiment.py,offline dataset/KMeans experiment
+experiment/scripts/mall-pipeline-bridge.js,Mall SISD/profile bridge and Router execution
+ai-service/services/mall-evidence.service.js,Mall aggregate EvidenceBundle adapter
+experiment/mall-customer-integration.test.js,Mall deterministic integration test
+experiment/scripts/mall-rule-llm-experiment.js,local Rule-LLM runner

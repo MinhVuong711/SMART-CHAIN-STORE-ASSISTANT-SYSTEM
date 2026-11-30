@@ -1,0 +1,12 @@
+{
+  "provider": "local",
+  "endpoint": "http://localhost:11434/api/chat",
+  "model": "qwen2.5:3b-instruct",
+  "temperature": 0,
+  "timeout_ms": 120000,
+  "structured_contract": "production answer + claims contract",
+  "prompt_revision": "v2",
+  "retries": 0,
+  "verifier_changed": false,
+  "evidence_values_changed": false
+}

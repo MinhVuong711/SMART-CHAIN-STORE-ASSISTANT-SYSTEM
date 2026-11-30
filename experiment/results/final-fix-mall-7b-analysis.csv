@@ -1,0 +1,7 @@
+query_id,status,evidence_mapping,claim_shape,root_cause,notes
+MLLM001,FAIL,present,structured valid,numeric/ranking mismatch,"Metrics are present; numeric claims were corrected but ranking claims conflict with evidence."
+MLLM002,PASS,present,structured valid,none,"Claims match the explicit cluster metrics."
+MLLM003,N/A,present,not produced,other verified runtime error,"LOCAL_LLM_TIMEOUT; no answer/claims were available for re-anchoring."
+MLLM004,REPAIR,present,structured valid,numeric mismatch,"Numeric string formatting was repaired against explicit cluster metrics."
+MLLM005,PASS,present,structured valid,none,"Claims match the explicit cluster metrics."
+MLLM006,PASS,present,structured valid,none,"Claims match the explicit cluster customer-count metrics."

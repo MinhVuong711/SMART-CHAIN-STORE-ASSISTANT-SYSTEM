@@ -1,0 +1,7 @@
+query_id,intent,route,llm_called,model,reanchor_status,factual_claims_checked,factual_claims_valid,latency_ms,error
+MLLM001,customer_comparison,HYBRID,true,qwen2.5:3b-instruct,FAIL,2,0,2099.8827,REANCHOR_FAIL
+MLLM002,customer_comparison,HYBRID,true,qwen2.5:3b-instruct,FAIL,3,0,3394.7459,REANCHOR_FAIL
+MLLM003,customer_comparison,HYBRID,true,qwen2.5:3b-instruct,FAIL,3,0,2033.8361,REANCHOR_FAIL
+MLLM004,customer_behavior,LLM_ASSISTED,true,qwen2.5:3b-instruct,FAIL,5,0,2434.3152,REANCHOR_FAIL
+MLLM005,customer_behavior,LLM_ASSISTED,true,qwen2.5:3b-instruct,FAIL,2,0,1350.3185,REANCHOR_FAIL
+MLLM006,customer_behavior,LLM_ASSISTED,true,qwen2.5:3b-instruct,FAIL,3,0,2878.0377,REANCHOR_FAIL

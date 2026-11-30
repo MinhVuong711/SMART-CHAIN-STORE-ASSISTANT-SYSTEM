@@ -1,0 +1,12 @@
+FINAL FIX BASELINE REGRESSION
+branch: feature/adaptive-rule-llm
+date: 2026-11-14
+
+router: PASS - router tests passed (10 profiles)
+masking: PASS
+reanchoring: PASS
+sensitivity: PASS
+retail runner: PASS - runner tests passed (8 records); all subtests passed
+multistore mapping/storeScope: PASS
+ai-service npm test: PASS - all syntax, routing, masking, reanchoring, provider, logger and readiness tests passed
+mall integration: PASS

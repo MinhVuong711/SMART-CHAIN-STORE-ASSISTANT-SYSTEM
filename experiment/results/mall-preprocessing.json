@@ -1,0 +1,20 @@
+{
+  "features": [
+    "Annual Income (k$)",
+    "Spending Score (1-100)"
+  ],
+  "excluded_features": [
+    "CustomerID"
+  ],
+  "scaler": "StandardScaler",
+  "means": [
+    60.56,
+    50.2
+  ],
+  "scales": [
+    26.19897707926781,
+    25.7588819633151
+  ],
+  "rows_used": 200,
+  "rows_dropped": 0
+}

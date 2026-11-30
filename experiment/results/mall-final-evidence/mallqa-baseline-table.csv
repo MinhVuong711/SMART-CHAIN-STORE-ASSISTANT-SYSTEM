@@ -1,0 +1,14 @@
+query_id,question,intent,selected_route,answer,ground_truth,answer_correct,reanchor_status,latency_ms
+M001,How many customers are in the Mall Customers dataset?,mall_statistics,RULE,"There are 200 customers; average age 38.85, average income 60.56 k$, and average spending 50.20.","{""value"": 200}",True,PASS,4.5239
+M002,What is the average customer age?,mall_statistics,RULE,"There are 200 customers; average age 38.85, average income 60.56 k$, and average spending 50.20.","{""metric"": ""average_age"", ""value"": 38.85}",True,PASS,2.2234
+M003,What is the average annual income?,mall_statistics,RULE,"There are 200 customers; average age 38.85, average income 60.56 k$, and average spending 50.20.","{""metric"": ""average_income"", ""value"": 60.56}",True,PASS,1.9727
+M004,What is the average spending score?,mall_statistics,RULE,"There are 200 customers; average age 38.85, average income 60.56 k$, and average spending 50.20.","{""metric"": ""average_spending"", ""value"": 50.2}",True,PASS,1.9567
+M005,How many male and female customers are there?,mall_statistics,RULE,"There are 200 customers; average age 38.85, average income 60.56 k$, and average spending 50.20.","{""male"": 88, ""female"": 112}",True,PASS,2.5603
+M006,How many clusters were selected?,mall_segmentation,RULE,"K=5; cluster sizes: 0:81, 1:39, 2:22, 3:35, 4:23.","{""k"": 5}",True,PASS,2.1022
+M007,How many customers are in each cluster?,mall_segmentation,RULE,"K=5; cluster sizes: 0:81, 1:39, 2:22, 3:35, 4:23.","{""counts"": {""0"": 81, ""1"": 39, ""2"": 22, ""3"": 35, ""4"": 23}}",True,PASS,2.3328
+M008,Which cluster is the largest?,mall_segmentation,RULE,"K=5; cluster sizes: 0:81, 1:39, 2:22, 3:35, 4:23.","{""cluster_id"": 0}",True,PASS,1.9513
+M009,Which cluster has the highest average income?,mall_ranking,RULE,Income ranking 3 > 1 > 0 > 4 > 2; spending ranking 1 > 2 > 0 > 4 > 3; largest cluster 0.,"{""cluster_id"": 3}",True,PASS,2.2699
+M010,Which cluster has the highest average spending score?,mall_ranking,RULE,Income ranking 3 > 1 > 0 > 4 > 2; spending ranking 1 > 2 > 0 > 4 > 3; largest cluster 0.,"{""cluster_id"": 1}",True,PASS,2.5719
+M011,Compare high-income/high-spending and high-income/low-spending groups.,mall_comparison,RULE,"cluster 1: income 86.54, spending 82.13; cluster 3: income 88.20, spending 17.11","{""clusters"": {""0"": ""high income / high spending"", ""1"": ""high income / high spending"", ""3"": ""high income / low spending""}}",True,PASS,2.0492
+M012,Which customer segment has the strongest purchasing potential based on the evidence?,mall_analysis,RULE,Cluster 1 has the strongest combined income/spending evidence.,"{""cluster_id"": 1}",True,PASS,1.9363
+M013,What should happen if a required clustering field is missing?,mall_validation,RULE,ERROR_REQUIRED_FIELD_MISSING,"{""status"": ""ERROR_REQUIRED_FIELD_MISSING""}",True,NOT_APPLICABLE,2.0255

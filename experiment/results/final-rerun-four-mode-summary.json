@@ -1,0 +1,151 @@
+{
+  "generatedAt": "2026-11-16T12:11:53.757Z",
+  "datasetQueries": 36,
+  "model": "qwen2.5:3b-instruct",
+  "provider": "local",
+  "timeoutMs": 120000,
+  "maxAttempts": 1,
+  "warmupExcluded": true,
+  "adaptiveRouter": "V1 current benchmark router",
+  "modes": [
+    {
+      "mode": "RULE_ONLY",
+      "attempted": 36,
+      "valid": 36,
+      "ground_truth_resolved": 36,
+      "correct": 27,
+      "incorrect": 4,
+      "null": 5,
+      "evaluable": 31,
+      "evaluable_coverage": 0.8611111111111112,
+      "accuracy_evaluable": 0.8709677419354839,
+      "mean_latency_ms": 782.1944444444445,
+      "p50_latency_ms": 97,
+      "p95_latency_ms": 3571,
+      "max_latency_ms": 3882,
+      "llm_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "provider_errors": 0,
+      "route_distribution": {
+        "RULE": 36
+      }
+    },
+    {
+      "mode": "STATIC_HYBRID",
+      "attempted": 36,
+      "valid": 36,
+      "ground_truth_resolved": 36,
+      "correct": 11,
+      "incorrect": 6,
+      "null": 19,
+      "evaluable": 17,
+      "evaluable_coverage": 0.4722222222222222,
+      "accuracy_evaluable": 0.6470588235294118,
+      "mean_latency_ms": 1713.5277777777778,
+      "p50_latency_ms": 1517,
+      "p95_latency_ms": 3942,
+      "max_latency_ms": 3961,
+      "llm_calls": 28,
+      "input_tokens": 24505,
+      "output_tokens": 1674,
+      "provider_errors": 0,
+      "route_distribution": {
+        "RULE": 8,
+        "HYBRID": 18,
+        "LLM_ASSISTED": 10
+      }
+    },
+    {
+      "mode": "ADAPTIVE_RULE_LLM",
+      "attempted": 36,
+      "valid": 36,
+      "ground_truth_resolved": 36,
+      "correct": 14,
+      "incorrect": 6,
+      "null": 16,
+      "evaluable": 20,
+      "evaluable_coverage": 0.5555555555555556,
+      "accuracy_evaluable": 0.7,
+      "mean_latency_ms": 1517.388888888889,
+      "p50_latency_ms": 820,
+      "p95_latency_ms": 4045,
+      "max_latency_ms": 4353,
+      "llm_calls": 24,
+      "input_tokens": 20320,
+      "output_tokens": 1534,
+      "provider_errors": 0,
+      "route_distribution": {
+        "RULE": 12,
+        "HYBRID": 16,
+        "LLM_ASSISTED": 8
+      }
+    },
+    {
+      "mode": "LLM_ONLY",
+      "attempted": 36,
+      "valid": 36,
+      "ground_truth_resolved": 36,
+      "correct": 6,
+      "incorrect": 11,
+      "null": 19,
+      "evaluable": 17,
+      "evaluable_coverage": 0.4722222222222222,
+      "accuracy_evaluable": 0.35294117647058826,
+      "mean_latency_ms": 1719.2222222222222,
+      "p50_latency_ms": 895,
+      "p95_latency_ms": 4045,
+      "max_latency_ms": 4132,
+      "llm_calls": 36,
+      "input_tokens": 26814,
+      "output_tokens": 2004,
+      "provider_errors": 0,
+      "route_distribution": {
+        "LLM_ASSISTED": 36
+      }
+    }
+  ],
+  "commonSet": {
+    "size": 16,
+    "ids": [
+      "Q001",
+      "Q002",
+      "Q005",
+      "Q006",
+      "Q009",
+      "Q011",
+      "Q012",
+      "Q013",
+      "Q015",
+      "Q025",
+      "Q026",
+      "Q027",
+      "Q028",
+      "Q033",
+      "Q035",
+      "Q036"
+    ],
+    "counts": {
+      "RULE_ONLY": {
+        "correct": 15,
+        "incorrect": 1,
+        "accuracy": 0.9375
+      },
+      "STATIC_HYBRID": {
+        "correct": 10,
+        "incorrect": 6,
+        "accuracy": 0.625
+      },
+      "ADAPTIVE_RULE_LLM": {
+        "correct": 11,
+        "incorrect": 5,
+        "accuracy": 0.6875
+      },
+      "LLM_ONLY": {
+        "correct": 6,
+        "incorrect": 10,
+        "accuracy": 0.375
+      }
+    }
+  }
+}

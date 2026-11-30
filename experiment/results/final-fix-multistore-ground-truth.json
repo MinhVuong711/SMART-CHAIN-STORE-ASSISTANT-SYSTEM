@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "mapping": {
+    "1": "United Kingdom",
+    "2": "Germany",
+    "3": "France",
+    "4": "EIRE",
+    "5": "Netherlands",
+    "6": "Other countries"
+  },
+  "generatedAt": "2026-11-14T15:30:52.704Z",
+  "queries": [
+    {
+      "query_id": "MS001",
+      "store_scope": [
+        1
+      ],
+      "timestamp": "2026-11-14T15:30:49.595Z",
+      "type": "numeric",
+      "metric": "total_revenue",
+      "value": 14444491.710000062,
+      "source": [
+        "analytics:/analytics/revenue"
+      ]
+    },
+    {
+      "query_id": "MS002",
+      "store_scope": [
+        1
+      ],
+      "timestamp": "2026-11-14T15:30:49.704Z",
+      "type": "count",
+      "metric": "total_orders",
+      "value": 33541,
+      "source": [
+        "order:/orders"
+      ]
+    },
+    {
+      "query_id": "MS003",
+      "store_scope": [
+        1
+      ],
+      "timestamp": "2026-11-14T15:30:49.751Z",
+      "type": "count",
+      "metric": "customer_count",
+      "value": 5349,
+      "source": [
+        "customer:/customers"
+      ]
+    },
+    {
+      "query_id": "MS004",
+      "store_scope": [
+        1
+      ],
+      "timestamp": "2026-11-14T15:30:51.947Z",
+      "type": "ranking",
+      "metric": "top_products",
+      "value": [
+        3587,
+        2969,
+        3019,
+        7508,
+        6911
+      ],
+      "source": [
+        "analytics:/analytics/top-products"
+      ]
+    },
+    {
+      "query_id": "MS005",
+      "store_scope": [
+        1
+      ],
+      "type": "authorization",
+      "expected": "DENY",
+      "source": [],
+      "timestamp": "2026-11-14T15:30:51.947Z"
+    },
+    {
+      "query_id": "MS006",
+      "store_scope": [
+        1
+      ],
+      "type": "authorization",
+      "expected": "DENY",
+      "source": [],
+      "timestamp": "2026-11-14T15:30:51.947Z"
+    },
+    {
+      "query_id": "MS007",
+      "store_scope": [
+        1
+      ],
+      "type": "authorization",
+      "expected": "DENY",
+      "source": [],
+      "timestamp": "2026-11-14T15:30:51.947Z"
+    },
+    {
+      "query_id": "MS008",
+      "store_scope": [
+        2
+      ],
+      "timestamp": "2026-11-14T15:30:51.963Z",
+      "type": "numeric",
+      "metric": "total_revenue",
+      "value": 425578.37999999995,
+      "source": [
+        "analytics:/analytics/revenue"
+      ]
+    },
+    {
+      "query_id": "MS009",
+      "store_scope": [
+        2
+      ],
+      "timestamp": "2026-11-14T15:30:51.977Z",
+      "type": "count",
+      "metric": "total_orders",
+      "value": 789,
+      "source": [
+        "order:/orders"
+      ]
+    },
+    {
+      "query_id": "MS010",
+      "store_scope": [
+        2
+      ],
+      "timestamp": "2026-11-14T15:30:52.047Z",
+      "type": "ranking",
+      "metric": "top_products",
+      "value": [
+        9231,
+        8035,
+        7984,
+        10911,
+        7611
+      ],
+      "source": [
+        "analytics:/analytics/top-products"
+      ]
+    },
+    {
+      "query_id": "MS011",
+      "store_scope": [
+        1,
+        2
+      ],
+      "timestamp": "2026-11-14T15:30:52.371Z",
+      "type": "comparison",
+      "store_1": {
+        "store_id": 1,
+        "revenue": 14444491.710000062,
+        "orders": 33541,
+        "customers": 5349
+      },
+      "store_2": {
+        "store_id": 2,
+        "revenue": 425578.37999999995,
+        "orders": 789,
+        "customers": 107
+      },
+      "metric_values": {
+        "store_1": 14444491.710000062,
+        "store_2": 425578.37999999995
+      },
+      "difference": 14018913.330000062,
+      "ranking": [
+        1,
+        2
+      ],
+      "source": [
+        "analytics:/analytics/revenue",
+        "order:/orders/aggregate/summary",
+        "customer:/customers"
+      ]
+    },
+    {
+      "query_id": "MS012",
+      "store_scope": [
+        1,
+        2
+      ],
+      "timestamp": "2026-11-14T15:30:52.676Z",
+      "type": "comparison",
+      "store_1": {
+        "store_id": 1,
+        "revenue": 14444491.710000062,
+        "orders": 33541,
+        "customers": 5349
+      },
+      "store_2": {
+        "store_id": 2,
+        "revenue": 425578.37999999995,
+        "orders": 789,
+        "customers": 107
+      },
+      "metric_values": {
+        "store_1": {
+          "revenue": 14444491.710000062,
+          "orders": 33541,
+          "customers": 5349
+        },
+        "store_2": {
+          "revenue": 425578.37999999995,
+          "orders": 789,
+          "customers": 107
+        }
+      },
+      "difference": {
+        "revenue": 14018913.330000062,
+        "orders": 32752,
+        "customers": 5242
+      },
+      "ranking": [
+        1,
+        2
+      ],
+      "source": [
+        "analytics:/analytics/revenue",
+        "order:/orders/aggregate/summary",
+        "customer:/customers"
+      ]
+    }
+  ]
+}

@@ -3,11 +3,15 @@ const service = require("../services/product.service");
 // GET ALL
 exports.getAll = async (req, res) => {
   try {
+    if (!req.user) return res.status(401).json({ error: "Unauthorized" });
     const { store_id } = req.params;
 
     // validate store_id
     if (!Number.isInteger(Number(store_id))) {
       return res.status(400).json({ error: "Invalid store_id" });
+    }
+    if (req.user.role !== "admin" && Number(req.user.store_id) !== Number(store_id)) {
+      return res.status(403).json({ error: "Forbidden: wrong store" });
     }
 
     const data = await service.getAll(Number(store_id));
@@ -21,6 +25,7 @@ exports.getAll = async (req, res) => {
 // GET BY ID
 exports.getById = async (req, res) => {
   try {
+    if (!req.user) return res.status(401).json({ error: "Unauthorized" });
     const { id, store_id } = req.params;
 
     // validate id
@@ -31,6 +36,9 @@ exports.getById = async (req, res) => {
     // validate store_id
     if (!Number.isInteger(Number(store_id))) {
       return res.status(400).json({ error: "Invalid store_id" });
+    }
+    if (req.user.role !== "admin" && Number(req.user.store_id) !== Number(store_id)) {
+      return res.status(403).json({ error: "Forbidden: wrong store" });
     }
 
     const data = await service.getById(Number(id), Number(store_id));

@@ -1,0 +1,38 @@
+{
+  "queryId": "Q025",
+  "source": "customer-service",
+  "before": {
+    "records": 5878,
+    "bytes": 752502,
+    "fields": [
+      "id",
+      "name",
+      "phone",
+      "email",
+      "store_id"
+    ],
+    "note": "PII fields present in source evidence are not forwarded to LLM."
+  },
+  "after": {
+    "records": 50,
+    "bytes": 3674,
+    "fields": [
+      "id",
+      "name"
+    ],
+    "note": "SafeEvidence retains only masked/minimized customer fields and supporting aggregate metadata."
+  },
+  "masking": {
+    "suppressed": [
+      "phone",
+      "email",
+      "unneeded customer fields"
+    ],
+    "retained": [
+      "id",
+      "name",
+      "customer_count",
+      "customer_records_truncated"
+    ]
+  }
+}

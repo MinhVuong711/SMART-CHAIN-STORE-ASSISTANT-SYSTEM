@@ -1,0 +1,5 @@
+mode,valid_queries,total_queries,evaluable_queries,correct,incorrect,null,evaluable_accuracy,llm_calls,llm_call_rate,avg_latency_ms,p50_latency_ms,p95_latency_ms,input_tokens_total,input_tokens_avg,output_tokens_total,output_tokens_avg,reanchor_pass,reanchor_repair,reanchor_fail,factual_fail_ids,repair_ids,provider_quota_events,provider_network_events,status
+"RULE_ONLY",36,36,31,27,4,5,0.8709677419354839,0,0,899.25,101,4043,0,0,0,0,0,0,0,"","",0,0,"COMPLETE"
+"LLM_ONLY",17,36,12,9,3,5,0.75,17,0.4722222222222222,12634.235294117647,5372,48330,22980,1351.764705882353,1648,96.94117647058823,5,1,11,"Q004|Q009|Q010","Q001",7,0,"PARTIAL"
+"STATIC_HYBRID",36,36,20,17,3,16,0.85,28,0.7777777777777778,4848.5,3407,13427,123360,4405.714285714285,3691,131.82142857142858,7,2,19,"Q004|Q010|Q025","Q026|Q034",7,3,"COMPLETE"
+"ADAPTIVE_RULE_LLM",36,36,21,20,1,15,0.9523809523809523,24,0.6666666666666666,7491.166666666667,3806,43916,159005,6625.208333333333,3295,137.29166666666666,6,2,16,"Q025","Q026|Q034",7,6,"COMPLETE"

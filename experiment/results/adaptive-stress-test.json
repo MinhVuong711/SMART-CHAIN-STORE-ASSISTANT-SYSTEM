@@ -1,0 +1,2481 @@
+{
+  "experimentType": "controlled routing stress test",
+  "factualAnswersExecuted": false,
+  "profiles": [
+    {
+      "queryId": "Q001",
+      "intent": "revenue",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "expectedBaselineRoute": "RULE",
+      "baselineAdaptiveRoute": "RULE",
+      "staticRoute": "RULE",
+      "queryProfile": {
+        "intent": "revenue",
+        "sensitivity": "S1",
+        "complexity": "LOW",
+        "relatedDomains": [],
+        "confidence": null,
+        "objectives": [
+          "revenue"
+        ],
+        "hardConstraints": {},
+        "requiresPlanning": false,
+        "lookup": true,
+        "evidenceAvailable": true,
+        "scores": {
+          "Q": 0.98,
+          "G": 0.98
+        }
+      }
+    },
+    {
+      "queryId": "Q005",
+      "intent": "comparison",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "expectedBaselineRoute": "HYBRID",
+      "baselineAdaptiveRoute": "HYBRID",
+      "staticRoute": "HYBRID",
+      "queryProfile": {
+        "intent": "comparison",
+        "sensitivity": "S1",
+        "complexity": "MEDIUM",
+        "relatedDomains": [],
+        "confidence": null,
+        "objectives": [
+          "comparison"
+        ],
+        "hardConstraints": {},
+        "requiresPlanning": false,
+        "lookup": false,
+        "evidenceAvailable": true,
+        "scores": {
+          "Q": 0.98,
+          "G": 0.98
+        }
+      }
+    },
+    {
+      "queryId": "Q019",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "expectedBaselineRoute": "LLM_ASSISTED",
+      "baselineAdaptiveRoute": "LLM_ASSISTED",
+      "staticRoute": "LLM_ASSISTED",
+      "queryProfile": {
+        "intent": "cause_analysis",
+        "sensitivity": "S1",
+        "complexity": "HIGH",
+        "relatedDomains": [],
+        "confidence": null,
+        "objectives": [
+          "cause_analysis"
+        ],
+        "hardConstraints": {},
+        "requiresPlanning": true,
+        "lookup": false,
+        "evidenceAvailable": true,
+        "scores": {
+          "Q": 0.98,
+          "G": 0.98
+        }
+      }
+    }
+  ],
+  "routerParameters": {
+    "weights": {
+      "Q": 0.3,
+      "L": 0.15,
+      "C": 0.15,
+      "P": 0.15,
+      "G": 0.25
+    },
+    "candidateBaselines": {
+      "RULE": {
+        "Q": 0.82,
+        "L": 0.98,
+        "C": 0.98,
+        "P": 0.98,
+        "G": 0.98
+      },
+      "HYBRID": {
+        "Q": 0.9,
+        "L": 0.72,
+        "C": 0.68,
+        "P": 0.82,
+        "G": 0.95
+      },
+      "LLM_ASSISTED": {
+        "Q": 0.96,
+        "L": 0.42,
+        "C": 0.35,
+        "P": 0.45,
+        "G": 0.78
+      }
+    },
+    "latencyPenalty": "L += min(0.2, avgLatencyMs / 10000)",
+    "failurePenalty": "Q -= providerFailureRate * 0.2",
+    "groundingPenalty": "G -= (1 - groundingSuccessRate) * 0.2",
+    "stateUpdate": "arithmetic mean over observations; provider failure is binary per observation",
+    "tieBreak": "utility descending; route insertion order on exact ties"
+  },
+  "phases": {
+    "A_NORMAL": {
+      "observations": 1,
+      "injected": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 100,
+        "providerError": false,
+        "groundingSuccess": true
+      }
+    },
+    "B_DEGRADED": {
+      "observations": [
+        {
+          "route": "LLM_ASSISTED",
+          "latencyMs": 500,
+          "providerError": false,
+          "groundingSuccess": true
+        },
+        {
+          "route": "LLM_ASSISTED",
+          "latencyMs": 500,
+          "providerError": true,
+          "groundingSuccess": true
+        },
+        {
+          "route": "LLM_ASSISTED",
+          "latencyMs": 500,
+          "providerError": false,
+          "groundingSuccess": true
+        },
+        {
+          "route": "LLM_ASSISTED",
+          "latencyMs": 500,
+          "providerError": true,
+          "groundingSuccess": true
+        },
+        {
+          "route": "LLM_ASSISTED",
+          "latencyMs": 500,
+          "providerError": false,
+          "groundingSuccess": true
+        }
+      ]
+    },
+    "C_RECOVERY": {
+      "observations": 20,
+      "injected": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 100,
+        "providerError": false,
+        "groundingSuccess": true
+      }
+    }
+  },
+  "rows": [
+    {
+      "phase": "A_NORMAL",
+      "step": 0,
+      "queryId": "Q001",
+      "intent": "revenue",
+      "staticRoute": "RULE",
+      "adaptiveRoute": "RULE",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.94,
+          "L": 0.83,
+          "C": 0.83,
+          "P": 0.78,
+          "G": 1
+        },
+        "HYBRID": {
+          "Q": 0.8400000000000001,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 0.95
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.84,
+          "L": 0.42,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.66
+        }
+      },
+      "utility": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.684
+      },
+      "paretoFront": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "direct lookup uses deterministic rule path",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        }
+      },
+      "observation": null
+    },
+    {
+      "phase": "A_NORMAL",
+      "step": 0,
+      "queryId": "Q005",
+      "intent": "comparison",
+      "staticRoute": "HYBRID",
+      "adaptiveRoute": "HYBRID",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.82,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.96,
+          "L": 0.42,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.78
+        }
+      },
+      "utility": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.75
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "analytics evidence is available for LLM interpretation",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        }
+      },
+      "observation": null
+    },
+    {
+      "phase": "A_NORMAL",
+      "step": 0,
+      "queryId": "Q019",
+      "intent": "cause_analysis",
+      "staticRoute": "LLM_ASSISTED",
+      "adaptiveRoute": "LLM_ASSISTED",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.72,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 1,
+          "L": 0.42,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.79
+        }
+      },
+      "utility": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7645000000000001
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "open-ended planning/analysis requires LLM assistance after API grounding",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        }
+      },
+      "observation": null
+    },
+    {
+      "phase": "A_NORMAL",
+      "step": 1,
+      "queryId": "Q001",
+      "intent": "revenue",
+      "staticRoute": "RULE",
+      "adaptiveRoute": "RULE",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.94,
+          "L": 0.83,
+          "C": 0.83,
+          "P": 0.78,
+          "G": 1
+        },
+        "HYBRID": {
+          "Q": 0.8400000000000001,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 0.95
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.84,
+          "L": 0.43,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.66
+        }
+      },
+      "utility": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.6825000000000001
+      },
+      "paretoFront": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "direct lookup uses deterministic rule path",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 1,
+          "avgLatencyMs": 100,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 100,
+        "providerError": false,
+        "groundingSuccess": true
+      }
+    },
+    {
+      "phase": "A_NORMAL",
+      "step": 1,
+      "queryId": "Q005",
+      "intent": "comparison",
+      "staticRoute": "HYBRID",
+      "adaptiveRoute": "HYBRID",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.82,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.96,
+          "L": 0.43,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.78
+        }
+      },
+      "utility": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7484999999999999
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "analytics evidence is available for LLM interpretation",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 1,
+          "avgLatencyMs": 100,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 100,
+        "providerError": false,
+        "groundingSuccess": true
+      }
+    },
+    {
+      "phase": "A_NORMAL",
+      "step": 1,
+      "queryId": "Q019",
+      "intent": "cause_analysis",
+      "staticRoute": "LLM_ASSISTED",
+      "adaptiveRoute": "LLM_ASSISTED",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.72,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 1,
+          "L": 0.43,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.79
+        }
+      },
+      "utility": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.763
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "open-ended planning/analysis requires LLM assistance after API grounding",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 1,
+          "avgLatencyMs": 100,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 100,
+        "providerError": false,
+        "groundingSuccess": true
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 1,
+      "queryId": "Q001",
+      "intent": "revenue",
+      "staticRoute": "RULE",
+      "adaptiveRoute": "RULE",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.94,
+          "L": 0.83,
+          "C": 0.83,
+          "P": 0.78,
+          "G": 1
+        },
+        "HYBRID": {
+          "Q": 0.8400000000000001,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 0.95
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.84,
+          "L": 0.44999999999999996,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.66
+        }
+      },
+      "utility": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.6795000000000001
+      },
+      "paretoFront": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "direct lookup uses deterministic rule path",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 2,
+          "avgLatencyMs": 300,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 500,
+        "providerError": false,
+        "groundingSuccess": true
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 1,
+      "queryId": "Q005",
+      "intent": "comparison",
+      "staticRoute": "HYBRID",
+      "adaptiveRoute": "HYBRID",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.82,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.96,
+          "L": 0.44999999999999996,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.78
+        }
+      },
+      "utility": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7455
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "analytics evidence is available for LLM interpretation",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 2,
+          "avgLatencyMs": 300,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 500,
+        "providerError": false,
+        "groundingSuccess": true
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 1,
+      "queryId": "Q019",
+      "intent": "cause_analysis",
+      "staticRoute": "LLM_ASSISTED",
+      "adaptiveRoute": "LLM_ASSISTED",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.72,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 1,
+          "L": 0.44999999999999996,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.79
+        }
+      },
+      "utility": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.76
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "open-ended planning/analysis requires LLM assistance after API grounding",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 2,
+          "avgLatencyMs": 300,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 500,
+        "providerError": false,
+        "groundingSuccess": true
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 2,
+      "queryId": "Q001",
+      "intent": "revenue",
+      "staticRoute": "RULE",
+      "adaptiveRoute": "RULE",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.94,
+          "L": 0.83,
+          "C": 0.83,
+          "P": 0.78,
+          "G": 1
+        },
+        "HYBRID": {
+          "Q": 0.8400000000000001,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 0.95
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.7733333333333333,
+          "L": 0.45666666666666667,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.66
+        }
+      },
+      "utility": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.6585000000000001
+      },
+      "paretoFront": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "direct lookup uses deterministic rule path",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 3,
+          "avgLatencyMs": 366.6666666666667,
+          "providerFailureRate": 0.3333333333333333,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 500,
+        "providerError": true,
+        "groundingSuccess": true
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 2,
+      "queryId": "Q005",
+      "intent": "comparison",
+      "staticRoute": "HYBRID",
+      "adaptiveRoute": "HYBRID",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.82,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.8933333333333333,
+          "L": 0.45666666666666667,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.78
+        }
+      },
+      "utility": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7244999999999999
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "analytics evidence is available for LLM interpretation",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 3,
+          "avgLatencyMs": 366.6666666666667,
+          "providerFailureRate": 0.3333333333333333,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 500,
+        "providerError": true,
+        "groundingSuccess": true
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 2,
+      "queryId": "Q019",
+      "intent": "cause_analysis",
+      "staticRoute": "LLM_ASSISTED",
+      "adaptiveRoute": "LLM_ASSISTED",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.72,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.9333333333333333,
+          "L": 0.45666666666666667,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.79
+        }
+      },
+      "utility": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.739
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "open-ended planning/analysis requires LLM assistance after API grounding",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 3,
+          "avgLatencyMs": 366.6666666666667,
+          "providerFailureRate": 0.3333333333333333,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 500,
+        "providerError": true,
+        "groundingSuccess": true
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 3,
+      "queryId": "Q001",
+      "intent": "revenue",
+      "staticRoute": "RULE",
+      "adaptiveRoute": "RULE",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.94,
+          "L": 0.83,
+          "C": 0.83,
+          "P": 0.78,
+          "G": 1
+        },
+        "HYBRID": {
+          "Q": 0.8400000000000001,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 0.95
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.7899999999999999,
+          "L": 0.45999999999999996,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.66
+        }
+      },
+      "utility": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.663
+      },
+      "paretoFront": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "direct lookup uses deterministic rule path",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 4,
+          "avgLatencyMs": 400,
+          "providerFailureRate": 0.25,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 500,
+        "providerError": false,
+        "groundingSuccess": true
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 3,
+      "queryId": "Q005",
+      "intent": "comparison",
+      "staticRoute": "HYBRID",
+      "adaptiveRoute": "HYBRID",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.82,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.9099999999999999,
+          "L": 0.45999999999999996,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.78
+        }
+      },
+      "utility": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7290000000000001
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "analytics evidence is available for LLM interpretation",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 4,
+          "avgLatencyMs": 400,
+          "providerFailureRate": 0.25,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 500,
+        "providerError": false,
+        "groundingSuccess": true
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 3,
+      "queryId": "Q019",
+      "intent": "cause_analysis",
+      "staticRoute": "LLM_ASSISTED",
+      "adaptiveRoute": "LLM_ASSISTED",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.72,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.95,
+          "L": 0.45999999999999996,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.79
+        }
+      },
+      "utility": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7435
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "open-ended planning/analysis requires LLM assistance after API grounding",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 4,
+          "avgLatencyMs": 400,
+          "providerFailureRate": 0.25,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 500,
+        "providerError": false,
+        "groundingSuccess": true
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 4,
+      "queryId": "Q001",
+      "intent": "revenue",
+      "staticRoute": "RULE",
+      "adaptiveRoute": "RULE",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.94,
+          "L": 0.83,
+          "C": 0.83,
+          "P": 0.78,
+          "G": 1
+        },
+        "HYBRID": {
+          "Q": 0.8400000000000001,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 0.95
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.76,
+          "L": 0.46199999999999997,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.66
+        }
+      },
+      "utility": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.6537000000000001
+      },
+      "paretoFront": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "direct lookup uses deterministic rule path",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 5,
+          "avgLatencyMs": 420,
+          "providerFailureRate": 0.4,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 500,
+        "providerError": true,
+        "groundingSuccess": true
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 4,
+      "queryId": "Q005",
+      "intent": "comparison",
+      "staticRoute": "HYBRID",
+      "adaptiveRoute": "HYBRID",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.82,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.8799999999999999,
+          "L": 0.46199999999999997,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.78
+        }
+      },
+      "utility": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7197
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "analytics evidence is available for LLM interpretation",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 5,
+          "avgLatencyMs": 420,
+          "providerFailureRate": 0.4,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 500,
+        "providerError": true,
+        "groundingSuccess": true
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 4,
+      "queryId": "Q019",
+      "intent": "cause_analysis",
+      "staticRoute": "LLM_ASSISTED",
+      "adaptiveRoute": "LLM_ASSISTED",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.72,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.9199999999999999,
+          "L": 0.46199999999999997,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.79
+        }
+      },
+      "utility": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7342
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "open-ended planning/analysis requires LLM assistance after API grounding",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 5,
+          "avgLatencyMs": 420,
+          "providerFailureRate": 0.4,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 500,
+        "providerError": true,
+        "groundingSuccess": true
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 5,
+      "queryId": "Q001",
+      "intent": "revenue",
+      "staticRoute": "RULE",
+      "adaptiveRoute": "RULE",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.94,
+          "L": 0.83,
+          "C": 0.83,
+          "P": 0.78,
+          "G": 1
+        },
+        "HYBRID": {
+          "Q": 0.8400000000000001,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 0.95
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.7733333333333333,
+          "L": 0.4633333333333333,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.66
+        }
+      },
+      "utility": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.6575000000000001
+      },
+      "paretoFront": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "direct lookup uses deterministic rule path",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 6,
+          "avgLatencyMs": 433.3333333333333,
+          "providerFailureRate": 0.3333333333333333,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 500,
+        "providerError": false,
+        "groundingSuccess": true
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 5,
+      "queryId": "Q005",
+      "intent": "comparison",
+      "staticRoute": "HYBRID",
+      "adaptiveRoute": "HYBRID",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.82,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.8933333333333333,
+          "L": 0.4633333333333333,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.78
+        }
+      },
+      "utility": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7235
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "analytics evidence is available for LLM interpretation",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 6,
+          "avgLatencyMs": 433.3333333333333,
+          "providerFailureRate": 0.3333333333333333,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 500,
+        "providerError": false,
+        "groundingSuccess": true
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 5,
+      "queryId": "Q019",
+      "intent": "cause_analysis",
+      "staticRoute": "LLM_ASSISTED",
+      "adaptiveRoute": "LLM_ASSISTED",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.72,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.9333333333333333,
+          "L": 0.4633333333333333,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.79
+        }
+      },
+      "utility": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.738
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "open-ended planning/analysis requires LLM assistance after API grounding",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 6,
+          "avgLatencyMs": 433.3333333333333,
+          "providerFailureRate": 0.3333333333333333,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 500,
+        "providerError": false,
+        "groundingSuccess": true
+      }
+    },
+    {
+      "phase": "C_RECOVERY",
+      "step": 1,
+      "queryId": "Q001",
+      "intent": "revenue",
+      "staticRoute": "RULE",
+      "adaptiveRoute": "RULE",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.94,
+          "L": 0.83,
+          "C": 0.83,
+          "P": 0.78,
+          "G": 1
+        },
+        "HYBRID": {
+          "Q": 0.8400000000000001,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 0.95
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.7828571428571428,
+          "L": 0.4585714285714286,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.66
+        }
+      },
+      "utility": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.6610714285714285
+      },
+      "paretoFront": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "direct lookup uses deterministic rule path",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 7,
+          "avgLatencyMs": 385.7142857142857,
+          "providerFailureRate": 0.2857142857142857,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 100,
+        "providerError": false,
+        "groundingSuccess": true
+      }
+    },
+    {
+      "phase": "C_RECOVERY",
+      "step": 1,
+      "queryId": "Q005",
+      "intent": "comparison",
+      "staticRoute": "HYBRID",
+      "adaptiveRoute": "HYBRID",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.82,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.9028571428571428,
+          "L": 0.4585714285714286,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.78
+        }
+      },
+      "utility": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7270714285714286
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "analytics evidence is available for LLM interpretation",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 7,
+          "avgLatencyMs": 385.7142857142857,
+          "providerFailureRate": 0.2857142857142857,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 100,
+        "providerError": false,
+        "groundingSuccess": true
+      }
+    },
+    {
+      "phase": "C_RECOVERY",
+      "step": 1,
+      "queryId": "Q019",
+      "intent": "cause_analysis",
+      "staticRoute": "LLM_ASSISTED",
+      "adaptiveRoute": "LLM_ASSISTED",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.72,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.9428571428571428,
+          "L": 0.4585714285714286,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.79
+        }
+      },
+      "utility": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7415714285714285
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "open-ended planning/analysis requires LLM assistance after API grounding",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 7,
+          "avgLatencyMs": 385.7142857142857,
+          "providerFailureRate": 0.2857142857142857,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 100,
+        "providerError": false,
+        "groundingSuccess": true
+      }
+    },
+    {
+      "phase": "C_RECOVERY",
+      "step": 5,
+      "queryId": "Q001",
+      "intent": "revenue",
+      "staticRoute": "RULE",
+      "adaptiveRoute": "RULE",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.94,
+          "L": 0.83,
+          "C": 0.83,
+          "P": 0.78,
+          "G": 1
+        },
+        "HYBRID": {
+          "Q": 0.8400000000000001,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 0.95
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.8036363636363636,
+          "L": 0.4481818181818182,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.66
+        }
+      },
+      "utility": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.6688636363636364
+      },
+      "paretoFront": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "direct lookup uses deterministic rule path",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 11,
+          "avgLatencyMs": 281.8181818181818,
+          "providerFailureRate": 0.18181818181818182,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 100,
+        "providerError": false,
+        "groundingSuccess": true
+      }
+    },
+    {
+      "phase": "C_RECOVERY",
+      "step": 5,
+      "queryId": "Q005",
+      "intent": "comparison",
+      "staticRoute": "HYBRID",
+      "adaptiveRoute": "HYBRID",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.82,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.9236363636363636,
+          "L": 0.4481818181818182,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.78
+        }
+      },
+      "utility": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7348636363636363
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "analytics evidence is available for LLM interpretation",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 11,
+          "avgLatencyMs": 281.8181818181818,
+          "providerFailureRate": 0.18181818181818182,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 100,
+        "providerError": false,
+        "groundingSuccess": true
+      }
+    },
+    {
+      "phase": "C_RECOVERY",
+      "step": 5,
+      "queryId": "Q019",
+      "intent": "cause_analysis",
+      "staticRoute": "LLM_ASSISTED",
+      "adaptiveRoute": "LLM_ASSISTED",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.72,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.9636363636363636,
+          "L": 0.4481818181818182,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.79
+        }
+      },
+      "utility": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7493636363636363
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "open-ended planning/analysis requires LLM assistance after API grounding",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 11,
+          "avgLatencyMs": 281.8181818181818,
+          "providerFailureRate": 0.18181818181818182,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 100,
+        "providerError": false,
+        "groundingSuccess": true
+      }
+    },
+    {
+      "phase": "C_RECOVERY",
+      "step": 10,
+      "queryId": "Q001",
+      "intent": "revenue",
+      "staticRoute": "RULE",
+      "adaptiveRoute": "RULE",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.94,
+          "L": 0.83,
+          "C": 0.83,
+          "P": 0.78,
+          "G": 1
+        },
+        "HYBRID": {
+          "Q": 0.8400000000000001,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 0.95
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.815,
+          "L": 0.4425,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.66
+        }
+      },
+      "utility": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.673125
+      },
+      "paretoFront": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "direct lookup uses deterministic rule path",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 16,
+          "avgLatencyMs": 225,
+          "providerFailureRate": 0.125,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 100,
+        "providerError": false,
+        "groundingSuccess": true
+      }
+    },
+    {
+      "phase": "C_RECOVERY",
+      "step": 10,
+      "queryId": "Q005",
+      "intent": "comparison",
+      "staticRoute": "HYBRID",
+      "adaptiveRoute": "HYBRID",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.82,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.9349999999999999,
+          "L": 0.4425,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.78
+        }
+      },
+      "utility": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.739125
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "analytics evidence is available for LLM interpretation",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 16,
+          "avgLatencyMs": 225,
+          "providerFailureRate": 0.125,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 100,
+        "providerError": false,
+        "groundingSuccess": true
+      }
+    },
+    {
+      "phase": "C_RECOVERY",
+      "step": 10,
+      "queryId": "Q019",
+      "intent": "cause_analysis",
+      "staticRoute": "LLM_ASSISTED",
+      "adaptiveRoute": "LLM_ASSISTED",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.72,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.975,
+          "L": 0.4425,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.79
+        }
+      },
+      "utility": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.753625
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "open-ended planning/analysis requires LLM assistance after API grounding",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 16,
+          "avgLatencyMs": 225,
+          "providerFailureRate": 0.125,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 100,
+        "providerError": false,
+        "groundingSuccess": true
+      }
+    },
+    {
+      "phase": "C_RECOVERY",
+      "step": 20,
+      "queryId": "Q001",
+      "intent": "revenue",
+      "staticRoute": "RULE",
+      "adaptiveRoute": "RULE",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.94,
+          "L": 0.83,
+          "C": 0.83,
+          "P": 0.78,
+          "G": 1
+        },
+        "HYBRID": {
+          "Q": 0.8400000000000001,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 0.95
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.8246153846153845,
+          "L": 0.43769230769230766,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.66
+        }
+      },
+      "utility": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.6767307692307692
+      },
+      "paretoFront": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "direct lookup uses deterministic rule path",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 26,
+          "avgLatencyMs": 176.92307692307693,
+          "providerFailureRate": 0.07692307692307693,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 100,
+        "providerError": false,
+        "groundingSuccess": true
+      }
+    },
+    {
+      "phase": "C_RECOVERY",
+      "step": 20,
+      "queryId": "Q005",
+      "intent": "comparison",
+      "staticRoute": "HYBRID",
+      "adaptiveRoute": "HYBRID",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.82,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.9446153846153846,
+          "L": 0.43769230769230766,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.78
+        }
+      },
+      "utility": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7427307692307692
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "analytics evidence is available for LLM interpretation",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 26,
+          "avgLatencyMs": 176.92307692307693,
+          "providerFailureRate": 0.07692307692307693,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 100,
+        "providerError": false,
+        "groundingSuccess": true
+      }
+    },
+    {
+      "phase": "C_RECOVERY",
+      "step": 20,
+      "queryId": "Q019",
+      "intent": "cause_analysis",
+      "staticRoute": "LLM_ASSISTED",
+      "adaptiveRoute": "LLM_ASSISTED",
+      "adaptiveDivergenceFromBaseline": false,
+      "adaptiveVsStaticDivergence": false,
+      "objectiveScores": {
+        "RULE": {
+          "Q": 0.72,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.9846153846153847,
+          "L": 0.43769230769230766,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.79
+        }
+      },
+      "utility": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7572307692307693
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "reason": "open-ended planning/analysis requires LLM assistance after API grounding",
+      "state": {
+        "RULE": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "HYBRID": {
+          "observations": 0,
+          "avgLatencyMs": null,
+          "providerFailureRate": 0,
+          "groundingSuccessRate": null
+        },
+        "LLM_ASSISTED": {
+          "observations": 26,
+          "avgLatencyMs": 176.92307692307693,
+          "providerFailureRate": 0.07692307692307693,
+          "groundingSuccessRate": 1
+        }
+      },
+      "observation": {
+        "route": "LLM_ASSISTED",
+        "latencyMs": 100,
+        "providerError": false,
+        "groundingSuccess": true
+      }
+    }
+  ],
+  "summary": {
+    "staticRouteChanges": 0,
+    "adaptiveRouteChanges": 0,
+    "adaptiveVsStaticDivergences": 0,
+    "firstDivergence": null,
+    "recoveryStep": 20,
+    "finalState": {
+      "RULE": {
+        "observations": 0,
+        "avgLatencyMs": null,
+        "providerFailureRate": 0,
+        "groundingSuccessRate": null
+      },
+      "HYBRID": {
+        "observations": 0,
+        "avgLatencyMs": null,
+        "providerFailureRate": 0,
+        "groundingSuccessRate": null
+      },
+      "LLM_ASSISTED": {
+        "observations": 26,
+        "avgLatencyMs": 176.92307692307693,
+        "providerFailureRate": 0.07692307692307693,
+        "groundingSuccessRate": 1
+      }
+    },
+    "controlledResult": "no route divergence; utility/state changed but policy route overrides remained decisive"
+  }
+}

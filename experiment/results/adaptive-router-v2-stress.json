@@ -1,0 +1,2689 @@
+{
+  "experimentType": "controlled routing stress test",
+  "factualAnswersExecuted": false,
+  "routerVersion": "v2",
+  "routerParameters": {
+    "weights": {
+      "Q": 0.3,
+      "L": 0.15,
+      "C": 0.15,
+      "P": 0.15,
+      "G": 0.25
+    },
+    "semanticPrior": {
+      "lookup": {
+        "RULE": {
+          "Q": 0.12,
+          "G": 0.08,
+          "L": -0.15,
+          "C": -0.15,
+          "P": -0.2
+        },
+        "HYBRID": {
+          "Q": -0.06
+        },
+        "LLM_ASSISTED": {
+          "Q": -0.12,
+          "G": -0.12
+        }
+      },
+      "evidenceAvailable": {
+        "HYBRID": {
+          "Q": 0.08,
+          "G": 0.06
+        }
+      },
+      "planning": {
+        "LLM_ASSISTED": {
+          "Q": 0.08,
+          "G": 0.01
+        },
+        "RULE": {
+          "Q": -0.1
+        }
+      },
+      "sensitive": {
+        "LLM_ASSISTED": {
+          "P": 0.2
+        },
+        "HYBRID": {
+          "P": 0.08
+        }
+      }
+    },
+    "operationalAdjustment": {
+      "latency": "L += min(0.2, avgLatencyMs / 10000)",
+      "failure": "Q -= providerFailureRate * 0.2",
+      "grounding": "G -= (1 - groundingSuccessRate) * 0.2"
+    },
+    "stateUpdate": "arithmetic mean",
+    "tieBreak": "utility descending"
+  },
+  "multiEligibleProfiles": [
+    {
+      "queryId": "Q001",
+      "intent": "revenue",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.684
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q002",
+      "intent": "summary",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.75
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q003",
+      "intent": "revenue",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.684
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q004",
+      "intent": "trend",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.75
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q005",
+      "intent": "comparison",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.75
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q006",
+      "intent": "comparison",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.75
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q007",
+      "intent": "trend",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.75
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q008",
+      "intent": "trend",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.75
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q009",
+      "intent": "top_products",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.684
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q010",
+      "intent": "top_products",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.75
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q011",
+      "intent": "top_products",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.75
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q012",
+      "intent": "orders",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.684
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q013",
+      "intent": "orders",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.684
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q014",
+      "intent": "orders",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.75
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q015",
+      "intent": "customers",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.684
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q016",
+      "intent": "customers",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.75
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q017",
+      "intent": "summary",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.75
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q018",
+      "intent": "summary",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.75
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q019",
+      "intent": "cause_analysis",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7645000000000001
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q020",
+      "intent": "cause_analysis",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7645000000000001
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q021",
+      "intent": "planning",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7645000000000001
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q022",
+      "intent": "customers",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.5,
+        "HYBRID": 0.649,
+        "LLM_ASSISTED": 0.72
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q023",
+      "intent": "customers",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.5860000000000001,
+        "HYBRID": 0.5945,
+        "LLM_ASSISTED": 0.6805
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q024",
+      "intent": "customers",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.5860000000000001,
+        "HYBRID": 0.5945,
+        "LLM_ASSISTED": 0.6805
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q025",
+      "intent": "customers",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.47,
+        "HYBRID": 0.649,
+        "LLM_ASSISTED": 0.7345
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q026",
+      "intent": "trend",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.75
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q027",
+      "intent": "comparison",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.75
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q028",
+      "intent": "top_products",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.684
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q029",
+      "intent": "top_products",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7645000000000001
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q030",
+      "intent": "orders",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.684
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q031",
+      "intent": "cause_analysis",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7645000000000001
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q032",
+      "intent": "summary",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.75
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q033",
+      "intent": "customers",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.47,
+        "HYBRID": 0.649,
+        "LLM_ASSISTED": 0.7345
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q034",
+      "intent": "comparison",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7645000000000001
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q035",
+      "intent": "customers",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.5,
+        "HYBRID": 0.649,
+        "LLM_ASSISTED": 0.72
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    },
+    {
+      "queryId": "Q036",
+      "intent": "revenue",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "baselineUtilities": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.684
+      },
+      "baselineSelected": "LLM_ASSISTED"
+    }
+  ],
+  "representativeProfiles": [
+    {
+      "queryId": "Q001",
+      "intent": "revenue",
+      "sensitivity": "S1",
+      "complexity": "LOW",
+      "expectedRoute": "RULE",
+      "staticRoute": "RULE",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ]
+    },
+    {
+      "queryId": "Q005",
+      "intent": "comparison",
+      "sensitivity": "S1",
+      "complexity": "MEDIUM",
+      "expectedRoute": "HYBRID",
+      "staticRoute": "HYBRID",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ]
+    },
+    {
+      "queryId": "Q019",
+      "intent": "cause_analysis",
+      "sensitivity": "S1",
+      "complexity": "HIGH",
+      "expectedRoute": "LLM_ASSISTED",
+      "staticRoute": "LLM_ASSISTED",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ]
+    }
+  ],
+  "injectedObservations": {
+    "normal": {
+      "latencyMs": 100,
+      "providerError": false,
+      "groundingSuccess": true
+    },
+    "degraded": {
+      "latencyMs": 500,
+      "failures": 2,
+      "observations": 5
+    },
+    "recovery": {
+      "latencyMs": 100,
+      "observations": 20
+    }
+  },
+  "rows": [
+    {
+      "phase": "A_NORMAL",
+      "step": 0,
+      "queryId": "Q001",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "RULE",
+      "adaptiveV1": "RULE",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": true,
+      "v1VsV2Divergence": true,
+      "utilityV1": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.684
+      },
+      "utilityV2": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.684
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.94,
+          "L": 0.83,
+          "C": 0.83,
+          "P": 0.78,
+          "G": 1
+        },
+        "HYBRID": {
+          "Q": 0.8400000000000001,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 0.95
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.84,
+          "L": 0.42,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.66
+        }
+      },
+      "paretoFront": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.684)",
+      "routingState": {
+        "observations": 0,
+        "avgLatencyMs": null,
+        "providerFailureRate": 0,
+        "groundingSuccessRate": null
+      }
+    },
+    {
+      "phase": "A_NORMAL",
+      "step": 0,
+      "queryId": "Q005",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "HYBRID",
+      "adaptiveV1": "HYBRID",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": true,
+      "v1VsV2Divergence": true,
+      "utilityV1": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.75
+      },
+      "utilityV2": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.75
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.82,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.96,
+          "L": 0.42,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.78
+        }
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.750)",
+      "routingState": {
+        "observations": 0,
+        "avgLatencyMs": null,
+        "providerFailureRate": 0,
+        "groundingSuccessRate": null
+      }
+    },
+    {
+      "phase": "A_NORMAL",
+      "step": 0,
+      "queryId": "Q019",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "LLM_ASSISTED",
+      "adaptiveV1": "LLM_ASSISTED",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": false,
+      "v1VsV2Divergence": false,
+      "utilityV1": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7645000000000001
+      },
+      "utilityV2": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7645000000000001
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.72,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 1,
+          "L": 0.42,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.79
+        }
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.765)",
+      "routingState": {
+        "observations": 0,
+        "avgLatencyMs": null,
+        "providerFailureRate": 0,
+        "groundingSuccessRate": null
+      }
+    },
+    {
+      "phase": "A_NORMAL",
+      "step": 1,
+      "queryId": "Q001",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "RULE",
+      "adaptiveV1": "RULE",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": true,
+      "v1VsV2Divergence": true,
+      "utilityV1": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.6825000000000001
+      },
+      "utilityV2": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.6825000000000001
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.94,
+          "L": 0.83,
+          "C": 0.83,
+          "P": 0.78,
+          "G": 1
+        },
+        "HYBRID": {
+          "Q": 0.8400000000000001,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 0.95
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.84,
+          "L": 0.43,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.66
+        }
+      },
+      "paretoFront": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.683)",
+      "routingState": {
+        "observations": 1,
+        "avgLatencyMs": 100,
+        "providerFailureRate": 0,
+        "groundingSuccessRate": 1
+      }
+    },
+    {
+      "phase": "A_NORMAL",
+      "step": 1,
+      "queryId": "Q005",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "HYBRID",
+      "adaptiveV1": "HYBRID",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": true,
+      "v1VsV2Divergence": true,
+      "utilityV1": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7484999999999999
+      },
+      "utilityV2": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7484999999999999
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.82,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.96,
+          "L": 0.43,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.78
+        }
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.748)",
+      "routingState": {
+        "observations": 1,
+        "avgLatencyMs": 100,
+        "providerFailureRate": 0,
+        "groundingSuccessRate": 1
+      }
+    },
+    {
+      "phase": "A_NORMAL",
+      "step": 1,
+      "queryId": "Q019",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "LLM_ASSISTED",
+      "adaptiveV1": "LLM_ASSISTED",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": false,
+      "v1VsV2Divergence": false,
+      "utilityV1": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.763
+      },
+      "utilityV2": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.763
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.72,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 1,
+          "L": 0.43,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.79
+        }
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.763)",
+      "routingState": {
+        "observations": 1,
+        "avgLatencyMs": 100,
+        "providerFailureRate": 0,
+        "groundingSuccessRate": 1
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 1,
+      "queryId": "Q001",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "RULE",
+      "adaptiveV1": "RULE",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": true,
+      "v1VsV2Divergence": true,
+      "utilityV1": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.6795000000000001
+      },
+      "utilityV2": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.6795000000000001
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.94,
+          "L": 0.83,
+          "C": 0.83,
+          "P": 0.78,
+          "G": 1
+        },
+        "HYBRID": {
+          "Q": 0.8400000000000001,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 0.95
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.84,
+          "L": 0.44999999999999996,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.66
+        }
+      },
+      "paretoFront": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.680)",
+      "routingState": {
+        "observations": 2,
+        "avgLatencyMs": 300,
+        "providerFailureRate": 0,
+        "groundingSuccessRate": 1
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 1,
+      "queryId": "Q005",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "HYBRID",
+      "adaptiveV1": "HYBRID",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": true,
+      "v1VsV2Divergence": true,
+      "utilityV1": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7455
+      },
+      "utilityV2": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7455
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.82,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.96,
+          "L": 0.44999999999999996,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.78
+        }
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.746)",
+      "routingState": {
+        "observations": 2,
+        "avgLatencyMs": 300,
+        "providerFailureRate": 0,
+        "groundingSuccessRate": 1
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 1,
+      "queryId": "Q019",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "LLM_ASSISTED",
+      "adaptiveV1": "LLM_ASSISTED",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": false,
+      "v1VsV2Divergence": false,
+      "utilityV1": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.76
+      },
+      "utilityV2": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.76
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.72,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 1,
+          "L": 0.44999999999999996,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.79
+        }
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.760)",
+      "routingState": {
+        "observations": 2,
+        "avgLatencyMs": 300,
+        "providerFailureRate": 0,
+        "groundingSuccessRate": 1
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 2,
+      "queryId": "Q001",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "RULE",
+      "adaptiveV1": "RULE",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": true,
+      "v1VsV2Divergence": true,
+      "utilityV1": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.6585000000000001
+      },
+      "utilityV2": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.6585000000000001
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.94,
+          "L": 0.83,
+          "C": 0.83,
+          "P": 0.78,
+          "G": 1
+        },
+        "HYBRID": {
+          "Q": 0.8400000000000001,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 0.95
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.7733333333333333,
+          "L": 0.45666666666666667,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.66
+        }
+      },
+      "paretoFront": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.659)",
+      "routingState": {
+        "observations": 3,
+        "avgLatencyMs": 366.6666666666667,
+        "providerFailureRate": 0.3333333333333333,
+        "groundingSuccessRate": 1
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 2,
+      "queryId": "Q005",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "HYBRID",
+      "adaptiveV1": "HYBRID",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": true,
+      "v1VsV2Divergence": true,
+      "utilityV1": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7244999999999999
+      },
+      "utilityV2": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7244999999999999
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.82,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.8933333333333333,
+          "L": 0.45666666666666667,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.78
+        }
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.724)",
+      "routingState": {
+        "observations": 3,
+        "avgLatencyMs": 366.6666666666667,
+        "providerFailureRate": 0.3333333333333333,
+        "groundingSuccessRate": 1
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 2,
+      "queryId": "Q019",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "LLM_ASSISTED",
+      "adaptiveV1": "LLM_ASSISTED",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": false,
+      "v1VsV2Divergence": false,
+      "utilityV1": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.739
+      },
+      "utilityV2": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.739
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.72,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.9333333333333333,
+          "L": 0.45666666666666667,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.79
+        }
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.739)",
+      "routingState": {
+        "observations": 3,
+        "avgLatencyMs": 366.6666666666667,
+        "providerFailureRate": 0.3333333333333333,
+        "groundingSuccessRate": 1
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 3,
+      "queryId": "Q001",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "RULE",
+      "adaptiveV1": "RULE",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": true,
+      "v1VsV2Divergence": true,
+      "utilityV1": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.663
+      },
+      "utilityV2": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.663
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.94,
+          "L": 0.83,
+          "C": 0.83,
+          "P": 0.78,
+          "G": 1
+        },
+        "HYBRID": {
+          "Q": 0.8400000000000001,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 0.95
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.7899999999999999,
+          "L": 0.45999999999999996,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.66
+        }
+      },
+      "paretoFront": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.663)",
+      "routingState": {
+        "observations": 4,
+        "avgLatencyMs": 400,
+        "providerFailureRate": 0.25,
+        "groundingSuccessRate": 1
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 3,
+      "queryId": "Q005",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "HYBRID",
+      "adaptiveV1": "HYBRID",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": true,
+      "v1VsV2Divergence": true,
+      "utilityV1": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7290000000000001
+      },
+      "utilityV2": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7290000000000001
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.82,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.9099999999999999,
+          "L": 0.45999999999999996,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.78
+        }
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.729)",
+      "routingState": {
+        "observations": 4,
+        "avgLatencyMs": 400,
+        "providerFailureRate": 0.25,
+        "groundingSuccessRate": 1
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 3,
+      "queryId": "Q019",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "LLM_ASSISTED",
+      "adaptiveV1": "LLM_ASSISTED",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": false,
+      "v1VsV2Divergence": false,
+      "utilityV1": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7435
+      },
+      "utilityV2": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7435
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.72,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.95,
+          "L": 0.45999999999999996,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.79
+        }
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.744)",
+      "routingState": {
+        "observations": 4,
+        "avgLatencyMs": 400,
+        "providerFailureRate": 0.25,
+        "groundingSuccessRate": 1
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 4,
+      "queryId": "Q001",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "RULE",
+      "adaptiveV1": "RULE",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": true,
+      "v1VsV2Divergence": true,
+      "utilityV1": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.6537000000000001
+      },
+      "utilityV2": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.6537000000000001
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.94,
+          "L": 0.83,
+          "C": 0.83,
+          "P": 0.78,
+          "G": 1
+        },
+        "HYBRID": {
+          "Q": 0.8400000000000001,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 0.95
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.76,
+          "L": 0.46199999999999997,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.66
+        }
+      },
+      "paretoFront": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.654)",
+      "routingState": {
+        "observations": 5,
+        "avgLatencyMs": 420,
+        "providerFailureRate": 0.4,
+        "groundingSuccessRate": 1
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 4,
+      "queryId": "Q005",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "HYBRID",
+      "adaptiveV1": "HYBRID",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": true,
+      "v1VsV2Divergence": true,
+      "utilityV1": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7197
+      },
+      "utilityV2": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7197
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.82,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.8799999999999999,
+          "L": 0.46199999999999997,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.78
+        }
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.720)",
+      "routingState": {
+        "observations": 5,
+        "avgLatencyMs": 420,
+        "providerFailureRate": 0.4,
+        "groundingSuccessRate": 1
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 4,
+      "queryId": "Q019",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "LLM_ASSISTED",
+      "adaptiveV1": "LLM_ASSISTED",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": false,
+      "v1VsV2Divergence": false,
+      "utilityV1": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7342
+      },
+      "utilityV2": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7342
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.72,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.9199999999999999,
+          "L": 0.46199999999999997,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.79
+        }
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.734)",
+      "routingState": {
+        "observations": 5,
+        "avgLatencyMs": 420,
+        "providerFailureRate": 0.4,
+        "groundingSuccessRate": 1
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 5,
+      "queryId": "Q001",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "RULE",
+      "adaptiveV1": "RULE",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": true,
+      "v1VsV2Divergence": true,
+      "utilityV1": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.6575000000000001
+      },
+      "utilityV2": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.6575000000000001
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.94,
+          "L": 0.83,
+          "C": 0.83,
+          "P": 0.78,
+          "G": 1
+        },
+        "HYBRID": {
+          "Q": 0.8400000000000001,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 0.95
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.7733333333333333,
+          "L": 0.4633333333333333,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.66
+        }
+      },
+      "paretoFront": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.658)",
+      "routingState": {
+        "observations": 6,
+        "avgLatencyMs": 433.3333333333333,
+        "providerFailureRate": 0.3333333333333333,
+        "groundingSuccessRate": 1
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 5,
+      "queryId": "Q005",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "HYBRID",
+      "adaptiveV1": "HYBRID",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": true,
+      "v1VsV2Divergence": true,
+      "utilityV1": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7235
+      },
+      "utilityV2": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7235
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.82,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.8933333333333333,
+          "L": 0.4633333333333333,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.78
+        }
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.724)",
+      "routingState": {
+        "observations": 6,
+        "avgLatencyMs": 433.3333333333333,
+        "providerFailureRate": 0.3333333333333333,
+        "groundingSuccessRate": 1
+      }
+    },
+    {
+      "phase": "B_DEGRADED",
+      "step": 5,
+      "queryId": "Q019",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "LLM_ASSISTED",
+      "adaptiveV1": "LLM_ASSISTED",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": false,
+      "v1VsV2Divergence": false,
+      "utilityV1": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.738
+      },
+      "utilityV2": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.738
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.72,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.9333333333333333,
+          "L": 0.4633333333333333,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.79
+        }
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.738)",
+      "routingState": {
+        "observations": 6,
+        "avgLatencyMs": 433.3333333333333,
+        "providerFailureRate": 0.3333333333333333,
+        "groundingSuccessRate": 1
+      }
+    },
+    {
+      "phase": "C_RECOVERY",
+      "step": 1,
+      "queryId": "Q001",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "RULE",
+      "adaptiveV1": "RULE",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": true,
+      "v1VsV2Divergence": true,
+      "utilityV1": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.6610714285714285
+      },
+      "utilityV2": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.6610714285714285
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.94,
+          "L": 0.83,
+          "C": 0.83,
+          "P": 0.78,
+          "G": 1
+        },
+        "HYBRID": {
+          "Q": 0.8400000000000001,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 0.95
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.7828571428571428,
+          "L": 0.4585714285714286,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.66
+        }
+      },
+      "paretoFront": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.661)",
+      "routingState": {
+        "observations": 7,
+        "avgLatencyMs": 385.7142857142857,
+        "providerFailureRate": 0.2857142857142857,
+        "groundingSuccessRate": 1
+      }
+    },
+    {
+      "phase": "C_RECOVERY",
+      "step": 1,
+      "queryId": "Q005",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "HYBRID",
+      "adaptiveV1": "HYBRID",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": true,
+      "v1VsV2Divergence": true,
+      "utilityV1": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7270714285714286
+      },
+      "utilityV2": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7270714285714286
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.82,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.9028571428571428,
+          "L": 0.4585714285714286,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.78
+        }
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.727)",
+      "routingState": {
+        "observations": 7,
+        "avgLatencyMs": 385.7142857142857,
+        "providerFailureRate": 0.2857142857142857,
+        "groundingSuccessRate": 1
+      }
+    },
+    {
+      "phase": "C_RECOVERY",
+      "step": 1,
+      "queryId": "Q019",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "LLM_ASSISTED",
+      "adaptiveV1": "LLM_ASSISTED",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": false,
+      "v1VsV2Divergence": false,
+      "utilityV1": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7415714285714285
+      },
+      "utilityV2": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7415714285714285
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.72,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.9428571428571428,
+          "L": 0.4585714285714286,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.79
+        }
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.742)",
+      "routingState": {
+        "observations": 7,
+        "avgLatencyMs": 385.7142857142857,
+        "providerFailureRate": 0.2857142857142857,
+        "groundingSuccessRate": 1
+      }
+    },
+    {
+      "phase": "C_RECOVERY",
+      "step": 5,
+      "queryId": "Q001",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "RULE",
+      "adaptiveV1": "RULE",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": true,
+      "v1VsV2Divergence": true,
+      "utilityV1": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.6688636363636364
+      },
+      "utilityV2": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.6688636363636364
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.94,
+          "L": 0.83,
+          "C": 0.83,
+          "P": 0.78,
+          "G": 1
+        },
+        "HYBRID": {
+          "Q": 0.8400000000000001,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 0.95
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.8036363636363636,
+          "L": 0.4481818181818182,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.66
+        }
+      },
+      "paretoFront": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.669)",
+      "routingState": {
+        "observations": 11,
+        "avgLatencyMs": 281.8181818181818,
+        "providerFailureRate": 0.18181818181818182,
+        "groundingSuccessRate": 1
+      }
+    },
+    {
+      "phase": "C_RECOVERY",
+      "step": 5,
+      "queryId": "Q005",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "HYBRID",
+      "adaptiveV1": "HYBRID",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": true,
+      "v1VsV2Divergence": true,
+      "utilityV1": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7348636363636363
+      },
+      "utilityV2": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7348636363636363
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.82,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.9236363636363636,
+          "L": 0.4481818181818182,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.78
+        }
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.735)",
+      "routingState": {
+        "observations": 11,
+        "avgLatencyMs": 281.8181818181818,
+        "providerFailureRate": 0.18181818181818182,
+        "groundingSuccessRate": 1
+      }
+    },
+    {
+      "phase": "C_RECOVERY",
+      "step": 5,
+      "queryId": "Q019",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "LLM_ASSISTED",
+      "adaptiveV1": "LLM_ASSISTED",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": false,
+      "v1VsV2Divergence": false,
+      "utilityV1": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7493636363636363
+      },
+      "utilityV2": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7493636363636363
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.72,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.9636363636363636,
+          "L": 0.4481818181818182,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.79
+        }
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.749)",
+      "routingState": {
+        "observations": 11,
+        "avgLatencyMs": 281.8181818181818,
+        "providerFailureRate": 0.18181818181818182,
+        "groundingSuccessRate": 1
+      }
+    },
+    {
+      "phase": "C_RECOVERY",
+      "step": 10,
+      "queryId": "Q001",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "RULE",
+      "adaptiveV1": "RULE",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": true,
+      "v1VsV2Divergence": true,
+      "utilityV1": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.673125
+      },
+      "utilityV2": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.673125
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.94,
+          "L": 0.83,
+          "C": 0.83,
+          "P": 0.78,
+          "G": 1
+        },
+        "HYBRID": {
+          "Q": 0.8400000000000001,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 0.95
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.815,
+          "L": 0.4425,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.66
+        }
+      },
+      "paretoFront": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.673)",
+      "routingState": {
+        "observations": 16,
+        "avgLatencyMs": 225,
+        "providerFailureRate": 0.125,
+        "groundingSuccessRate": 1
+      }
+    },
+    {
+      "phase": "C_RECOVERY",
+      "step": 10,
+      "queryId": "Q005",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "HYBRID",
+      "adaptiveV1": "HYBRID",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": true,
+      "v1VsV2Divergence": true,
+      "utilityV1": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.739125
+      },
+      "utilityV2": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.739125
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.82,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.9349999999999999,
+          "L": 0.4425,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.78
+        }
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.739)",
+      "routingState": {
+        "observations": 16,
+        "avgLatencyMs": 225,
+        "providerFailureRate": 0.125,
+        "groundingSuccessRate": 1
+      }
+    },
+    {
+      "phase": "C_RECOVERY",
+      "step": 10,
+      "queryId": "Q019",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "LLM_ASSISTED",
+      "adaptiveV1": "LLM_ASSISTED",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": false,
+      "v1VsV2Divergence": false,
+      "utilityV1": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.753625
+      },
+      "utilityV2": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.753625
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.72,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.975,
+          "L": 0.4425,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.79
+        }
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.754)",
+      "routingState": {
+        "observations": 16,
+        "avgLatencyMs": 225,
+        "providerFailureRate": 0.125,
+        "groundingSuccessRate": 1
+      }
+    },
+    {
+      "phase": "C_RECOVERY",
+      "step": 20,
+      "queryId": "Q001",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "RULE",
+      "adaptiveV1": "RULE",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": true,
+      "v1VsV2Divergence": true,
+      "utilityV1": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.6767307692307692
+      },
+      "utilityV2": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.6767307692307692
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.94,
+          "L": 0.83,
+          "C": 0.83,
+          "P": 0.78,
+          "G": 1
+        },
+        "HYBRID": {
+          "Q": 0.8400000000000001,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 0.95
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.8246153846153845,
+          "L": 0.43769230769230766,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.66
+        }
+      },
+      "paretoFront": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.677)",
+      "routingState": {
+        "observations": 26,
+        "avgLatencyMs": 176.92307692307693,
+        "providerFailureRate": 0.07692307692307693,
+        "groundingSuccessRate": 1
+      }
+    },
+    {
+      "phase": "C_RECOVERY",
+      "step": 20,
+      "queryId": "Q005",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "HYBRID",
+      "adaptiveV1": "HYBRID",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": true,
+      "v1VsV2Divergence": true,
+      "utilityV1": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7427307692307692
+      },
+      "utilityV2": {
+        "RULE": 0.5,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7427307692307692
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.82,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.9446153846153846,
+          "L": 0.43769230769230766,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.78
+        }
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.743)",
+      "routingState": {
+        "observations": 26,
+        "avgLatencyMs": 176.92307692307693,
+        "providerFailureRate": 0.07692307692307693,
+        "groundingSuccessRate": 1
+      }
+    },
+    {
+      "phase": "C_RECOVERY",
+      "step": 20,
+      "queryId": "Q019",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "LLM_ASSISTED",
+      "adaptiveV1": "LLM_ASSISTED",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": false,
+      "v1VsV2Divergence": false,
+      "utilityV1": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7572307692307693
+      },
+      "utilityV2": {
+        "RULE": 0.47,
+        "HYBRID": 0.661,
+        "LLM_ASSISTED": 0.7572307692307693
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.72,
+          "L": 0.98,
+          "C": 0.98,
+          "P": 0.98,
+          "G": 0.98
+        },
+        "HYBRID": {
+          "Q": 0.98,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 1
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.9846153846153847,
+          "L": 0.43769230769230766,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.79
+        }
+      },
+      "paretoFront": [
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.757)",
+      "routingState": {
+        "observations": 26,
+        "avgLatencyMs": 176.92307692307693,
+        "providerFailureRate": 0.07692307692307693,
+        "groundingSuccessRate": 1
+      }
+    }
+  ],
+  "summary": {
+    "v1RouteChanges": 0,
+    "v2RouteChanges": 0,
+    "v2VsStaticDivergences": 22,
+    "firstDivergence": {
+      "phase": "A_NORMAL",
+      "step": 0,
+      "queryId": "Q001",
+      "eligibleRoutes": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "staticRoute": "RULE",
+      "adaptiveV1": "RULE",
+      "adaptiveV2": "LLM_ASSISTED",
+      "v2VsStaticDivergence": true,
+      "v1VsV2Divergence": true,
+      "utilityV1": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.684
+      },
+      "utilityV2": {
+        "RULE": 0.616,
+        "HYBRID": 0.6065,
+        "LLM_ASSISTED": 0.684
+      },
+      "v2ObjectiveScores": {
+        "RULE": {
+          "Q": 0.94,
+          "L": 0.83,
+          "C": 0.83,
+          "P": 0.78,
+          "G": 1
+        },
+        "HYBRID": {
+          "Q": 0.8400000000000001,
+          "L": 0.72,
+          "C": 0.68,
+          "P": 0.82,
+          "G": 0.95
+        },
+        "LLM_ASSISTED": {
+          "Q": 0.84,
+          "L": 0.42,
+          "C": 0.35,
+          "P": 0.45,
+          "G": 0.66
+        }
+      },
+      "paretoFront": [
+        "RULE",
+        "HYBRID",
+        "LLM_ASSISTED"
+      ],
+      "decisionReason": "v2 selected highest utility among Pareto-eligible routes (0.684)",
+      "routingState": {
+        "observations": 0,
+        "avgLatencyMs": null,
+        "providerFailureRate": 0,
+        "groundingSuccessRate": null
+      }
+    },
+    "recoveryStep": 20,
+    "controlledResult": "v2 diverged from static under controlled operational stress",
+    "limitation": "Stress result is operational routing behavior, not factual accuracy."
+  }
+}

@@ -72,7 +72,7 @@ exports.create = async (user, data, token) => {
       items.map((item) =>
         axios.get(
           `${PRODUCT_SERVICE_URL}/${item.store_id}/products/${item.product_id}`,
-          { timeout: 3000 }, // timeout
+          { timeout: 3000, headers: { Authorization: `Bearer ${token}` } },
         ),
       ),
     );
@@ -139,6 +139,22 @@ exports.getAll = async (store_id) => {
   );
 
   return rows;
+};
+
+exports.getProductSalesAggregate = async (store_id, from, to) => {
+  const conditions = ["o.store_id = ?"];
+  const params = [store_id];
+  if (from) { conditions.push("o.created_at >= ?"); params.push(from); }
+  if (to) { conditions.push("o.created_at < DATE_ADD(?, INTERVAL 1 DAY)"); params.push(to); }
+  const [rows] = await db.query(`SELECT od.product_id, SUM(od.quantity) AS total_quantity, SUM(od.price * od.quantity) AS total_revenue FROM orders o JOIN order_details od ON od.order_id = o.id WHERE ${conditions.join(" AND ")} GROUP BY od.product_id ORDER BY total_quantity DESC`, params);
+  return rows;
+};
+
+exports.getSummaryAggregate = async (store_id) => {
+  const [totals] = await db.query("SELECT COUNT(*) AS total_orders, COALESCE(SUM(total_price), 0) AS total_revenue FROM orders WHERE store_id = ?", [store_id]);
+  const [statuses] = await db.query("SELECT COALESCE(status, 'unknown') AS status, COUNT(*) AS count FROM orders WHERE store_id = ? GROUP BY status", [store_id]);
+  const [daily] = await db.query("SELECT DATE(created_at) AS date, COUNT(*) AS order_count, COALESCE(SUM(total_price), 0) AS revenue FROM orders WHERE store_id = ? GROUP BY DATE(created_at) ORDER BY date DESC", [store_id]);
+  return { total_orders: Number(totals[0].total_orders), total_revenue: Number(totals[0].total_revenue), status_counts: Object.fromEntries(statuses.map((row) => [row.status, Number(row.count)])), daily_revenue: daily.map((row) => ({ date: row.date, order_count: Number(row.order_count), revenue: Number(row.revenue) })) };
 };
 
 // GET ORDER DETAILS

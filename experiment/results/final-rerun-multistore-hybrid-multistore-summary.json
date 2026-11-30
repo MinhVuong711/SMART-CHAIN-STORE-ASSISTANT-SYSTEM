@@ -1,0 +1,33 @@
+{
+  "total": 4,
+  "authorization": {
+    "expectedAllow": 4,
+    "correctlyAllowed": 4,
+    "expectedDeny": 0,
+    "correctlyDenied": 0,
+    "violations": 0,
+    "leakage": 0
+  },
+  "factual": {
+    "correct": 0,
+    "incorrect": 4,
+    "null": 0,
+    "coverage": 1,
+    "accuracy": 0
+  },
+  "routes": {
+    "HYBRID": 4
+  },
+  "latencyAllowed": {
+    "mean": 2143.6898250000004,
+    "p50": 1549.7513,
+    "p95": 2927.7774,
+    "max": 2927.7774
+  },
+  "latencyDenied": {
+    "mean": null,
+    "p50": null,
+    "p95": null
+  },
+  "llmCalls": 4
+}

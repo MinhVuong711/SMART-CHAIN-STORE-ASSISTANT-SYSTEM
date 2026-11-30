@@ -1,0 +1,24 @@
+{
+  "benchmarkValid": "36/36",
+  "rawAnswerCorrect": {
+    "true": 27,
+    "false": 4,
+    "null": 5
+  },
+  "reevaluatedAnswerCorrect": {
+    "true": 27,
+    "false": 4,
+    "null": 5
+  },
+  "evaluableCount": 31,
+  "evaluableAccuracy": 0.8709677419354839,
+  "latencyMs": {
+    "avg": 899.25,
+    "p50": 101,
+    "p95": 4043
+  },
+  "llmCalls": 0,
+  "inputTokens": 0,
+  "outputTokens": 0,
+  "changedByReevaluation": []
+}

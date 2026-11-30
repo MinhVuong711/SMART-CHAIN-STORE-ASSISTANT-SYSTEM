@@ -1,0 +1,10 @@
+actual/predicted,revenue,summary,trend,comparison,top_products,orders,customers,cause_analysis,planning
+revenue,13,0,0,0,0,0,0,0,0
+summary,0,2,0,0,0,0,0,0,0
+trend,5,0,8,0,0,0,0,0,0
+comparison,0,0,0,0,0,0,0,0,0
+top_products,0,0,0,0,13,0,0,0,0
+orders,0,0,0,0,0,13,0,0,0
+customers,0,0,0,0,0,0,13,0,0
+cause_analysis,6,0,0,0,0,5,0,0,0
+planning,0,0,0,0,0,5,0,0,0
