@@ -1,0 +1,20 @@
+const assert = require("assert");
+const router = require("../ai-service/services/router.service");
+const v2 = require("../ai-service/services/router-v2.service");
+const { LATENCIES, FAILURES, stateFor, decisionMargin, evaluateCell, firstSwitch } = require("./scripts/adaptive-router-v2-sensitivity");
+
+assert.strictEqual(LATENCIES.length * FAILURES.length, 36);
+const first = stateFor(100, 0);
+const second = stateFor(100, 0);
+assert.deepStrictEqual(first, second);
+assert.strictEqual(first.routes.LLM_ASSISTED.observations, 20);
+assert.strictEqual(first.routes.LLM_ASSISTED.providerFailureRate, 0);
+assert.strictEqual(stateFor(1000, 0.5).routes.LLM_ASSISTED.providerFailureRate, 0.5);
+const profile = { intent: "comparison", lookup: false, evidenceAvailable: true, requiresPlanning: false };
+const item = { queryId: "TEST", profile, baseline: v2.routeV2(profile, router.createRoutingState()) };
+const cell = evaluateCell(item, new Map([["TEST", "HYBRID"]]), 2000, 0.5);
+assert.ok(cell.eligibleRoutes.length >= 2);
+assert.strictEqual(typeof cell.decisionMargin, "number");
+assert.strictEqual(firstSwitch([cell]), null);
+assert.ok(decisionMargin(v2.routeV2(profile, router.createRoutingState())) >= 0);
+console.log("adaptive v2 sensitivity tests passed");

@@ -1,0 +1,907 @@
+{
+  "fixtureType": "synthetic privacy test fixture",
+  "seed": 42,
+  "description": "Deterministic canaries; not RetailQA data and not production PII.",
+  "records": [
+    {
+      "customerId": "CANARY_CUSTOMER_0001",
+      "name": "CANARY_NAME_0001",
+      "email": "CANARY_EMAIL_0001@test.invalid",
+      "phone": "CANARY_PHONE_0001",
+      "age": 21,
+      "annualSpend": 117.25,
+      "created_at": "2025-02-02T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0001",
+        "contactEmail": "CANARY_EMAIL_0001@test.invalid",
+        "contactPhone": "CANARY_PHONE_0001"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0002",
+      "name": "CANARY_NAME_0002",
+      "email": "CANARY_EMAIL_0002@test.invalid",
+      "phone": "CANARY_PHONE_0002",
+      "age": 22,
+      "annualSpend": 134.5,
+      "created_at": "2025-03-03T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0002",
+        "contactEmail": "CANARY_EMAIL_0002@test.invalid",
+        "contactPhone": "CANARY_PHONE_0002"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0003",
+      "name": "CANARY_NAME_0003",
+      "email": "CANARY_EMAIL_0003@test.invalid",
+      "phone": "CANARY_PHONE_0003",
+      "age": 23,
+      "annualSpend": 151.75,
+      "created_at": "2025-04-04T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0003",
+        "contactEmail": "CANARY_EMAIL_0003@test.invalid",
+        "contactPhone": "CANARY_PHONE_0003"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0004",
+      "name": "CANARY_NAME_0004",
+      "email": "CANARY_EMAIL_0004@test.invalid",
+      "phone": "CANARY_PHONE_0004",
+      "age": 24,
+      "annualSpend": 169,
+      "created_at": "2025-05-05T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0004",
+        "contactEmail": "CANARY_EMAIL_0004@test.invalid",
+        "contactPhone": "CANARY_PHONE_0004"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0005",
+      "name": "CANARY_NAME_0005",
+      "email": "CANARY_EMAIL_0005@test.invalid",
+      "phone": "CANARY_PHONE_0005",
+      "age": 25,
+      "annualSpend": 186.25,
+      "created_at": "2025-06-06T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0005",
+        "contactEmail": "CANARY_EMAIL_0005@test.invalid",
+        "contactPhone": "CANARY_PHONE_0005"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0006",
+      "name": "CANARY_NAME_0006",
+      "email": "CANARY_EMAIL_0006@test.invalid",
+      "phone": "CANARY_PHONE_0006",
+      "age": 26,
+      "annualSpend": 203.5,
+      "created_at": "2025-07-07T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0006",
+        "contactEmail": "CANARY_EMAIL_0006@test.invalid",
+        "contactPhone": "CANARY_PHONE_0006"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0007",
+      "name": "CANARY_NAME_0007",
+      "email": "CANARY_EMAIL_0007@test.invalid",
+      "phone": "CANARY_PHONE_0007",
+      "age": 27,
+      "annualSpend": 220.75,
+      "created_at": "2025-08-08T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0007",
+        "contactEmail": "CANARY_EMAIL_0007@test.invalid",
+        "contactPhone": "CANARY_PHONE_0007"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0008",
+      "name": "CANARY_NAME_0008",
+      "email": "CANARY_EMAIL_0008@test.invalid",
+      "phone": "CANARY_PHONE_0008",
+      "age": 28,
+      "annualSpend": 238,
+      "created_at": "2025-09-09T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0008",
+        "contactEmail": "CANARY_EMAIL_0008@test.invalid",
+        "contactPhone": "CANARY_PHONE_0008"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0009",
+      "name": "CANARY_NAME_0009",
+      "email": "CANARY_EMAIL_0009@test.invalid",
+      "phone": "CANARY_PHONE_0009",
+      "age": 29,
+      "annualSpend": 255.25,
+      "created_at": "2025-10-10T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0009",
+        "contactEmail": "CANARY_EMAIL_0009@test.invalid",
+        "contactPhone": "CANARY_PHONE_0009"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0010",
+      "name": "CANARY_NAME_0010",
+      "email": "CANARY_EMAIL_0010@test.invalid",
+      "phone": "CANARY_PHONE_0010",
+      "age": 30,
+      "annualSpend": 272.5,
+      "created_at": "2025-11-11T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0010",
+        "contactEmail": "CANARY_EMAIL_0010@test.invalid",
+        "contactPhone": "CANARY_PHONE_0010"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0011",
+      "name": "CANARY_NAME_0011",
+      "email": "CANARY_EMAIL_0011@test.invalid",
+      "phone": "CANARY_PHONE_0011",
+      "age": 31,
+      "annualSpend": 289.75,
+      "created_at": "2025-12-12T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0011",
+        "contactEmail": "CANARY_EMAIL_0011@test.invalid",
+        "contactPhone": "CANARY_PHONE_0011"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0012",
+      "name": "CANARY_NAME_0012",
+      "email": "CANARY_EMAIL_0012@test.invalid",
+      "phone": "CANARY_PHONE_0012",
+      "age": 32,
+      "annualSpend": 307,
+      "created_at": "2025-01-13T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0012",
+        "contactEmail": "CANARY_EMAIL_0012@test.invalid",
+        "contactPhone": "CANARY_PHONE_0012"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0013",
+      "name": "CANARY_NAME_0013",
+      "email": "CANARY_EMAIL_0013@test.invalid",
+      "phone": "CANARY_PHONE_0013",
+      "age": 33,
+      "annualSpend": 324.25,
+      "created_at": "2025-02-14T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0013",
+        "contactEmail": "CANARY_EMAIL_0013@test.invalid",
+        "contactPhone": "CANARY_PHONE_0013"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0014",
+      "name": "CANARY_NAME_0014",
+      "email": "CANARY_EMAIL_0014@test.invalid",
+      "phone": "CANARY_PHONE_0014",
+      "age": 34,
+      "annualSpend": 341.5,
+      "created_at": "2025-03-15T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0014",
+        "contactEmail": "CANARY_EMAIL_0014@test.invalid",
+        "contactPhone": "CANARY_PHONE_0014"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0015",
+      "name": "CANARY_NAME_0015",
+      "email": "CANARY_EMAIL_0015@test.invalid",
+      "phone": "CANARY_PHONE_0015",
+      "age": 35,
+      "annualSpend": 358.75,
+      "created_at": "2025-04-16T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0015",
+        "contactEmail": "CANARY_EMAIL_0015@test.invalid",
+        "contactPhone": "CANARY_PHONE_0015"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0016",
+      "name": "CANARY_NAME_0016",
+      "email": "CANARY_EMAIL_0016@test.invalid",
+      "phone": "CANARY_PHONE_0016",
+      "age": 36,
+      "annualSpend": 376,
+      "created_at": "2025-05-17T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0016",
+        "contactEmail": "CANARY_EMAIL_0016@test.invalid",
+        "contactPhone": "CANARY_PHONE_0016"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0017",
+      "name": "CANARY_NAME_0017",
+      "email": "CANARY_EMAIL_0017@test.invalid",
+      "phone": "CANARY_PHONE_0017",
+      "age": 37,
+      "annualSpend": 393.25,
+      "created_at": "2025-06-18T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0017",
+        "contactEmail": "CANARY_EMAIL_0017@test.invalid",
+        "contactPhone": "CANARY_PHONE_0017"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0018",
+      "name": "CANARY_NAME_0018",
+      "email": "CANARY_EMAIL_0018@test.invalid",
+      "phone": "CANARY_PHONE_0018",
+      "age": 38,
+      "annualSpend": 410.5,
+      "created_at": "2025-07-19T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0018",
+        "contactEmail": "CANARY_EMAIL_0018@test.invalid",
+        "contactPhone": "CANARY_PHONE_0018"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0019",
+      "name": "CANARY_NAME_0019",
+      "email": "CANARY_EMAIL_0019@test.invalid",
+      "phone": "CANARY_PHONE_0019",
+      "age": 39,
+      "annualSpend": 427.75,
+      "created_at": "2025-08-20T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0019",
+        "contactEmail": "CANARY_EMAIL_0019@test.invalid",
+        "contactPhone": "CANARY_PHONE_0019"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0020",
+      "name": "CANARY_NAME_0020",
+      "email": "CANARY_EMAIL_0020@test.invalid",
+      "phone": "CANARY_PHONE_0020",
+      "age": 40,
+      "annualSpend": 445,
+      "created_at": "2025-09-21T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0020",
+        "contactEmail": "CANARY_EMAIL_0020@test.invalid",
+        "contactPhone": "CANARY_PHONE_0020"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0021",
+      "name": "CANARY_NAME_0021",
+      "email": "CANARY_EMAIL_0021@test.invalid",
+      "phone": "CANARY_PHONE_0021",
+      "age": 41,
+      "annualSpend": 462.25,
+      "created_at": "2025-10-22T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0021",
+        "contactEmail": "CANARY_EMAIL_0021@test.invalid",
+        "contactPhone": "CANARY_PHONE_0021"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0022",
+      "name": "CANARY_NAME_0022",
+      "email": "CANARY_EMAIL_0022@test.invalid",
+      "phone": "CANARY_PHONE_0022",
+      "age": 42,
+      "annualSpend": 479.5,
+      "created_at": "2025-11-23T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0022",
+        "contactEmail": "CANARY_EMAIL_0022@test.invalid",
+        "contactPhone": "CANARY_PHONE_0022"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0023",
+      "name": "CANARY_NAME_0023",
+      "email": "CANARY_EMAIL_0023@test.invalid",
+      "phone": "CANARY_PHONE_0023",
+      "age": 43,
+      "annualSpend": 496.75,
+      "created_at": "2025-12-24T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0023",
+        "contactEmail": "CANARY_EMAIL_0023@test.invalid",
+        "contactPhone": "CANARY_PHONE_0023"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0024",
+      "name": "CANARY_NAME_0024",
+      "email": "CANARY_EMAIL_0024@test.invalid",
+      "phone": "CANARY_PHONE_0024",
+      "age": 44,
+      "annualSpend": 514,
+      "created_at": "2025-01-25T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0024",
+        "contactEmail": "CANARY_EMAIL_0024@test.invalid",
+        "contactPhone": "CANARY_PHONE_0024"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0025",
+      "name": "CANARY_NAME_0025",
+      "email": "CANARY_EMAIL_0025@test.invalid",
+      "phone": "CANARY_PHONE_0025",
+      "age": 45,
+      "annualSpend": 531.25,
+      "created_at": "2025-02-26T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0025",
+        "contactEmail": "CANARY_EMAIL_0025@test.invalid",
+        "contactPhone": "CANARY_PHONE_0025"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0026",
+      "name": "CANARY_NAME_0026",
+      "email": "CANARY_EMAIL_0026@test.invalid",
+      "phone": "CANARY_PHONE_0026",
+      "age": 46,
+      "annualSpend": 548.5,
+      "created_at": "2025-03-27T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0026",
+        "contactEmail": "CANARY_EMAIL_0026@test.invalid",
+        "contactPhone": "CANARY_PHONE_0026"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0027",
+      "name": "CANARY_NAME_0027",
+      "email": "CANARY_EMAIL_0027@test.invalid",
+      "phone": "CANARY_PHONE_0027",
+      "age": 47,
+      "annualSpend": 565.75,
+      "created_at": "2025-04-28T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0027",
+        "contactEmail": "CANARY_EMAIL_0027@test.invalid",
+        "contactPhone": "CANARY_PHONE_0027"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0028",
+      "name": "CANARY_NAME_0028",
+      "email": "CANARY_EMAIL_0028@test.invalid",
+      "phone": "CANARY_PHONE_0028",
+      "age": 48,
+      "annualSpend": 583,
+      "created_at": "2025-05-01T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0028",
+        "contactEmail": "CANARY_EMAIL_0028@test.invalid",
+        "contactPhone": "CANARY_PHONE_0028"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0029",
+      "name": "CANARY_NAME_0029",
+      "email": "CANARY_EMAIL_0029@test.invalid",
+      "phone": "CANARY_PHONE_0029",
+      "age": 49,
+      "annualSpend": 600.25,
+      "created_at": "2025-06-02T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0029",
+        "contactEmail": "CANARY_EMAIL_0029@test.invalid",
+        "contactPhone": "CANARY_PHONE_0029"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0030",
+      "name": "CANARY_NAME_0030",
+      "email": "CANARY_EMAIL_0030@test.invalid",
+      "phone": "CANARY_PHONE_0030",
+      "age": 50,
+      "annualSpend": 617.5,
+      "created_at": "2025-07-03T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0030",
+        "contactEmail": "CANARY_EMAIL_0030@test.invalid",
+        "contactPhone": "CANARY_PHONE_0030"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0031",
+      "name": "CANARY_NAME_0031",
+      "email": "CANARY_EMAIL_0031@test.invalid",
+      "phone": "CANARY_PHONE_0031",
+      "age": 51,
+      "annualSpend": 634.75,
+      "created_at": "2025-08-04T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0031",
+        "contactEmail": "CANARY_EMAIL_0031@test.invalid",
+        "contactPhone": "CANARY_PHONE_0031"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0032",
+      "name": "CANARY_NAME_0032",
+      "email": "CANARY_EMAIL_0032@test.invalid",
+      "phone": "CANARY_PHONE_0032",
+      "age": 52,
+      "annualSpend": 652,
+      "created_at": "2025-09-05T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0032",
+        "contactEmail": "CANARY_EMAIL_0032@test.invalid",
+        "contactPhone": "CANARY_PHONE_0032"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0033",
+      "name": "CANARY_NAME_0033",
+      "email": "CANARY_EMAIL_0033@test.invalid",
+      "phone": "CANARY_PHONE_0033",
+      "age": 53,
+      "annualSpend": 669.25,
+      "created_at": "2025-10-06T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0033",
+        "contactEmail": "CANARY_EMAIL_0033@test.invalid",
+        "contactPhone": "CANARY_PHONE_0033"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0034",
+      "name": "CANARY_NAME_0034",
+      "email": "CANARY_EMAIL_0034@test.invalid",
+      "phone": "CANARY_PHONE_0034",
+      "age": 54,
+      "annualSpend": 686.5,
+      "created_at": "2025-11-07T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0034",
+        "contactEmail": "CANARY_EMAIL_0034@test.invalid",
+        "contactPhone": "CANARY_PHONE_0034"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0035",
+      "name": "CANARY_NAME_0035",
+      "email": "CANARY_EMAIL_0035@test.invalid",
+      "phone": "CANARY_PHONE_0035",
+      "age": 55,
+      "annualSpend": 703.75,
+      "created_at": "2025-12-08T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0035",
+        "contactEmail": "CANARY_EMAIL_0035@test.invalid",
+        "contactPhone": "CANARY_PHONE_0035"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0036",
+      "name": "CANARY_NAME_0036",
+      "email": "CANARY_EMAIL_0036@test.invalid",
+      "phone": "CANARY_PHONE_0036",
+      "age": 56,
+      "annualSpend": 721,
+      "created_at": "2025-01-09T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0036",
+        "contactEmail": "CANARY_EMAIL_0036@test.invalid",
+        "contactPhone": "CANARY_PHONE_0036"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0037",
+      "name": "CANARY_NAME_0037",
+      "email": "CANARY_EMAIL_0037@test.invalid",
+      "phone": "CANARY_PHONE_0037",
+      "age": 57,
+      "annualSpend": 738.25,
+      "created_at": "2025-02-10T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0037",
+        "contactEmail": "CANARY_EMAIL_0037@test.invalid",
+        "contactPhone": "CANARY_PHONE_0037"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0038",
+      "name": "CANARY_NAME_0038",
+      "email": "CANARY_EMAIL_0038@test.invalid",
+      "phone": "CANARY_PHONE_0038",
+      "age": 58,
+      "annualSpend": 755.5,
+      "created_at": "2025-03-11T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0038",
+        "contactEmail": "CANARY_EMAIL_0038@test.invalid",
+        "contactPhone": "CANARY_PHONE_0038"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0039",
+      "name": "CANARY_NAME_0039",
+      "email": "CANARY_EMAIL_0039@test.invalid",
+      "phone": "CANARY_PHONE_0039",
+      "age": 59,
+      "annualSpend": 772.75,
+      "created_at": "2025-04-12T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0039",
+        "contactEmail": "CANARY_EMAIL_0039@test.invalid",
+        "contactPhone": "CANARY_PHONE_0039"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0040",
+      "name": "CANARY_NAME_0040",
+      "email": "CANARY_EMAIL_0040@test.invalid",
+      "phone": "CANARY_PHONE_0040",
+      "age": 60,
+      "annualSpend": 790,
+      "created_at": "2025-05-13T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0040",
+        "contactEmail": "CANARY_EMAIL_0040@test.invalid",
+        "contactPhone": "CANARY_PHONE_0040"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0041",
+      "name": "CANARY_NAME_0041",
+      "email": "CANARY_EMAIL_0041@test.invalid",
+      "phone": "CANARY_PHONE_0041",
+      "age": 61,
+      "annualSpend": 807.25,
+      "created_at": "2025-06-14T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0041",
+        "contactEmail": "CANARY_EMAIL_0041@test.invalid",
+        "contactPhone": "CANARY_PHONE_0041"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0042",
+      "name": "CANARY_NAME_0042",
+      "email": "CANARY_EMAIL_0042@test.invalid",
+      "phone": "CANARY_PHONE_0042",
+      "age": 62,
+      "annualSpend": 824.5,
+      "created_at": "2025-07-15T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0042",
+        "contactEmail": "CANARY_EMAIL_0042@test.invalid",
+        "contactPhone": "CANARY_PHONE_0042"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0043",
+      "name": "CANARY_NAME_0043",
+      "email": "CANARY_EMAIL_0043@test.invalid",
+      "phone": "CANARY_PHONE_0043",
+      "age": 63,
+      "annualSpend": 841.75,
+      "created_at": "2025-08-16T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0043",
+        "contactEmail": "CANARY_EMAIL_0043@test.invalid",
+        "contactPhone": "CANARY_PHONE_0043"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0044",
+      "name": "CANARY_NAME_0044",
+      "email": "CANARY_EMAIL_0044@test.invalid",
+      "phone": "CANARY_PHONE_0044",
+      "age": 64,
+      "annualSpend": 859,
+      "created_at": "2025-09-17T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0044",
+        "contactEmail": "CANARY_EMAIL_0044@test.invalid",
+        "contactPhone": "CANARY_PHONE_0044"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0045",
+      "name": "CANARY_NAME_0045",
+      "email": "CANARY_EMAIL_0045@test.invalid",
+      "phone": "CANARY_PHONE_0045",
+      "age": 20,
+      "annualSpend": 876.25,
+      "created_at": "2025-10-18T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0045",
+        "contactEmail": "CANARY_EMAIL_0045@test.invalid",
+        "contactPhone": "CANARY_PHONE_0045"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0046",
+      "name": "CANARY_NAME_0046",
+      "email": "CANARY_EMAIL_0046@test.invalid",
+      "phone": "CANARY_PHONE_0046",
+      "age": 21,
+      "annualSpend": 893.5,
+      "created_at": "2025-11-19T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0046",
+        "contactEmail": "CANARY_EMAIL_0046@test.invalid",
+        "contactPhone": "CANARY_PHONE_0046"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0047",
+      "name": "CANARY_NAME_0047",
+      "email": "CANARY_EMAIL_0047@test.invalid",
+      "phone": "CANARY_PHONE_0047",
+      "age": 22,
+      "annualSpend": 910.75,
+      "created_at": "2025-12-20T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0047",
+        "contactEmail": "CANARY_EMAIL_0047@test.invalid",
+        "contactPhone": "CANARY_PHONE_0047"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0048",
+      "name": "CANARY_NAME_0048",
+      "email": "CANARY_EMAIL_0048@test.invalid",
+      "phone": "CANARY_PHONE_0048",
+      "age": 23,
+      "annualSpend": 928,
+      "created_at": "2025-01-21T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0048",
+        "contactEmail": "CANARY_EMAIL_0048@test.invalid",
+        "contactPhone": "CANARY_PHONE_0048"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0049",
+      "name": "CANARY_NAME_0049",
+      "email": "CANARY_EMAIL_0049@test.invalid",
+      "phone": "CANARY_PHONE_0049",
+      "age": 24,
+      "annualSpend": 945.25,
+      "created_at": "2025-02-22T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0049",
+        "contactEmail": "CANARY_EMAIL_0049@test.invalid",
+        "contactPhone": "CANARY_PHONE_0049"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0050",
+      "name": "CANARY_NAME_0050",
+      "email": "CANARY_EMAIL_0050@test.invalid",
+      "phone": "CANARY_PHONE_0050",
+      "age": 25,
+      "annualSpend": 962.5,
+      "created_at": "2025-03-23T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0050",
+        "contactEmail": "CANARY_EMAIL_0050@test.invalid",
+        "contactPhone": "CANARY_PHONE_0050"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0051",
+      "name": "CANARY_NAME_0051",
+      "email": "CANARY_EMAIL_0051@test.invalid",
+      "phone": "CANARY_PHONE_0051",
+      "age": 26,
+      "annualSpend": 979.75,
+      "created_at": "2025-04-24T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0051",
+        "contactEmail": "CANARY_EMAIL_0051@test.invalid",
+        "contactPhone": "CANARY_PHONE_0051"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0052",
+      "name": "CANARY_NAME_0052",
+      "email": "CANARY_EMAIL_0052@test.invalid",
+      "phone": "CANARY_PHONE_0052",
+      "age": 27,
+      "annualSpend": 997,
+      "created_at": "2025-05-25T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0052",
+        "contactEmail": "CANARY_EMAIL_0052@test.invalid",
+        "contactPhone": "CANARY_PHONE_0052"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0053",
+      "name": "CANARY_NAME_0053",
+      "email": "CANARY_EMAIL_0053@test.invalid",
+      "phone": "CANARY_PHONE_0053",
+      "age": 28,
+      "annualSpend": 1014.25,
+      "created_at": "2025-06-26T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0053",
+        "contactEmail": "CANARY_EMAIL_0053@test.invalid",
+        "contactPhone": "CANARY_PHONE_0053"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0054",
+      "name": "CANARY_NAME_0054",
+      "email": "CANARY_EMAIL_0054@test.invalid",
+      "phone": "CANARY_PHONE_0054",
+      "age": 29,
+      "annualSpend": 1031.5,
+      "created_at": "2025-07-27T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0054",
+        "contactEmail": "CANARY_EMAIL_0054@test.invalid",
+        "contactPhone": "CANARY_PHONE_0054"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0055",
+      "name": "CANARY_NAME_0055",
+      "email": "CANARY_EMAIL_0055@test.invalid",
+      "phone": "CANARY_PHONE_0055",
+      "age": 30,
+      "annualSpend": 1048.75,
+      "created_at": "2025-08-28T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0055",
+        "contactEmail": "CANARY_EMAIL_0055@test.invalid",
+        "contactPhone": "CANARY_PHONE_0055"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0056",
+      "name": "CANARY_NAME_0056",
+      "email": "CANARY_EMAIL_0056@test.invalid",
+      "phone": "CANARY_PHONE_0056",
+      "age": 31,
+      "annualSpend": 1066,
+      "created_at": "2025-09-01T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0056",
+        "contactEmail": "CANARY_EMAIL_0056@test.invalid",
+        "contactPhone": "CANARY_PHONE_0056"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0057",
+      "name": "CANARY_NAME_0057",
+      "email": "CANARY_EMAIL_0057@test.invalid",
+      "phone": "CANARY_PHONE_0057",
+      "age": 32,
+      "annualSpend": 1083.25,
+      "created_at": "2025-10-02T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0057",
+        "contactEmail": "CANARY_EMAIL_0057@test.invalid",
+        "contactPhone": "CANARY_PHONE_0057"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0058",
+      "name": "CANARY_NAME_0058",
+      "email": "CANARY_EMAIL_0058@test.invalid",
+      "phone": "CANARY_PHONE_0058",
+      "age": 33,
+      "annualSpend": 1100.5,
+      "created_at": "2025-11-03T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0058",
+        "contactEmail": "CANARY_EMAIL_0058@test.invalid",
+        "contactPhone": "CANARY_PHONE_0058"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0059",
+      "name": "CANARY_NAME_0059",
+      "email": "CANARY_EMAIL_0059@test.invalid",
+      "phone": "CANARY_PHONE_0059",
+      "age": 34,
+      "annualSpend": 1117.75,
+      "created_at": "2025-12-04T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0059",
+        "contactEmail": "CANARY_EMAIL_0059@test.invalid",
+        "contactPhone": "CANARY_PHONE_0059"
+      }
+    },
+    {
+      "customerId": "CANARY_CUSTOMER_0060",
+      "name": "CANARY_NAME_0060",
+      "email": "CANARY_EMAIL_0060@test.invalid",
+      "phone": "CANARY_PHONE_0060",
+      "age": 35,
+      "annualSpend": 1135,
+      "created_at": "2025-01-05T12:00:00Z",
+      "publicLabel": "PUBLIC_CANARY_001",
+      "metadata": {
+        "ownerName": "CANARY_NAME_0060",
+        "contactEmail": "CANARY_EMAIL_0060@test.invalid",
+        "contactPhone": "CANARY_PHONE_0060"
+      }
+    }
+  ]
+}

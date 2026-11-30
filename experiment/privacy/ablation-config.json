@@ -1,0 +1,35 @@
+{
+  "description": "Offline privacy/ablation configurations; only FULL_MASKING and NO_MASKING are executed in H7 offline.",
+  "variants": {
+    "FULL_MASKING": {
+      "masking": true,
+      "reanchoring": true,
+      "router": "adaptive",
+      "status": "offline_only"
+    },
+    "NO_MASKING": {
+      "masking": false,
+      "reanchoring": true,
+      "router": "adaptive",
+      "status": "offline_only"
+    },
+    "NO_REANCHORING": {
+      "masking": true,
+      "reanchoring": false,
+      "router": "adaptive",
+      "status": "prepared_not_run"
+    },
+    "STATIC_ROUTER": {
+      "masking": true,
+      "reanchoring": true,
+      "router": "static",
+      "status": "existing_static_baseline; not rerun"
+    },
+    "LLM_ONLY": {
+      "masking": true,
+      "reanchoring": true,
+      "router": "llm_only",
+      "status": "prepared_not_run"
+    }
+  }
+}
