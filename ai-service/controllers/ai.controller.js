@@ -22,6 +22,11 @@ exports.experimentHealth = (req, res) => {
 };
 
 exports.ask = async (req, res) => {
+  const abortController = new AbortController();
+  res.on("close", () => {
+    if (!res.writableEnded) abortController.abort();
+  });
+
   try {
     if (!req.user) {
       return res.status(401).json({ error: "Unauthorized" });
@@ -52,10 +57,12 @@ exports.ask = async (req, res) => {
       store_id: parsedStoreId,
       user: req.user,
       token,
+      signal: abortController.signal,
     });
 
     res.json({ answer });
   } catch (err) {
+    if (abortController.signal.aborted) return;
     console.error("AI error:", err.message);
     res.status(500).json({ error: err.message || "AI service error" });
   }

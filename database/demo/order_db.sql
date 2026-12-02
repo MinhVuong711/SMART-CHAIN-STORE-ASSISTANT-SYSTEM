@@ -3,14 +3,33 @@ USE order_db;
 
 CREATE TABLE IF NOT EXISTS orders (
   id INT NOT NULL AUTO_INCREMENT,
-  created_by INT NULL,
+  created_by INT NOT NULL,
   customer_id INT NULL,
   store_id INT NOT NULL,
   total_price DECIMAL(15,2) NOT NULL DEFAULT 0.00,
   status VARCHAR(50) NOT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (id)
+  completed_by INT NULL,
+  completed_at DATETIME NULL,
+  PRIMARY KEY (id),
+  KEY idx_orders_employee_completion (store_id, status, completed_at, completed_by)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+SET @has_orders_created_at = (
+  SELECT COUNT(*)
+  FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'orders'
+    AND COLUMN_NAME = 'created_at'
+);
+SET @add_orders_created_at = IF(
+  @has_orders_created_at = 0,
+  'ALTER TABLE orders ADD COLUMN created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+  'SELECT 1'
+);
+PREPARE add_orders_created_at FROM @add_orders_created_at;
+EXECUTE add_orders_created_at;
+DEALLOCATE PREPARE add_orders_created_at;
 
 CREATE TABLE IF NOT EXISTS order_details (
   order_id INT NOT NULL,
@@ -22,13 +41,13 @@ CREATE TABLE IF NOT EXISTS order_details (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 INSERT INTO orders (id, created_by, customer_id, store_id, total_price, status, created_at) VALUES
-  (9001, NULL, 101, 1, 25.00, 'completed', '2026-01-05 10:00:00'),
-  (9002, NULL, 102, 1, 15.40, 'completed', '2026-01-06 11:30:00'),
-  (9003, NULL, 201, 2, 12.20, 'completed', '2026-01-07 09:15:00'),
-  (9004, NULL, 301, 3, 16.10, 'completed', '2026-01-08 14:20:00'),
-  (9005, NULL, 401, 4, 14.80, 'completed', '2026-01-09 16:45:00'),
-  (9006, NULL, 501, 5, 19.20, 'completed', '2026-01-10 12:00:00'),
-  (9007, NULL, 601, 6, 25.00, 'completed', '2026-01-11 13:10:00')
+  (9001, 1, 101, 1, 25.00, 'completed', '2026-01-05 10:00:00'),
+  (9002, 1, 102, 1, 15.40, 'completed', '2026-01-06 11:30:00'),
+  (9003, 1, 201, 2, 12.20, 'completed', '2026-01-07 09:15:00'),
+  (9004, 1, 301, 3, 16.10, 'completed', '2026-01-08 14:20:00'),
+  (9005, 1, 401, 4, 14.80, 'completed', '2026-01-09 16:45:00'),
+  (9006, 1, 501, 5, 19.20, 'completed', '2026-01-10 12:00:00'),
+  (9007, 1, 601, 6, 25.00, 'completed', '2026-01-11 13:10:00')
 ON DUPLICATE KEY UPDATE total_price=VALUES(total_price), status=VALUES(status), created_at=VALUES(created_at);
 
 INSERT INTO order_details (order_id, product_id, price, quantity) VALUES

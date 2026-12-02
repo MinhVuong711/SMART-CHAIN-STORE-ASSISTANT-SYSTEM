@@ -28,4 +28,25 @@ router.get("/me", verifyToken, (req, res) => {
   });
 });
 
+router.get(
+  "/staff-counts",
+  verifyToken,
+  checkRole(["admin"]),
+  authController.getStaffCounts,
+);
+
+router.get(
+  "/stores/:store_id/staff",
+  verifyToken,
+  checkRole(["admin"]),
+  authController.getStoreStaff,
+);
+
+router.get(
+  "/stores/:store_id/order-creators",
+  verifyToken,
+  checkRole(["admin", "staff"]),
+  authController.getStoreOrderCreators,
+);
+
 module.exports = router;

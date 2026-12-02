@@ -4,6 +4,12 @@ const CUSTOMER_SERVICE_URL = process.env.CUSTOMER_SERVICE_URL;
 const db = require("../db");
 const axios = require("axios");
 
+function orderError(message, statusCode) {
+  const error = new Error(message);
+  error.statusCode = statusCode;
+  return error;
+}
+
 // CREATE
 exports.create = async (user, data, token) => {
   const { items, customer_id } = data;
@@ -88,17 +94,20 @@ exports.create = async (user, data, token) => {
     total += price * items[i].quantity;
 
     productList.push({
-      product_id: items[i].product_id,
+      product_id: Number(items[i].product_id),
       price,
-      quantity: items[i].quantity,
+      quantity: Number(items[i].quantity),
     });
   }
 
   // TRANSACTION START
   const conn = await db.getConnection();
+  const reservedStock = [];
+  let transactionStarted = false;
 
   try {
     await conn.beginTransaction();
+    transactionStarted = true;
 
     // INSERT ORDER
     const [orderResult] = await conn.query(
@@ -116,7 +125,46 @@ exports.create = async (user, data, token) => {
       );
     }
 
+    const reservationQuantities = new Map();
+    for (const item of productList) {
+      reservationQuantities.set(
+        item.product_id,
+        (reservationQuantities.get(item.product_id) || 0) + item.quantity,
+      );
+    }
+
+    for (const [productId, quantity] of reservationQuantities) {
+      try {
+        await axios.patch(
+          `${PRODUCT_SERVICE_URL}/${firstStore}/products/${productId}/stock`,
+          { delta: -quantity },
+          {
+            timeout: 3000,
+            headers: { Authorization: `Bearer ${token}` },
+          },
+        );
+        reservedStock.push({ productId, quantity });
+      } catch (error) {
+        const statusCode = error.response?.status;
+        const message = error.response?.data?.error;
+        if (statusCode === 409) {
+          throw orderError(message || "Không đủ tồn kho để tạo đơn hàng.", 409);
+        }
+        if (statusCode === 404) {
+          throw orderError("Sản phẩm không còn tồn tại.", 404);
+        }
+        if (statusCode === 400) {
+          throw orderError(message || "Thông tin tồn kho không hợp lệ.", 400);
+        }
+        if (statusCode === 403) {
+          throw orderError("Không có quyền cập nhật tồn kho của cửa hàng này.", 403);
+        }
+        throw orderError("Không thể kết nối dịch vụ tồn kho; đơn hàng chưa được tạo.", 502);
+      }
+    }
+
     await conn.commit();
+    transactionStarted = false;
 
     return {
       message: "Order created",
@@ -124,19 +172,114 @@ exports.create = async (user, data, token) => {
       total,
     };
   } catch (err) {
-    await conn.rollback(); // rollback nếu lỗi
+    let rollbackError = null;
+    if (transactionStarted) {
+      try {
+        await conn.rollback();
+        transactionStarted = false;
+      } catch (error) {
+        rollbackError = error;
+        console.error("Failed to roll back order transaction:", error);
+      }
+    }
+
+    const compensationErrors = [];
+    for (let index = reservedStock.length - 1; index >= 0; index -= 1) {
+      const reservation = reservedStock[index];
+      try {
+        await axios.patch(
+          `${PRODUCT_SERVICE_URL}/${firstStore}/products/${reservation.productId}/stock`,
+          { delta: reservation.quantity },
+          {
+            timeout: 3000,
+            headers: { Authorization: `Bearer ${token}` },
+          },
+        );
+      } catch (error) {
+        compensationErrors.push(error);
+        console.error(
+          `Failed to restore stock for product ${reservation.productId}:`,
+          error,
+        );
+      }
+    }
+
+    if (rollbackError || compensationErrors.length > 0) {
+      throw orderError(
+        "Đơn hàng chưa được xác nhận và không thể hoàn tác đầy đủ tồn kho. Vui lòng liên hệ quản trị viên.",
+        500,
+      );
+    }
     throw err;
   } finally {
-    conn.release(); // trả connection về pool
+    conn.release();
+  }
+};
+
+exports.completeOrder = async (orderId, user) => {
+  const connection = await db.getConnection();
+  let transactionStarted = false;
+
+  try {
+    await connection.beginTransaction();
+    transactionStarted = true;
+    const [orders] = await connection.query(
+      "SELECT id, store_id, status, completed_by, completed_at FROM orders WHERE id = ? FOR UPDATE",
+      [orderId],
+    );
+
+    if (orders.length === 0) {
+      throw orderError("Order not found", 404);
+    }
+
+    const order = orders[0];
+    if (user.role !== "admin" && Number(order.store_id) !== Number(user.store_id)) {
+      throw orderError("Forbidden", 403);
+    }
+
+    if (String(order.status).toLowerCase() === "completed") {
+      await connection.commit();
+      transactionStarted = false;
+      return { ...order, already_completed: true };
+    }
+
+    if (String(order.status).toLowerCase() !== "pending") {
+      throw orderError("Only pending orders can be completed", 409);
+    }
+
+    const [updateResult] = await connection.query(
+      "UPDATE orders SET status = 'completed', completed_by = ?, completed_at = NOW() WHERE id = ? AND LOWER(status) = 'pending'",
+      [user.id, orderId],
+    );
+    if (updateResult.affectedRows !== 1) {
+      throw orderError("Order is no longer pending", 409);
+    }
+    const [updatedOrders] = await connection.query(
+      "SELECT id, store_id, status, completed_by, completed_at FROM orders WHERE id = ?",
+      [orderId],
+    );
+    await connection.commit();
+    transactionStarted = false;
+    return updatedOrders[0];
+  } catch (error) {
+    if (transactionStarted) await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
   }
 };
 
 // GET ALL (MULTI-STORE)
-exports.getAll = async (store_id) => {
-  const [rows] = await db.query(
-    "SELECT * FROM orders WHERE store_id=? ORDER BY id DESC",
-    [store_id],
-  );
+exports.getAll = async (store_id, limit = null) => {
+  const [rows] = limit === null
+    ? await db.query(
+      "SELECT * FROM orders WHERE store_id=? ORDER BY id DESC",
+      [store_id],
+    )
+    : await db.query(
+      "SELECT * FROM orders WHERE store_id=? ORDER BY created_at DESC, id DESC LIMIT ?",
+      [store_id, limit],
+    );
 
   return rows;
 };
@@ -150,11 +293,111 @@ exports.getProductSalesAggregate = async (store_id, from, to) => {
   return rows;
 };
 
-exports.getSummaryAggregate = async (store_id) => {
-  const [totals] = await db.query("SELECT COUNT(*) AS total_orders, COALESCE(SUM(total_price), 0) AS total_revenue FROM orders WHERE store_id = ?", [store_id]);
-  const [statuses] = await db.query("SELECT COALESCE(status, 'unknown') AS status, COUNT(*) AS count FROM orders WHERE store_id = ? GROUP BY status", [store_id]);
-  const [daily] = await db.query("SELECT DATE(created_at) AS date, COUNT(*) AS order_count, COALESCE(SUM(total_price), 0) AS revenue FROM orders WHERE store_id = ? GROUP BY DATE(created_at) ORDER BY date DESC", [store_id]);
-  return { total_orders: Number(totals[0].total_orders), total_revenue: Number(totals[0].total_revenue), status_counts: Object.fromEntries(statuses.map((row) => [row.status, Number(row.count)])), daily_revenue: daily.map((row) => ({ date: row.date, order_count: Number(row.order_count), revenue: Number(row.revenue) })) };
+exports.getSummaryAggregate = async (storeId, { from, to, today, yesterday } = {}) => {
+  const conditions = ["store_id = ?"];
+  const params = [storeId];
+  if (from) {
+    conditions.push("created_at >= ?");
+    params.push(`${from} 00:00:00`);
+  }
+  if (to) {
+    conditions.push("created_at < DATE_ADD(?, INTERVAL 1 DAY)");
+    params.push(`${to} 00:00:00`);
+  }
+  const where = `WHERE ${conditions.join(" AND ")}`;
+  const [totals] = await db.query(
+    `SELECT COUNT(*) AS total_orders, COALESCE(SUM(total_price), 0) AS total_revenue FROM orders ${where}`,
+    params,
+  );
+  const [statuses] = await db.query(
+    `SELECT COALESCE(status, 'unknown') AS status, COUNT(*) AS count FROM orders ${where} GROUP BY status`,
+    params,
+  );
+  const [daily] = await db.query(
+    `SELECT DATE(created_at) AS date, COUNT(*) AS order_count, COALESCE(SUM(total_price), 0) AS revenue FROM orders ${where} GROUP BY DATE(created_at) ORDER BY date DESC`,
+    params,
+  );
+  let todayOrders = 0;
+  let todayRevenue = 0;
+  let yesterdayOrders = 0;
+  let yesterdayRevenue = 0;
+  if (today) {
+    const [todayRows] = await db.query(
+      "SELECT COUNT(*) AS order_count, COALESCE(SUM(total_price), 0) AS revenue FROM orders WHERE store_id = ? AND created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)",
+      [storeId, `${today} 00:00:00`, `${today} 00:00:00`],
+    );
+    todayOrders = Number(todayRows[0].order_count);
+    todayRevenue = Number(todayRows[0].revenue);
+  }
+  if (yesterday) {
+    const [yesterdayRows] = await db.query(
+      "SELECT COUNT(*) AS order_count, COALESCE(SUM(total_price), 0) AS revenue FROM orders WHERE store_id = ? AND created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)",
+      [storeId, `${yesterday} 00:00:00`, `${yesterday} 00:00:00`],
+    );
+    yesterdayOrders = Number(yesterdayRows[0].order_count);
+    yesterdayRevenue = Number(yesterdayRows[0].revenue);
+  }
+  return {
+    total_orders: Number(totals[0].total_orders),
+    total_revenue: Number(totals[0].total_revenue),
+    today_orders: todayOrders,
+    today_revenue: todayRevenue,
+    yesterday_orders: yesterdayOrders,
+    yesterday_revenue: yesterdayRevenue,
+    status_counts: Object.fromEntries(statuses.map((row) => [row.status, Number(row.count)])),
+    daily_revenue: daily.map((row) => ({
+      date: row.date,
+      order_count: Number(row.order_count),
+      revenue: Number(row.revenue),
+    })),
+  };
+};
+
+exports.getTopCustomersAggregate = async (storeId, from, to) => {
+  const conditions = ["store_id = ?", "status = 'completed'", "customer_id IS NOT NULL"];
+  const params = [storeId];
+  if (from) {
+    conditions.push("completed_at >= ?");
+    params.push(`${from} 00:00:00`);
+  }
+  if (to) {
+    conditions.push("completed_at < DATE_ADD(?, INTERVAL 1 DAY)");
+    params.push(`${to} 00:00:00`);
+  }
+  const [rows] = await db.query(
+    `SELECT customer_id, COUNT(*) AS completed_orders, COALESCE(SUM(total_price), 0) AS total_spent FROM orders WHERE ${conditions.join(" AND ")} GROUP BY customer_id ORDER BY total_spent DESC, completed_orders DESC, customer_id ASC LIMIT 3`,
+    params,
+  );
+  return rows.map((row) => ({
+    customer_id: Number(row.customer_id),
+    completed_orders: Number(row.completed_orders),
+    total_spent: Number(row.total_spent),
+  }));
+};
+
+exports.getEmployeeCompletions = async (storeId, month) => {
+  const conditions = [
+    "store_id = ?",
+    "status = 'completed'",
+    "completed_by IS NOT NULL",
+  ];
+  const params = [storeId];
+  if (month) {
+    const monthStart = `${month}-01 00:00:00`;
+    conditions.push(
+      "completed_at >= ?",
+      "completed_at < DATE_ADD(?, INTERVAL 1 MONTH)",
+    );
+    params.push(monthStart, monthStart);
+  }
+  const [rows] = await db.query(
+    `SELECT completed_by, COUNT(*) AS completed_orders FROM orders WHERE ${conditions.join(" AND ")} GROUP BY completed_by ORDER BY completed_orders DESC, completed_by ASC`,
+    params,
+  );
+  return rows.map((row) => ({
+    employee_id: Number(row.completed_by),
+    completed_orders: Number(row.completed_orders),
+  }));
 };
 
 // GET ORDER DETAILS

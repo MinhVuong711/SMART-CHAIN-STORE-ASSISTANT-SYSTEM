@@ -44,7 +44,9 @@ function schemaFor(claimableMetrics = [], upperCase = false) {
           properties: {
             type: { type: type("string"), enum: CLAIM_TYPES },
             metric: { type: type("string"), enum: claimableMetrics.length ? claimableMetrics : ["__none__"] },
-            value: { type: type("string") },
+            value: upperCase
+              ? { type: type("string") }
+              : { anyOf: [{ type: type("string") }, { type: type("number") }] },
           },
           required: ["type", "metric", "value"],
         },

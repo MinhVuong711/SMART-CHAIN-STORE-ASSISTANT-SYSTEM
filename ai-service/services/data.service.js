@@ -43,94 +43,101 @@ function toEvidenceBundle(source, period, filters, payload) {
 
 exports.toEvidenceBundle = toEvidenceBundle;
 
-exports.getEvidence = async (intent, store_id, token) => {
+exports.getEvidence = async (intent, store_id, token, signal) => {
   let payload;
-  if (intent === "revenue") payload = await exports.getRevenue(store_id, token);
-  else if (intent === "revenue_daily") payload = await exports.getDailyRevenue(store_id, token);
-  else if (intent === "top_products") payload = await exports.getTopProducts(store_id, token);
-  else if (intent === "orders") payload = await exports.getOrders(store_id, token);
-  else if (intent === "customers") payload = await exports.getCustomers(store_id, token);
-  else payload = await exports.getSummary(store_id, token);
+  if (intent === "revenue") payload = await exports.getRevenue(store_id, token, signal);
+  else if (intent === "revenue_daily") payload = await exports.getDailyRevenue(store_id, token, signal);
+  else if (intent === "top_products") payload = await exports.getTopProducts(store_id, token, signal);
+  else if (intent === "orders") payload = await exports.getOrders(store_id, token, signal);
+  else if (intent === "customers") payload = await exports.getCustomers(store_id, token, signal);
+  else payload = await exports.getSummary(store_id, token, signal);
   return toEvidenceBundle(intent === "orders" || intent === "customers" ? intent : "analytics", "current", { store_id }, payload);
 };
 
 // Lấy summary từ analytics service
-exports.getSummary = async (store_id, token) => {
+exports.getSummary = async (store_id, token, signal) => {
   const res = await axios.get(
     `${ANALYTICS_SERVICE_URL}/analytics/summary?store_id=${store_id}`,
     {
       headers: { Authorization: `Bearer ${token}` },
       timeout: 15000,
+      signal,
     },
   );
   return res.data;
 };
 
 // Lấy doanh thu
-exports.getRevenue = async (store_id, token) => {
+exports.getRevenue = async (store_id, token, signal) => {
   const res = await axios.get(
     `${ANALYTICS_SERVICE_URL}/analytics/revenue?store_id=${store_id}`,
     {
       headers: { Authorization: `Bearer ${token}` },
       timeout: 5000,
+      signal,
     },
   );
   return res.data;
 };
 
 // Lấy doanh thu theo ngày
-exports.getDailyRevenue = async (store_id, token) => {
+exports.getDailyRevenue = async (store_id, token, signal) => {
   const res = await axios.get(
     `${ANALYTICS_SERVICE_URL}/analytics/revenue/daily?store_id=${store_id}`,
     {
       headers: { Authorization: `Bearer ${token}` },
       timeout: 5000,
+      signal,
     },
   );
   return res.data;
 };
 
 // Lấy top sản phẩm
-exports.getTopProducts = async (store_id, token) => {
+exports.getTopProducts = async (store_id, token, signal) => {
   const res = await axios.get(
     `${ANALYTICS_SERVICE_URL}/analytics/top-products?store_id=${store_id}&limit=5`,
     {
       headers: { Authorization: `Bearer ${token}` },
       timeout: 5000,
+      signal,
     },
   );
   return res.data;
 };
 
 // Lấy danh sách orders
-exports.getOrders = async (store_id, token) => {
+exports.getOrders = async (store_id, token, signal) => {
   const res = await axios.get(
     `${ORDER_SERVICE_URL}/orders?store_id=${store_id}`,
     {
       headers: { Authorization: `Bearer ${token}` },
       timeout: 5000,
+      signal,
     },
   );
   return res.data;
 };
 
 // Lấy danh sách customers
-exports.getCustomers = async (store_id, token) => {
+exports.getCustomers = async (store_id, token, signal) => {
   const res = await axios.get(
     `${CUSTOMER_SERVICE_URL}/customers?store_id=${store_id}`,
     {
       headers: { Authorization: `Bearer ${token}` },
       timeout: 5000,
+      signal,
     },
   );
   return res.data;
 };
 
 // Lấy danh sách products
-exports.getProducts = async (store_id, token) => {
+exports.getProducts = async (store_id, token, signal) => {
   const res = await axios.get(`${PRODUCT_SERVICE_URL}/${store_id}/products`, {
     headers: token ? { Authorization: `Bearer ${token}` } : undefined,
     timeout: 5000,
+    signal,
   });
   return res.data;
 };

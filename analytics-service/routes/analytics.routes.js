@@ -46,4 +46,18 @@ router.get(
   controller.getSummary,
 );
 
+router.get(
+  "/employee-performance",
+  verifyToken,
+  checkRole(["admin", "staff"]),
+  controller.getEmployeePerformance,
+);
+
+router.get(
+  "/top-customers",
+  verifyToken,
+  checkRole(["admin", "staff"]),
+  controller.getTopCustomers,
+);
+
 module.exports = router;

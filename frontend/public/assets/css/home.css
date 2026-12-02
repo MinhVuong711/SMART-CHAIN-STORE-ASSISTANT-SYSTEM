@@ -1,1 +1,99 @@
-.welcome{background:linear-gradient(120deg,#fff 0%,#f1f7ff 100%);overflow:hidden}.welcome-accent{width:150px;height:150px;border-radius:50%;background:#dbeaff;position:absolute;right:-45px;top:-55px}.stat-icon{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue);font-size:1.25rem}.stat-value{font-size:1.45rem;font-weight:700}.chart-wrap{height:285px}.table> :not(caption)>*>*{padding:13px 14px}.status{font-size:.75rem;padding:5px 9px;border-radius:99px;background:#fff3cd;color:#946c00}.status.completed{background:#dff7e8;color:#18794e}.empty{padding:34px 12px;text-align:center;color:var(--muted)}
+.welcome {
+  position: relative;
+  overflow: hidden;
+  min-height: 126px;
+  border: 0;
+  border-radius: 15px;
+  background: linear-gradient(112deg, #0b3935 0%, #0c625b 100%);
+  color: #fff;
+}
+
+.welcome h2,
+.welcome .text-muted,
+.welcome .small,
+.welcome .fw-bold {
+  color: #fff !important;
+}
+
+.welcome .text-primary {
+  color: #f4b24c !important;
+  font-size: 12px;
+  letter-spacing: .14em;
+}
+
+.welcome-accent {
+  position: absolute;
+  top: 18px;
+  right: 45px;
+  width: 130px;
+  height: 90px;
+  border-radius: 50%;
+  background: #ffffff10;
+}
+
+.stat-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--teal-soft);
+  color: var(--teal);
+  font-size: 1rem;
+}
+
+.stat-value {
+  color: var(--ink);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+#dashboard .card {
+  border-radius: 12px;
+}
+
+#dashboard .chart-wrap {
+  position: relative;
+  height: 245px;
+}
+
+#dashboard .table > :not(caption) > * > * {
+  padding: 9px 8px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+#dashboard .status {
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+#dashboard .empty {
+  padding: 20px 8px;
+  font-size: 14px;
+}
+
+#dashboard .row.g-3.mb-4 > .col-12 {
+  flex: 1 1 20%;
+}
+
+#dashboard .card .h6 {
+  font-size: .82rem;
+}
+
+@media (max-width: 767px) {
+  #dashboard .row.g-3.mb-4 > .col-12 {
+    flex: 1 1 45%;
+  }
+
+  #dashboard .chart-wrap {
+    height: 220px;
+  }
+
+  .welcome-accent {
+    right: -15px;
+  }
+}

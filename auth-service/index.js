@@ -35,17 +35,32 @@ async function createDefaultAdmin() {
     return;
   }
 
-  const [rows] = await db.query("SELECT * FROM users WHERE role = 'admin'");
-
-  if (rows.length === 0) {
-    const hash = await bcrypt.hash(adminPassword, 10);
-
-    await db.query(
-      "INSERT INTO users (username, password, role) VALUES (?, ?, ?)",
-      [adminUsername, hash, "admin"],
-    );
-
-    console.log("🔥 Default admin created");
+  const connection = await db.getConnection();
+  let transactionStarted = false;
+  try {
+    await connection.beginTransaction();
+    transactionStarted = true;
+    const [rows] = await connection.query("SELECT id FROM users WHERE role = 'admin' LIMIT 1 FOR UPDATE");
+    if (rows.length === 0) {
+      const hash = await bcrypt.hash(adminPassword, 10);
+      const [result] = await connection.query(
+        "INSERT INTO users (username, password, role) VALUES (?, ?, ?)",
+        [adminUsername, hash, "admin"],
+      );
+      const employeeCode = `admin_global_${result.insertId}`;
+      await connection.query(
+        "UPDATE users SET employee_code = ? WHERE id = ?",
+        [employeeCode, result.insertId],
+      );
+      console.log("🔥 Default admin created");
+    }
+    await connection.commit();
+    transactionStarted = false;
+  } catch (error) {
+    if (transactionStarted) await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
   }
 }
 

@@ -1,12 +1,15 @@
 const assert = require("assert");
 const { normalizeStructured, schemaFor } = require("../services/llm-provider.service");
 const { buildGeminiProviderMeta } = require("../services/ai.service");
-const { TREND_DIRECTIONS } = require("../services/claim-contract.service");
+const { TREND_DIRECTIONS, schemaFor: claimSchemaFor } = require("../services/claim-contract.service");
 
 const result = normalizeStructured({ answer: "10 orders", claims: [{ type: "numeric", metric: "total_orders", value: "10" }] }, ["total_orders"], { promptTokenCount: 2, candidatesTokenCount: 3 });
 assert.strictEqual(result.claims[0].value, 10);
 assert.deepStrictEqual(result._usageMetadata, { promptTokenCount: 2, candidatesTokenCount: 3 });
 assert.strictEqual(schemaFor(["total_orders"]).properties.answer.type, "string");
+assert.deepStrictEqual(schemaFor(["total_orders"]).properties.claims.items.properties.value.anyOf, [{ type: "string" }, { type: "number" }]);
+assert.strictEqual(normalizeStructured({ answer: "revenue", claims: [{ type: "numeric", metric: "total_revenue", value: 40.4 }] }, ["total_revenue"]).claims[0].value, 40.4);
+assert.strictEqual(claimSchemaFor(["total_orders"], true).properties.claims.items.properties.value.type, "STRING");
 assert.throws(() => normalizeStructured({ answer: "x", claims: [{ type: "numeric", metric: "revenue", value: "1" }] }, ["total_orders"]), /evidence-backed/);
 assert.deepStrictEqual(TREND_DIRECTIONS, ["increase", "decrease", "stable"]);
 assert.strictEqual(normalizeStructured({ answer: "trend", claims: [{ type: "trend", metric: "revenue", value: "increase" }] }, ["revenue"]).claims[0].value, "increase");

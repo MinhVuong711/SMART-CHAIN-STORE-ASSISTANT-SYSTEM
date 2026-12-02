@@ -1,5 +1,20 @@
 const service = require("../services/order.service");
 
+function validDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function getDateRange(req, res) {
+  const { from, to } = req.query;
+  if ((from && !validDate(from)) || (to && !validDate(to)) || (from && to && from > to)) {
+    res.status(400).json({ error: "from and to must be valid dates in YYYY-MM-DD format" });
+    return null;
+  }
+  return { from, to };
+}
+
 // CREATE ORDER
 exports.create = async (req, res) => {
   try {
@@ -37,17 +52,19 @@ exports.create = async (req, res) => {
   } catch (err) {
     console.error(err);
 
-    let status = 500;
+    let status = Number.isInteger(err.statusCode) ? err.statusCode : 500;
     const msg = (err.message || "").toLowerCase();
 
-    if (msg.includes("not found")) {
-      status = 404;
-    } else if (
-      msg.includes("must") ||
-      msg.includes("invalid") ||
-      msg.includes("required")
-    ) {
-      status = 400;
+    if (!Number.isInteger(err.statusCode)) {
+      if (msg.includes("not found")) {
+        status = 404;
+      } else if (
+        msg.includes("must") ||
+        msg.includes("invalid") ||
+        msg.includes("required")
+      ) {
+        status = 400;
+      }
     }
 
     res.status(status).json({
@@ -74,7 +91,12 @@ exports.getAll = async (req, res) => {
       return res.status(403).json({ error: "Forbidden" });
     }
 
-    const data = await service.getAll(parsedStoreId);
+    const requestedLimit = req.query.limit === undefined ? null : Number(req.query.limit);
+    if (requestedLimit !== null && (!Number.isInteger(requestedLimit) || requestedLimit < 1 || requestedLimit > 50)) {
+      return res.status(400).json({ error: "limit must be between 1 and 50" });
+    }
+
+    const data = await service.getAll(parsedStoreId, requestedLimit);
 
     res.json(data);
   } catch (err) {
@@ -89,11 +111,13 @@ exports.getAll = async (req, res) => {
 exports.getProductSalesAggregate = async (req, res) => {
   try {
     if (!req.user) return res.status(401).json({ error: "Unauthorized" });
+    const dateRange = getDateRange(req, res);
+    if (!dateRange) return;
     const requestedStoreId = req.query.store_id === undefined && req.user.role !== "admin" ? req.user.store_id : req.query.store_id;
     const storeId = Number(requestedStoreId);
     if (!Number.isInteger(storeId) || storeId <= 0) return res.status(400).json({ error: "Invalid store_id" });
     if (req.user.role !== "admin" && req.user.store_id !== storeId) return res.status(403).json({ error: "Forbidden" });
-    const rows = await service.getProductSalesAggregate(storeId, req.query.from, req.query.to);
+    const rows = await service.getProductSalesAggregate(storeId, dateRange.from, dateRange.to);
     res.json({ store_id: storeId, product_sales: rows });
   } catch (err) { res.status(500).json({ error: err.message || "Failed to aggregate product sales" }); }
 };
@@ -101,12 +125,81 @@ exports.getProductSalesAggregate = async (req, res) => {
 exports.getSummaryAggregate = async (req, res) => {
   try {
     if (!req.user) return res.status(401).json({ error: "Unauthorized" });
+    const dateRange = getDateRange(req, res);
+    if (!dateRange) return;
+    const today = req.query.today || new Date().toISOString().slice(0, 10);
+    const yesterday = req.query.yesterday || null;
+    if (!validDate(today) || (yesterday && !validDate(yesterday))) {
+      return res.status(400).json({ error: "today and yesterday must be valid dates in YYYY-MM-DD format" });
+    }
     const requestedStoreId = req.query.store_id === undefined && req.user.role !== "admin" ? req.user.store_id : req.query.store_id;
     const storeId = Number(requestedStoreId);
     if (!Number.isInteger(storeId) || storeId <= 0) return res.status(400).json({ error: "Invalid store_id" });
     if (req.user.role !== "admin" && req.user.store_id !== storeId) return res.status(403).json({ error: "Forbidden" });
-    res.json({ store_id: storeId, ...(await service.getSummaryAggregate(storeId)) });
+    res.json({ store_id: storeId, ...(await service.getSummaryAggregate(storeId, { ...dateRange, today, yesterday })) });
   } catch (err) { res.status(500).json({ error: err.message || "Failed to aggregate order summary" }); }
+};
+
+exports.getTopCustomersAggregate = async (req, res) => {
+  try {
+    if (!req.user) return res.status(401).json({ error: "Unauthorized" });
+    const dateRange = getDateRange(req, res);
+    if (!dateRange) return;
+    const requestedStoreId = req.query.store_id === undefined && req.user.role !== "admin" ? req.user.store_id : req.query.store_id;
+    const storeId = Number(requestedStoreId);
+    if (!Number.isInteger(storeId) || storeId <= 0) return res.status(400).json({ error: "Invalid store_id" });
+    if (req.user.role !== "admin" && req.user.store_id !== storeId) return res.status(403).json({ error: "Forbidden" });
+    const customers = await service.getTopCustomersAggregate(storeId, dateRange.from, dateRange.to);
+    res.json({ store_id: storeId, top_customers: customers });
+  } catch (err) { res.status(500).json({ error: err.message || "Failed to aggregate top customers" }); }
+};
+
+exports.completeOrder = async (req, res) => {
+  if (!req.user) return res.status(401).json({ error: "Unauthorized" });
+
+  const orderId = Number(req.params.order_id);
+  if (!Number.isInteger(orderId) || orderId <= 0) {
+    return res.status(400).json({ error: "Invalid order_id" });
+  }
+
+  try {
+    const order = await service.completeOrder(orderId, req.user);
+    return res.json({ order });
+  } catch (err) {
+    const statusCode = Number.isInteger(err.statusCode) ? err.statusCode : 500;
+    if (statusCode === 500) console.error("Failed to complete order:", err);
+    return res.status(statusCode).json({
+      error: err.message || "Failed to complete order",
+    });
+  }
+};
+
+exports.getEmployeeCompletions = async (req, res) => {
+  if (!req.user) return res.status(401).json({ error: "Unauthorized" });
+
+  const requestedStoreId = req.query.store_id === undefined && req.user.role !== "admin"
+    ? req.user.store_id
+    : req.query.store_id;
+  const storeId = Number(requestedStoreId);
+  if (!Number.isInteger(storeId) || storeId <= 0) {
+    return res.status(400).json({ error: "Invalid store_id" });
+  }
+  if (req.user.role !== "admin" && Number(req.user.store_id) !== storeId) {
+    return res.status(403).json({ error: "Forbidden" });
+  }
+
+  const month = String(req.query.month || "");
+  if (month && !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
+    return res.status(400).json({ error: "month must use YYYY-MM format" });
+  }
+
+  try {
+    const completions = await service.getEmployeeCompletions(storeId, month || undefined);
+    return res.json({ store_id: storeId, month: month || null, completions });
+  } catch (err) {
+    console.error("Failed to aggregate employee completions:", err);
+    return res.status(500).json({ error: "Failed to aggregate employee completions" });
+  }
 };
 
 // GET ORDER DETAILS

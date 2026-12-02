@@ -1,1 +1,189 @@
-.customer-hero{background:linear-gradient(120deg,#eef6ff,#fff);border:1px solid #cfe2fb;border-radius:14px;padding:22px}.customer-toolbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px;background:#f8fafc;border-bottom:1px solid var(--line)}.customer-toolbar input{width:280px}.customer-toolbar .btn{white-space:nowrap;min-height:40px}.customer-table thead{background:#f5f8fc}.customer-table tbody tr:hover{background:#f8fbff}.customer-avatar{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#eaf3ff;color:#206bc4;font-weight:700;margin-right:8px}.customer-empty{margin:18px;padding:40px 20px;text-align:center;background:#f5f9ff;border:1px dashed #bfdbfe;border-radius:14px}.customer-empty i{font-size:2.3rem;color:#206bc4}@media(max-width:767px){.customer-toolbar input{width:100%}.customer-toolbar>div{width:100%}.customer-toolbar .btn{flex:1}}
+.customer-hero {
+  margin-bottom: 24px;
+}
+
+.customer-hero > .text-primary {
+  display: none;
+}
+
+.customer-hero h1 {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.customer-hero p {
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.customer-hero .badge {
+  padding: 8px 11px;
+  border: 1px solid var(--line) !important;
+  border-radius: 9px;
+  background: #fff !important;
+  color: var(--ink) !important;
+  font-size: 13px;
+}
+
+.customer-toolbar,
+.order-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+
+.customer-toolbar > div,
+.order-toolbar > div {
+  align-items: center;
+}
+
+.customer-toolbar > div:first-child,
+.order-toolbar > div:first-child {
+  min-width: 0;
+  flex: 1 1 420px;
+}
+
+.customer-toolbar .page-search,
+.order-toolbar .page-search {
+  min-width: min(260px, 100%);
+  flex: 1 1 260px;
+}
+
+.customer-toolbar input,
+.order-toolbar input {
+  width: min(320px, 100%);
+  min-width: 220px;
+  flex: 1 1 260px;
+}
+
+.customer-toolbar select,
+.order-toolbar select {
+  width: 132px;
+}
+
+.order-toolbar #status {
+  min-width: 145px;
+}
+
+.customer-toolbar .btn,
+.order-toolbar .btn {
+  min-height: 36px;
+  white-space: nowrap;
+}
+
+.customer-table thead,
+.order-table thead {
+  background: #f2f7f5;
+  color: #66817c;
+  font-size: 12px;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.customer-table tbody tr:hover,
+.order-table tbody tr:hover {
+  background: #f7fbfa;
+}
+
+.customer-table td,
+.order-table td {
+  font-size: 14px;
+}
+
+.customer-avatar {
+  display: inline-grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  margin-right: 8px;
+  border-radius: 10px;
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+  font-size: 12px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.customer-table td strong {
+  color: var(--ink);
+}
+
+.customer-table .btn,
+.order-table .btn {
+  width: 30px;
+  height: 30px;
+  margin-left: 4px;
+  padding: 0;
+  border-color: var(--line);
+}
+
+.customer-empty,
+.order-empty {
+  margin: 14px;
+  padding: 40px 18px;
+  border-radius: 12px;
+  background: #f7fbfa;
+  text-align: center;
+}
+
+.customer-empty > i,
+.order-empty > i {
+  color: var(--teal);
+  font-size: 2.1rem;
+}
+
+.customer-empty .btn {
+  display: inline-flex;
+  width: auto;
+  min-width: 0;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 18px;
+  line-height: 1.4;
+  gap: 7px;
+}
+
+.customer-empty .btn i {
+  font-size: 1em;
+}
+
+.customer-pagination,
+.order-pagination {
+  align-items: center;
+  gap: 12px;
+}
+
+@media (max-width: 767px) {
+  .customer-toolbar > div,
+  .order-toolbar > div {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .customer-toolbar input,
+  .order-toolbar input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .customer-toolbar .btn,
+  .order-toolbar .btn {
+    flex: 1;
+  }
+
+  .customer-pagination,
+  .order-pagination {
+    align-items: flex-start !important;
+    flex-direction: column;
+  }
+}

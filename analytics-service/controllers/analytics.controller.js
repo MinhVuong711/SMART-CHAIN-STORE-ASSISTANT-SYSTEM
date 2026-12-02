@@ -1,5 +1,14 @@
 const service = require("../services/analytics.service");
 
+function getMonth(req, res, required = false) {
+  const month = String(req.query.month || "");
+  if ((!month && required) || (month && !/^\d{4}-(0[1-9]|1[0-2])$/.test(month))) {
+    res.status(400).json({ error: "month must use YYYY-MM format" });
+    return null;
+  }
+  return month;
+}
+
 // GET REVENUE
 exports.getRevenue = async (req, res) => {
   try {
@@ -46,8 +55,10 @@ exports.getDailyRevenue = async (req, res) => {
       return res.status(403).json({ error: "Forbidden" });
     }
 
+    const month = getMonth(req, res);
+    if (month === null) return;
     const token = req.headers.authorization?.split(" ")[1];
-    const data = await service.getDailyRevenue(parsedStoreId, token);
+    const data = await service.getDailyRevenue(parsedStoreId, token, month || undefined);
 
     res.json(data);
   } catch (err) {
@@ -97,11 +108,14 @@ exports.getTopProducts = async (req, res) => {
       return res.status(403).json({ error: "Forbidden" });
     }
 
+    const month = getMonth(req, res);
+    if (month === null) return;
     const token = req.headers.authorization?.split(" ")[1];
     const data = await service.getTopProducts(
       parsedStoreId,
       parsedLimit,
       token,
+      month || undefined,
     );
 
     res.json(data);
@@ -128,11 +142,65 @@ exports.getSummary = async (req, res) => {
       return res.status(403).json({ error: "Forbidden" });
     }
 
+    const month = getMonth(req, res);
+    if (month === null) return;
     const token = req.headers.authorization?.split(" ")[1];
-    const data = await service.getSummary(parsedStoreId, token);
+    const data = await service.getSummary(parsedStoreId, token, month || undefined);
 
     res.json(data);
   } catch (err) {
     res.status(500).json({ error: err.message });
+  }
+};
+
+exports.getEmployeePerformance = async (req, res) => {
+  if (!req.user) return res.status(401).json({ error: "Unauthorized" });
+
+  const requestedStoreId = req.query.store_id === undefined && req.user.role !== "admin"
+    ? req.user.store_id
+    : req.query.store_id;
+  const storeId = Number(requestedStoreId);
+  if (!Number.isInteger(storeId) || storeId <= 0) {
+    return res.status(400).json({ error: "Invalid store_id" });
+  }
+  if (req.user.role !== "admin" && Number(req.user.store_id) !== storeId) {
+    return res.status(403).json({ error: "Forbidden" });
+  }
+
+  const month = getMonth(req, res);
+  if (month === null) return;
+
+  try {
+    const token = req.headers.authorization?.split(" ")[1];
+    const data = await service.getEmployeePerformance(storeId, month || undefined, token);
+    return res.json(data);
+  } catch (err) {
+    console.error("Failed to load employee performance:", err);
+    return res.status(502).json({ error: "Failed to load employee performance" });
+  }
+};
+
+exports.getTopCustomers = async (req, res) => {
+  if (!req.user) return res.status(401).json({ error: "Unauthorized" });
+  const requestedStoreId = req.query.store_id === undefined && req.user.role !== "admin"
+    ? req.user.store_id
+    : req.query.store_id;
+  const storeId = Number(requestedStoreId);
+  if (!Number.isInteger(storeId) || storeId <= 0) {
+    return res.status(400).json({ error: "Invalid store_id" });
+  }
+  if (req.user.role !== "admin" && Number(req.user.store_id) !== storeId) {
+    return res.status(403).json({ error: "Forbidden" });
+  }
+  const month = getMonth(req, res);
+  if (month === null) return;
+
+  try {
+    const token = req.headers.authorization?.split(" ")[1];
+    const data = await service.getTopCustomers(storeId, month || undefined, token);
+    return res.json(data);
+  } catch (err) {
+    console.error("Failed to load top customers:", err);
+    return res.status(502).json({ error: "Failed to load top customers" });
   }
 };

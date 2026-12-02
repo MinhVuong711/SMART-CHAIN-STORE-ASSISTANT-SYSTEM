@@ -39,7 +39,7 @@ function normalizeStructured(parsed, claimableMetrics, usageMetadata = null) {
   return { answer: normalized.answer, claims: normalized.claims, usageMetadata, _usageMetadata: usageMetadata };
 }
 
-async function callOpenAI(systemPrompt, userMessage, claimableMetrics = []) {
+async function callOpenAI(systemPrompt, userMessage, claimableMetrics = [], options = {}) {
   if (!OPENAI_API_KEY || OPENAI_API_KEY === "your_openai_api_key") throw new Error("OPENAI_API_KEY is not configured");
   try {
     const response = await axios.post("https://api.openai.com/v1/responses", {
@@ -48,12 +48,13 @@ async function callOpenAI(systemPrompt, userMessage, claimableMetrics = []) {
       input: userMessage,
       max_output_tokens: 4096,
       text: { format: { type: "json_schema", name: "sisd_answer", strict: true, schema: schemaFor(claimableMetrics) } },
-    }, { headers: { Authorization: `Bearer ${OPENAI_API_KEY.trim()}`, "Content-Type": "application/json" }, timeout: 30000 });
+    }, { headers: { Authorization: `Bearer ${OPENAI_API_KEY.trim()}`, "Content-Type": "application/json" }, timeout: 30000, signal: options.signal });
     const text = response.data.output_text || response.data.output?.flatMap((item) => item.content || []).find((item) => item.type === "output_text")?.text;
     const parsed = JSON.parse(text);
     const usage = response.data.usage ? { promptTokenCount: response.data.usage.input_tokens ?? null, candidatesTokenCount: response.data.usage.output_tokens ?? null, totalTokenCount: response.data.usage.total_tokens ?? null } : null;
     return normalizeStructured(parsed, claimableMetrics, usage);
   } catch (error) {
+    if (options.signal?.aborted || axios.isCancel(error)) throw error;
     if (error.response) {
       const wrapped = new Error("OpenAI provider error");
       wrapped.providerError = true;
@@ -67,7 +68,7 @@ async function callOpenAI(systemPrompt, userMessage, claimableMetrics = []) {
   }
 }
 
-async function callLocal(systemPrompt, userMessage, claimableMetrics = []) {
+async function callLocal(systemPrompt, userMessage, claimableMetrics = [], options = {}) {
   const config = localConfig();
   const started = Date.now();
   const payload = config.openAiCompatible
@@ -87,8 +88,9 @@ async function callLocal(systemPrompt, userMessage, claimableMetrics = []) {
   const endpoint = config.openAiCompatible ? `${config.baseUrl}/chat/completions` : `${config.baseUrl}/api/chat`;
   let response;
   try {
-    response = await axios.post(endpoint, payload, { headers: { "Content-Type": "application/json" }, timeout: config.timeoutMs });
+    response = await axios.post(endpoint, payload, { headers: { "Content-Type": "application/json" }, timeout: config.timeoutMs, signal: options.signal });
   } catch (error) {
+    if (options.signal?.aborted || axios.isCancel(error)) throw error;
     const status = error.response?.status ?? null;
     const timeout = error.code === "ECONNABORTED" || error.code === "ETIMEDOUT";
     throw localError(timeout ? "LOCAL_LLM_TIMEOUT" : (error.code || "LOCAL_LLM_REQUEST_ERROR"), timeout ? "Local LLM request timed out" : "Local LLM request failed", { status, timeout, retryable: timeout || status >= 500 });
@@ -108,12 +110,12 @@ async function callLocal(systemPrompt, userMessage, claimableMetrics = []) {
   return { text: content, answer: normalized.answer, claims: normalized.claims, inputTokens: usage.promptTokenCount, outputTokens: usage.candidatesTokenCount, model: config.model, provider: "local", latencyMs: Date.now() - started, usageMetadata: usage, _usageMetadata: usage, experimentConfigSignature: config.signature };
 }
 
-async function callLLM(systemPrompt, userMessage, claimableMetrics = []) {
+async function callLLM(systemPrompt, userMessage, claimableMetrics = [], options = {}) {
   const provider = (process.env.LLM_PROVIDER || "gemini").toLowerCase();
-  if (provider === "openai") return callOpenAI(systemPrompt, userMessage, claimableMetrics);
-  if (provider === "local" || provider === "local_llm") return callLocal(systemPrompt, userMessage, claimableMetrics);
+  if (provider === "openai") return callOpenAI(systemPrompt, userMessage, claimableMetrics, options);
+  if (provider === "local" || provider === "local_llm") return callLocal(systemPrompt, userMessage, claimableMetrics, options);
   const { callGemini } = require("./ai.service");
-  return callGemini(systemPrompt, userMessage, claimableMetrics);
+  return callGemini(systemPrompt, userMessage, claimableMetrics, options);
 }
 
 module.exports = { callLLM, callOpenAI, callLocal, localConfig, normalizeStructured, schemaFor, stripJsonFence };

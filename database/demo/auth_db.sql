@@ -7,6 +7,8 @@ CREATE TABLE IF NOT EXISTS users (
   password VARCHAR(255) NOT NULL,
   role VARCHAR(32) NOT NULL DEFAULT 'staff',
   store_id INT NULL,
+  employee_code VARCHAR(64) NULL,
   PRIMARY KEY (id),
-  UNIQUE KEY uq_users_username (username)
+  UNIQUE KEY uq_users_username (username),
+  UNIQUE KEY uq_users_employee_code (employee_code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

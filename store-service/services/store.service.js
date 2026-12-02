@@ -58,7 +58,7 @@ exports.create = async (data) => {
 
 // GET ALL
 exports.getAll = async (page = 1, limit = 10) => {
-  const cacheKey = `stores:${page}:${limit}`;
+  const cacheKey = `stores:v2:${page}:${limit}`;
 
   try {
     const cached = await redis.get(cacheKey);
@@ -72,7 +72,7 @@ exports.getAll = async (page = 1, limit = 10) => {
   const offset = (page - 1) * limit;
 
   const [rows] = await db.query(
-    "SELECT * FROM stores WHERE is_deleted=0 ORDER BY id DESC LIMIT ? OFFSET ?",
+    "SELECT * FROM stores WHERE is_deleted=0 ORDER BY id ASC LIMIT ? OFFSET ?",
     [limit, offset],
   );
 

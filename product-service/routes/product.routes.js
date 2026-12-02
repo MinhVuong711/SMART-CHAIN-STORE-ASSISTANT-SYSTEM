@@ -9,6 +9,13 @@ const { verifyToken, checkRole } = require("../../shared/auth.middleware");
 router.get("/:store_id/products", verifyToken, checkRole(["admin", "staff"]), controller.getAll);
 router.get("/:store_id/products/:id", verifyToken, checkRole(["admin", "staff"]), controller.getById);
 
+router.patch(
+  "/:store_id/products/:id/stock",
+  verifyToken,
+  checkRole(["admin", "staff"]),
+  controller.adjustStock,
+);
+
 // CREATE -> admin + staff
 router.post(
   "/:store_id/products",

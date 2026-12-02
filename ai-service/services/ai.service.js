@@ -69,7 +69,27 @@ function shouldRetryGemini(providerMeta, attempt) {
 }
 
 // Gọi Gemini API
-async function callGemini(systemPrompt, userMessage, claimableMetrics = []) {
+function waitForRetry(delay, signal) {
+  if (!signal) return new Promise((resolve) => setTimeout(resolve, delay));
+
+  return new Promise((resolve, reject) => {
+    const cleanup = () => signal.removeEventListener("abort", abort);
+    const timer = setTimeout(() => {
+      cleanup();
+      resolve();
+    }, delay);
+    const abort = () => {
+      clearTimeout(timer);
+      cleanup();
+      reject(new axios.CanceledError("Request canceled"));
+    };
+    signal.addEventListener("abort", abort, { once: true });
+    if (signal.aborted) abort();
+  });
+}
+
+async function callGemini(systemPrompt, userMessage, claimableMetrics = [], options = {}) {
+  const { signal } = options;
   if (!GEMINI_API_KEY || !GEMINI_API_KEY.trim()) {
     throw attachGeminiProviderMeta(new Error("GEMINI_API_KEY is not configured"), {
       providerErrorType: "AUTH_CONFIG_ERROR",
@@ -107,17 +127,19 @@ async function callGemini(systemPrompt, userMessage, claimableMetrics = []) {
         "x-goog-api-key": GEMINI_API_KEY.trim(),
       },
       timeout: 15000,
+      signal,
     },
       );
       break;
     } catch (err) {
+      if (signal?.aborted || axios.isCancel(err)) throw err;
       const providerMeta = buildGeminiProviderMeta(err, { attempt: attempt + 1 });
       // Quota exhaustion is retryable for the next run, but never retried in
       // this call. Other transient operational failures may use the existing
       // bounded backoff policy.
       if (shouldRetryGemini(providerMeta, attempt)) {
         const jitterMs = Math.floor(Math.random() * 200);
-        await new Promise((resolve) => setTimeout(resolve, backoffMs[Math.min(attempt, backoffMs.length - 1)] + jitterMs));
+        await waitForRetry(backoffMs[Math.min(attempt, backoffMs.length - 1)] + jitterMs, signal);
         continue;
       }
       providerMeta.attempt = attempt + 1;
@@ -223,7 +245,7 @@ function generateFallbackAnswer(intent, data) {
 }
 
 // MAIN
-exports.ask = async ({ question, store_id, user, token }) => {
+exports.ask = async ({ question, store_id, user, token, signal }) => {
   const requestStartedAt = Date.now();
   const requestId = experimentLogger.createRecord().queryId;
   // BƯỚC 1: Detect intent
@@ -242,33 +264,33 @@ exports.ask = async ({ question, store_id, user, token }) => {
 
   try {
     if (intent === "revenue") {
-      data = await dataService.getRevenue(store_id, token);
+      data = await dataService.getRevenue(store_id, token, signal);
       dataContext = `
 Dữ liệu doanh thu:
 - Tổng đơn hàng: ${data.total_orders}
-- Tổng doanh thu: ${Number(data.total_revenue).toLocaleString("vi-VN")} VNĐ
+- Tổng doanh thu: ${Number(data.total_revenue)} VNĐ
       `;
     } else if (intent === "revenue_daily") {
-      data = await dataService.getDailyRevenue(store_id, token);
+      data = await dataService.getDailyRevenue(store_id, token, signal);
       const lines = data
         .slice(0, 7)
         .map(
           (d) =>
-            `  Ngày ${d.date}: ${d.total_orders} đơn, ${Number(d.total_revenue).toLocaleString("vi-VN")} VNĐ`,
+            `  Ngày ${d.date}: ${d.total_orders} đơn, ${Number(d.total_revenue)} VNĐ`,
         )
         .join("\n");
       dataContext = `Doanh thu 7 ngày gần nhất:\n${lines}`;
     } else if (intent === "top_products") {
-      data = await dataService.getTopProducts(store_id, token);
+      data = await dataService.getTopProducts(store_id, token, signal);
       const lines = data.top_products
         .map(
           (p, i) =>
-            `  ${i + 1}. ${p.name}: ${p.total_quantity} cái, ${Number(p.total_revenue).toLocaleString("vi-VN")} VNĐ`,
+            `  ${i + 1}. ${p.name}: ${p.total_quantity} cái, ${Number(p.total_revenue)} VNĐ`,
         )
         .join("\n");
       dataContext = `Top sản phẩm bán chạy:\n${lines || "Chưa có dữ liệu"}`;
     } else if (intent === "orders") {
-      data = await dataService.getOrders(store_id, token);
+      data = await dataService.getOrders(store_id, token, signal);
       const pending = data.filter((o) => o.status === "pending").length;
       dataContext = `
 Thông tin đơn hàng:
@@ -276,22 +298,27 @@ Thông tin đơn hàng:
 - Đang chờ xử lý: ${pending}
       `;
     } else if (intent === "customers") {
-      data = await dataService.getCustomers(store_id, token);
+      data = await dataService.getCustomers(store_id, token, signal);
       dataContext = `Tổng khách hàng: ${data.length}`;
     } else {
       // summary hoặc general
-      data = await dataService.getSummary(store_id, token);
+      data = await dataService.getSummary(store_id, token, signal);
       dataContext = `
 Tổng quan cửa hàng:
 - Tổng đơn hàng: ${data.total_orders}
-- Tổng doanh thu: ${Number(data.total_revenue).toLocaleString("vi-VN")} VNĐ
+- Tổng doanh thu: ${Number(data.total_revenue)} VNĐ
 - Đơn hôm nay: ${data.today_orders}
-- Doanh thu hôm nay: ${Number(data.today_revenue).toLocaleString("vi-VN")} VNĐ
+- Doanh thu hôm nay: ${Number(data.today_revenue)} VNĐ
 - Tổng sản phẩm: ${data.total_products}
       `;
     }
   } catch (err) {
     dataContext = "Không thể lấy dữ liệu từ hệ thống.";
+  }
+  if (signal?.aborted) {
+    const error = new Error("Request cancelled");
+    error.name = "AbortError";
+    throw error;
   }
   const evidence = dataService.toEvidenceBundle(
     intent === "orders" || intent === "customers" ? intent : "analytics",
@@ -316,6 +343,7 @@ Trả lời ngắn gọn, rõ ràng bằng tiếng Việt.
 Không bịa đặt số liệu.
 Trả về JSON hợp lệ theo schema {"answer":"...","claims":[{"type":"numeric|trend|ranking","metric":"...","value":"..."}]}; answer và claims bắt buộc, mỗi claim chỉ có type/metric/value, không thêm field khác.
 Answer ngắn, tối đa khoảng 120 từ; chỉ nêu claim kiểm chứng được từ SafeEvidence, không dùng markdown hoặc code fence.
+Với claim numeric, lấy đúng giá trị từ SafeEvidence và dùng dấu chấm thập phân.
 
 Dữ liệu thực tế (EvidenceBundle, chỉ từ API):
 ${dataContext}
@@ -337,7 +365,7 @@ ${JSON.stringify(safeEvidence)}
       : GEMINI_API_KEY && GEMINI_API_KEY !== "your_gemini_api_key";
   if (providerConfigured) {
     try {
-      const answer = await callLLM(systemPrompt, question, claimableMetrics);
+      const answer = await callLLM(systemPrompt, question, claimableMetrics, { signal });
       const anchored = reanchoringService.reanchor(answer, evidence);
       if (anchored.status === "FAIL") {
         console.log(JSON.stringify({ event: "reanchor_debug", route: decision.route, evidenceMetrics: Object.keys(evidence.metrics || {}), claims: answer.claims.map((claim) => ({ type: claim.type, metric: claim.metric, valueType: typeof claim.value })), issues: anchored.issues }));
@@ -345,6 +373,7 @@ ${JSON.stringify(safeEvidence)}
       }
       return logAnswer(anchored.answer, { llmUsed: true, reanchorStatus: anchored.status, provider: answer.provider, model: answer.model });
     } catch (err) {
+      if (signal?.aborted || axios.isCancel(err)) throw err;
       console.error(`${LLM_PROVIDER} error, dùng fallback:`, err.message);
       console.error(JSON.stringify({ event: "llm_provider_error", provider: LLM_PROVIDER, status: err.providerMeta?.providerStatus ?? err.response?.status ?? null, code: err.providerMeta?.providerErrorCode || err.code || null, message: err.providerMeta?.providerErrorMessage || err.message || "unknown" }));
       // A local model can return malformed structured output even when Ollama

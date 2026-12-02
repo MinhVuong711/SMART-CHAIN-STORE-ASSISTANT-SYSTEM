@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --check index.js && node --check routes/product.routes.js && node --check controllers/product.controller.js && node --check services/product.service.js && node tests/product.inventory.test.js"
   },
   "keywords": [],
   "author": "",

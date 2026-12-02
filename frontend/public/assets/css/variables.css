@@ -1,1 +1,24 @@
-:root{--navy:#182433;--blue:#206bc4;--blue-soft:#eaf3ff;--ink:#263445;--muted:#718096;--canvas:#f4f6f9;--line:#e4e9f0;--radius:12px}
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap&subset=vietnamese");
+
+:root {
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-size-body: 15px;
+  --navy: #0b302e;
+  --teal: #0e8178;
+  --teal-dark: #0b625c;
+  --teal-soft: #e2f3f0;
+  --amber: #f2a63b;
+  --amber-soft: #fff1d9;
+  --ink: #173c3a;
+  --muted: #718582;
+  --canvas: #f1f5f4;
+  --line: #e2ebe8;
+  --radius: 12px;
+  --bs-primary: #0e8178;
+  --bs-primary-rgb: 14, 129, 120;
+  --bs-success: #0e8178;
+  --bs-success-rgb: 14, 129, 120;
+  --bs-body-color: var(--ink);
+  --bs-body-bg: var(--canvas);
+}
