@@ -29,16 +29,23 @@ exports.create = async (req, res) => {
     }
 
     const user = req.user;
-    const targetStoreId =
-      user.role === "admin" ? Number(store_id) : user.store_id;
+    const targetStoreId = user.role === "admin" ? Number(store_id) : Number(user.store_id);
 
     if (!Number.isInteger(Number(targetStoreId)) || Number(targetStoreId) <= 0) {
       return res.status(400).json({ error: "Invalid store_id" });
     }
+    if (user.role !== "admin" && (!Number.isInteger(Number(user.store_id)) || Number(user.store_id) <= 0)) {
+      return res.status(403).json({ error: "Account is not assigned to a store" });
+    }
 
+    const customerType = req.body.customer_type ?? "regular";
+    if (!["regular", "vip"].includes(customerType)) {
+      return res.status(400).json({ error: "customer_type must be regular or vip" });
+    }
     const result = await service.create({
       ...req.body,
       store_id: Number(targetStoreId),
+      customer_type: customerType || "regular",
     });
 
     res.status(201).json(result);
@@ -72,12 +79,16 @@ exports.getAll = async (req, res) => {
         data = await service.getAll();
       }
     }
-    // staff chỉ xem store của mình
+    // Managers and staff are always scoped to the store in their token.
     else {
+      const assignedStoreId = Number(user.store_id);
+      if (!Number.isInteger(assignedStoreId) || assignedStoreId <= 0) {
+        return res.status(403).json({ error: "Account is not assigned to a store" });
+      }
       if (queryStoreId !== undefined && Number(queryStoreId) !== Number(user.store_id)) {
         return res.status(403).json({ error: "Forbidden" });
       }
-      data = await service.getAll(user.store_id);
+      data = await service.getAll(assignedStoreId);
     }
 
     res.json(data);
@@ -99,6 +110,9 @@ exports.getById = async (req, res) => {
     }
 
     const user = req.user;
+    if (user.role !== "admin" && (!Number.isInteger(Number(user.store_id)) || Number(user.store_id) <= 0)) {
+      return res.status(403).json({ error: "Account is not assigned to a store" });
+    }
 
     let data;
 
@@ -130,7 +144,10 @@ exports.update = async (req, res) => {
       return res.status(400).json({ error: "Invalid ID" });
     }
 
-    let { name, phone, email } = req.body;
+    let { name, phone, email, customer_type: customerType } = req.body;
+    if (customerType !== undefined && !["regular", "vip"].includes(customerType)) {
+      return res.status(400).json({ error: "customer_type must be regular or vip" });
+    }
 
     if (name !== undefined) {
       if (name === null || typeof name !== "string") {
@@ -154,7 +171,7 @@ exports.update = async (req, res) => {
     }
 
     // validate body (phải có ít nhất 1 field)
-    if (name === undefined && phone === undefined && email === undefined) {
+    if (name === undefined && phone === undefined && email === undefined && customerType === undefined) {
       return res.status(400).json({ error: "No data to update" });
     }
 
@@ -169,10 +186,13 @@ exports.update = async (req, res) => {
     }
 
     const user = req.user;
+    if (user.role !== "admin" && (!Number.isInteger(Number(user.store_id)) || Number(user.store_id) <= 0)) {
+      return res.status(403).json({ error: "Account is not assigned to a store" });
+    }
 
     const result = await service.update(
       req.params.id,
-      { name, phone, email },
+      { name, phone, email, customer_type: customerType },
       user.role === "admin" ? null : user.store_id,
     );
 
@@ -199,6 +219,9 @@ exports.remove = async (req, res) => {
     }
 
     const user = req.user;
+    if (user.role !== "admin" && (!Number.isInteger(Number(user.store_id)) || Number(user.store_id) <= 0)) {
+      return res.status(403).json({ error: "Account is not assigned to a store" });
+    }
 
     const result = await service.remove(
       req.params.id,

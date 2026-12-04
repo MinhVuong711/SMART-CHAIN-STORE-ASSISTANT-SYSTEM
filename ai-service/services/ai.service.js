@@ -10,6 +10,81 @@ const claimContract = require("./claim-contract.service");
 const experimentLogger = require("./experiment-logger.service");
 const { callLLM } = require("./llm-provider.service");
 
+function mergeTopProducts(productsByStore, limit = 5) {
+  const merged = new Map();
+  for (const products of productsByStore) {
+    for (const product of products.top_products || []) {
+      const name = product.name || `Sản phẩm #${product.product_id}`;
+      const key = name.trim().toLocaleLowerCase();
+      const current = merged.get(key) || { name, total_quantity: 0, total_revenue: 0 };
+      current.total_quantity += Number(product.total_quantity) || 0;
+      current.total_revenue += Number(product.total_revenue) || 0;
+      merged.set(key, current);
+    }
+  }
+  return [...merged.values()]
+    .sort((a, b) => b.total_quantity - a.total_quantity)
+    .slice(0, limit);
+}
+
+function combineStoreData(intent, storeIds, branchData) {
+  if (intent === "revenue") {
+    return {
+      total_orders: branchData.reduce((sum, data) => sum + Number(data.total_orders || 0), 0),
+      total_revenue: branchData.reduce((sum, data) => sum + Number(data.total_revenue || 0), 0),
+    };
+  }
+  if (intent === "revenue_daily") {
+    const daily = new Map();
+    branchData.flat().forEach((row) => {
+      const current = daily.get(row.date) || { date: row.date, total_revenue: 0, total_orders: 0 };
+      current.total_revenue += Number(row.total_revenue ?? row.revenue) || 0;
+      current.total_orders += Number(row.total_orders ?? row.order_count ?? row.orders) || 0;
+      daily.set(row.date, current);
+    });
+    return [...daily.values()].sort((a, b) => b.date.localeCompare(a.date));
+  }
+  if (intent === "top_products") return { top_products: mergeTopProducts(branchData, 5) };
+  if (intent === "orders") return branchData.flat();
+  if (intent === "customers") {
+    return branchData.flatMap((customers, index) => customers.map((customer) => ({
+      ...customer,
+      customer_id: `${storeIds[index]}:${customer.id ?? customer.customer_id}`,
+    })));
+  }
+  const summaries = branchData;
+  return {
+    total_orders: summaries.reduce((sum, data) => sum + Number(data.total_orders || 0), 0),
+    total_revenue: summaries.reduce((sum, data) => sum + Number(data.total_revenue || 0), 0),
+    today_orders: summaries.reduce((sum, data) => sum + Number(data.today_orders || 0), 0),
+    today_revenue: summaries.reduce((sum, data) => sum + Number(data.today_revenue || 0), 0),
+    total_products: summaries.reduce((sum, data) => sum + Number(data.total_products || 0), 0),
+    top_products: mergeTopProducts(summaries, 5),
+    cause_analysis_evidence: {
+      status_counts: summaries.reduce((counts, data) => {
+        for (const [status, count] of Object.entries(data.status_counts || {})) {
+          counts[status] = (counts[status] || 0) + (Number(count) || 0);
+        }
+        return counts;
+      }, {}),
+    },
+  };
+}
+
+async function getChainData(intent, storeIds, token, signal) {
+  if (!Array.isArray(storeIds) || !storeIds.length) {
+    throw new Error("At least one store is required for chain-wide questions");
+  }
+  const getter = intent === "revenue" ? (id) => dataService.getRevenue(id, token, signal)
+    : intent === "revenue_daily" ? (id) => dataService.getDailyRevenue(id, token, signal)
+      : intent === "top_products" ? (id) => dataService.getTopProducts(id, token, signal, 50)
+        : intent === "orders" ? (id) => dataService.getOrders(id, token, signal)
+          : intent === "customers" ? (id) => dataService.getCustomers(id, token, signal)
+            : (id) => dataService.getSummary(id, token, signal);
+  const branchData = await Promise.all(storeIds.map((storeId) => getter(storeId)));
+  return combineStoreData(intent, storeIds, branchData);
+}
+
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.6-flash";
 const LLM_PROVIDER = (process.env.LLM_PROVIDER || "gemini").toLowerCase();
@@ -245,7 +320,7 @@ function generateFallbackAnswer(intent, data) {
 }
 
 // MAIN
-exports.ask = async ({ question, store_id, user, token, signal }) => {
+exports.ask = async ({ question, store_id, store_ids, user, token, signal }) => {
   const requestStartedAt = Date.now();
   const requestId = experimentLogger.createRecord().queryId;
   // BƯỚC 1: Detect intent
@@ -263,7 +338,10 @@ exports.ask = async ({ question, store_id, user, token, signal }) => {
   let dataContext = "";
 
   try {
-    if (intent === "revenue") {
+    if (store_id === "all") {
+      data = await getChainData(intent, store_ids, token, signal);
+      dataContext = `Dữ liệu tổng hợp toàn chuỗi (${store_ids.length} cửa hàng):\n${JSON.stringify(data)}`;
+    } else if (intent === "revenue") {
       data = await dataService.getRevenue(store_id, token, signal);
       dataContext = `
 Dữ liệu doanh thu:
@@ -392,3 +470,5 @@ ${JSON.stringify(safeEvidence)}
 exports.callGemini = callGemini;
 exports.callLLM = callLLM;
 exports.buildGeminiProviderMeta = buildGeminiProviderMeta;
+exports.combineStoreData = combineStoreData;
+exports.getChainData = getChainData;

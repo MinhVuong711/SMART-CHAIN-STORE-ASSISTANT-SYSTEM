@@ -178,6 +178,18 @@ a {
   padding: 12px 14px;
 }
 
+.table tbody tr.top-product-rank-1 > * {
+  background-color: #fff1c2 !important;
+}
+
+.table tbody tr.top-product-rank-2 > * {
+  background-color: #edf0f2 !important;
+}
+
+.table tbody tr.top-product-rank-3 > * {
+  background-color: #f6e1d1 !important;
+}
+
 .money {
   font-variant-numeric: tabular-nums;
 }
@@ -265,4 +277,41 @@ small,
   html {
     min-width: 320px;
   }
+}
+.filter-select-control {
+  position: relative;
+}
+
+.filter-select-control.has-clear > .form-select {
+  padding-right: 2.5rem;
+}
+
+.filter-select-clear {
+  position: absolute;
+  top: 50%;
+  right: 30px;
+  z-index: 1;
+  display: grid;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  place-items: center;
+  padding: 0;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.filter-select-clear:hover {
+  background: #e8f1ef;
+  color: var(--ink);
+}
+
+.filter-select-clear[hidden] {
+  display: none;
 }

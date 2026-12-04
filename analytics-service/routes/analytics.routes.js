@@ -4,14 +4,13 @@ const router = express.Router();
 const controller = require("../controllers/analytics.controller");
 const { verifyToken, checkRole } = require("../../shared/auth.middleware");
 
-// Tất cả analytics đều cần đăng nhập
-// Admin xem tất cả, staff chỉ xem store mình
+// Reports remain restricted to admins and managers; staff may access their store's top products only.
 
 // Tổng doanh thu
 router.get(
   "/revenue",
   verifyToken,
-  checkRole(["admin", "staff"]),
+  checkRole(["admin", "manager"]),
   controller.getRevenue,
 );
 
@@ -19,14 +18,14 @@ router.get(
 router.get(
   "/revenue/daily",
   verifyToken,
-  checkRole(["admin", "staff"]),
+  checkRole(["admin", "manager"]),
   controller.getDailyRevenue,
 );
 
 router.get(
   "/revenue/compare",
   verifyToken,
-  checkRole(["admin", "staff"]),
+  checkRole(["admin", "manager"]),
   controller.getRevenueComparison,
 );
 
@@ -34,7 +33,7 @@ router.get(
 router.get(
   "/top-products",
   verifyToken,
-  checkRole(["admin", "staff"]),
+  checkRole(["admin", "manager", "staff"]),
   controller.getTopProducts,
 );
 
@@ -42,21 +41,21 @@ router.get(
 router.get(
   "/summary",
   verifyToken,
-  checkRole(["admin", "staff"]),
+  checkRole(["admin", "manager"]),
   controller.getSummary,
 );
 
 router.get(
   "/employee-performance",
   verifyToken,
-  checkRole(["admin", "staff"]),
+  checkRole(["admin", "manager"]),
   controller.getEmployeePerformance,
 );
 
 router.get(
   "/top-customers",
   verifyToken,
-  checkRole(["admin", "staff"]),
+  checkRole(["admin", "manager"]),
   controller.getTopCustomers,
 );
 

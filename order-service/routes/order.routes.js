@@ -4,22 +4,25 @@ const router = express.Router();
 const controller = require("../controllers/order.controller");
 const { verifyToken, checkRole } = require("../../shared/auth.middleware");
 
-// CREATE ORDER → admin + staff
-router.post("/", verifyToken, checkRole(["admin", "staff"]), controller.create);
+router.post("/", verifyToken, checkRole(["admin", "manager", "staff"]), controller.create);
 
-// GET ALL → admin + staff
-router.get("/", verifyToken, checkRole(["admin", "staff"]), controller.getAll);
-router.get("/aggregate/product-sales", verifyToken, checkRole(["admin", "staff"]), controller.getProductSalesAggregate);
-router.get("/aggregate/summary", verifyToken, checkRole(["admin", "staff"]), controller.getSummaryAggregate);
-router.get("/aggregate/top-customers", verifyToken, checkRole(["admin", "staff"]), controller.getTopCustomersAggregate);
-router.get("/aggregate/employee-completions", verifyToken, checkRole(["admin", "staff"]), controller.getEmployeeCompletions);
-router.patch("/:order_id/complete", verifyToken, checkRole(["admin", "staff"]), controller.completeOrder);
+router.get("/recent", verifyToken, checkRole(["admin", "manager", "staff"]), controller.getRecent);
+router.get("/", verifyToken, checkRole(["admin", "manager", "staff"]), controller.getAll);
+router.get("/aggregate/customer-purchases", verifyToken, checkRole(["admin", "manager", "staff"]), controller.getCustomerPurchaseAggregate);
+router.get("/aggregate/product-sales", verifyToken, checkRole(["admin", "manager", "staff"]), controller.getProductSalesAggregate);
+router.get("/aggregate/summary", verifyToken, checkRole(["admin", "manager"]), controller.getSummaryAggregate);
+router.get("/aggregate/top-customers", verifyToken, checkRole(["admin", "manager"]), controller.getTopCustomersAggregate);
+router.get("/aggregate/employee-completions", verifyToken, checkRole(["admin", "manager"]), controller.getEmployeeCompletions);
+router.patch("/:order_id/complete", verifyToken, checkRole(["admin", "manager"]), controller.completeOrder);
+router.put("/:order_id", verifyToken, checkRole(["admin", "manager"]), controller.updateOrder);
+router.delete("/:order_id", verifyToken, checkRole(["admin", "manager"]), controller.cancelOrder);
+router.get("/customers/:customer_id/history", verifyToken, checkRole(["admin", "manager", "staff"]), controller.getCustomerHistory);
 
-// GET ORDER DETAILS → admin + staff ✅ thêm mới
+// Staff and managers can read orders only within their assigned store.
 router.get(
   "/:order_id/details",
   verifyToken,
-  checkRole(["admin", "staff"]),
+  checkRole(["admin", "manager", "staff"]),
   controller.getDetails,
 );
 

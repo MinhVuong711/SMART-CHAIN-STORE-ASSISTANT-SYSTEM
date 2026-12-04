@@ -1,5 +1,50 @@
 const service = require("../services/product.service");
 
+exports.getCategories = async (req, res) => {
+  try {
+    const categories = await service.getCategories();
+    return res.json(categories);
+  } catch (error) {
+    console.error("Failed to load product categories:", error);
+    return res.status(500).json({ error: "Unable to load product categories" });
+  }
+};
+
+exports.createCategory = async (req, res) => {
+  try {
+    const category = await service.createCategory(req.body?.name);
+    return res.status(201).json(category);
+  } catch (error) {
+    const statusCode = Number.isInteger(error.statusCode) ? error.statusCode : 500;
+    if (statusCode >= 500) console.error("Failed to create product category:", error);
+    return res.status(statusCode).json({ error: statusCode >= 500 ? "Unable to create product category" : error.message });
+  }
+};
+
+exports.updateCategory = async (req, res) => {
+  try {
+    const result = await service.updateCategory(req.params.id, req.body?.name);
+    if (result.found === false) return res.status(404).json({ error: "Category not found" });
+    return res.json({ message: "Category updated" });
+  } catch (error) {
+    const statusCode = Number.isInteger(error.statusCode) ? error.statusCode : 500;
+    if (statusCode >= 500) console.error("Failed to update product category:", error);
+    return res.status(statusCode).json({ error: statusCode >= 500 ? "Unable to update product category" : error.message });
+  }
+};
+
+exports.deleteCategory = async (req, res) => {
+  try {
+    const result = await service.deleteCategory(req.params.id);
+    if (result.affectedRows === 0) return res.status(404).json({ error: "Category not found" });
+    return res.json({ message: "Category deleted" });
+  } catch (error) {
+    const statusCode = Number.isInteger(error.statusCode) ? error.statusCode : 500;
+    if (statusCode >= 500) console.error("Failed to delete product category:", error);
+    return res.status(statusCode).json({ error: statusCode >= 500 ? "Unable to delete product category" : error.message });
+  }
+};
+
 // GET ALL
 exports.getAll = async (req, res) => {
   try {
@@ -102,7 +147,7 @@ exports.create = async (req, res) => {
     }
 
     // CHECK QUYỀN STORE
-    if (req.user.role !== "admin" && req.user.store_id !== parsedStoreId) {
+    if (req.user.role !== "admin" && Number(req.user.store_id) !== parsedStoreId) {
       return res.status(403).json({ error: "Forbidden: wrong store" });
     }
 
@@ -114,11 +159,14 @@ exports.create = async (req, res) => {
       stock_quantity: parsedStockQuantity,
       stock_capacity: parsedStockCapacity,
       is_active: Boolean(is_active),
+      category_id: req.body?.category_id ?? null,
     });
 
     res.status(201).json(result);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    const statusCode = Number.isInteger(err.statusCode) ? err.statusCode : 500;
+    if (statusCode >= 500) console.error("Failed to create product:", err);
+    res.status(statusCode).json({ error: statusCode >= 500 ? "Unable to create product" : err.message });
   }
 };
 
@@ -130,7 +178,7 @@ exports.update = async (req, res) => {
     }
 
     const { id, store_id } = req.params;
-    const { name, price, description, stock_quantity, stock_capacity, is_active } = req.body;
+    const { name, price, description, stock_quantity, stock_capacity, is_active, category_id } = req.body;
 
     const parsedId = Number(id);
     const parsedStoreId = Number(store_id);
@@ -174,7 +222,7 @@ exports.update = async (req, res) => {
     }
 
     // CHECK QUYỀN STORE
-    if (req.user.role !== "admin" && req.user.store_id !== parsedStoreId) {
+    if (req.user.role !== "admin" && Number(req.user.store_id) !== parsedStoreId) {
       return res.status(403).json({ error: "Forbidden: wrong store" });
     }
 
@@ -185,7 +233,8 @@ exports.update = async (req, res) => {
       description === undefined &&
       parsedStockQuantity === undefined &&
       parsedStockCapacity === undefined &&
-      is_active === undefined
+      is_active === undefined &&
+      category_id === undefined
     ) {
       return res.status(400).json({ error: "No data to update" });
     }
@@ -203,7 +252,8 @@ exports.update = async (req, res) => {
       stock_quantity: parsedStockQuantity,
       stock_capacity: parsedStockCapacity,
       is_active: is_active === undefined ? undefined : Boolean(is_active),
-    });
+      category_id,
+    }, req.user);
 
     if (result.found === false || (result.found !== true && result.affectedRows === 0)) {
       return res.status(404).json({ error: "Product not found" });
@@ -236,12 +286,15 @@ exports.adjustStock = async (req, res) => {
   if (!Number.isInteger(delta) || delta === 0) {
     return res.status(400).json({ error: "delta must be a non-zero integer" });
   }
+  if (req.user.role === "staff" && req.user.service !== "order-service") {
+    return res.status(403).json({ error: "Staff cannot adjust inventory directly" });
+  }
   if (req.user.role !== "admin" && Number(req.user.store_id) !== parsedStoreId) {
     return res.status(403).json({ error: "Forbidden: wrong store" });
   }
 
   try {
-    const inventory = await service.adjustStock(parsedId, parsedStoreId, delta);
+    const inventory = await service.adjustStock(parsedId, parsedStoreId, delta, req.user);
     res.json({ product_id: parsedId, ...inventory });
   } catch (err) {
     const statusCode = Number.isInteger(err.statusCode) ? err.statusCode : 500;
@@ -275,7 +328,7 @@ exports.remove = async (req, res) => {
     }
 
     // CHECK QUYỀN STORE
-    if (req.user.role !== "admin" && req.user.store_id !== parsedStoreId) {
+    if (req.user.role !== "admin" && Number(req.user.store_id) !== parsedStoreId) {
       return res.status(403).json({ error: "Forbidden: wrong store" });
     }
 

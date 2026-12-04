@@ -4,39 +4,42 @@ const router = express.Router();
 const controller = require("../controllers/product.controller");
 const { verifyToken, checkRole } = require("../../shared/auth.middleware");
 
+router.get("/categories", verifyToken, checkRole(["admin", "manager", "staff"]), controller.getCategories);
+router.post("/categories", verifyToken, checkRole(["admin"]), controller.createCategory);
+router.put("/categories/:id", verifyToken, checkRole(["admin"]), controller.updateCategory);
+router.delete("/categories/:id", verifyToken, checkRole(["admin"]), controller.deleteCategory);
+
 // Product data is store-scoped.  Require the same auth boundary as the
 // other store APIs so a staff token cannot read another simulated branch.
-router.get("/:store_id/products", verifyToken, checkRole(["admin", "staff"]), controller.getAll);
-router.get("/:store_id/products/:id", verifyToken, checkRole(["admin", "staff"]), controller.getById);
+router.get("/:store_id/products", verifyToken, checkRole(["admin", "manager", "staff"]), controller.getAll);
+router.get("/:store_id/products/:id", verifyToken, checkRole(["admin", "manager", "staff"]), controller.getById);
 
 router.patch(
   "/:store_id/products/:id/stock",
   verifyToken,
-  checkRole(["admin", "staff"]),
+  checkRole(["admin", "manager", "staff"]),
   controller.adjustStock,
 );
 
-// CREATE -> admin + staff
+// Staff can view products but only managers and admins can change them.
 router.post(
   "/:store_id/products",
   verifyToken,
-  checkRole(["admin", "staff"]),
+  checkRole(["admin", "manager"]),
   controller.create,
 );
 
-// UPDATE -> admin + staff
 router.put(
   "/:store_id/products/:id",
   verifyToken,
-  checkRole(["admin", "staff"]),
+  checkRole(["admin", "manager"]),
   controller.update,
 );
 
-// DELETE -> admin + staff
 router.delete(
   "/:store_id/products/:id",
   verifyToken,
-  checkRole(["admin", "staff"]),
+  checkRole(["admin", "manager"]),
   controller.remove,
 );
 

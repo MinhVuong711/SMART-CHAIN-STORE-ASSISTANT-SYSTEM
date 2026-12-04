@@ -70,46 +70,65 @@ function monthDateRange(month) {
   return { from: `${month}-01`, to: `${month}-${String(finalDay).padStart(2, "0")}` };
 }
 
-async function fetchProductSalesAggregate(store_id, token, month) {
+function periodDateRange(period) {
+  if (typeof period === "string") return monthDateRange(period);
+  if (!period || typeof period !== "object") return {};
+  return {
+    ...(period.from ? { from: period.from } : {}),
+    ...(period.to ? { to: period.to } : {}),
+  };
+}
+
+async function fetchProductSalesAggregate(store_id, token, period) {
   const res = await axios.get(`${ORDER_SERVICE_URL}/orders/aggregate/product-sales`, {
-    params: { store_id, ...monthDateRange(month) },
+    params: { store_id, ...periodDateRange(period) },
     headers: { Authorization: `Bearer ${token}` },
-    timeout: 5000,
+    timeout: 15000,
   });
   return res.data.product_sales || [];
 }
 
-async function fetchSummaryAggregate(store_id, token, month) {
+async function fetchSummaryAggregate(store_id, token, period) {
   const today = formatReportDate(new Date());
   const res = await axios.get(`${ORDER_SERVICE_URL}/orders/aggregate/summary`, {
-    params: { store_id, today, yesterday: previousDate(today), ...monthDateRange(month) },
+    params: { store_id, today, yesterday: previousDate(today), ...periodDateRange(period) },
     headers: { Authorization: `Bearer ${token}` },
     timeout: 5000,
   });
   return res.data;
 }
 
-async function fetchTopCustomersAggregate(store_id, token, month) {
+async function fetchTopCustomersAggregate(store_id, token, period) {
   const res = await axios.get(`${ORDER_SERVICE_URL}/orders/aggregate/top-customers`, {
-    params: { store_id, ...monthDateRange(month) },
+    params: { store_id, ...periodDateRange(period) },
     headers: { Authorization: `Bearer ${token}` },
     timeout: 5000,
   });
   return res.data.top_customers || [];
 }
 
-async function fetchStoreCustomers(store_id, token) {
-  const res = await axios.get(`${CUSTOMER_SERVICE_URL}/customers`, {
-    params: { store_id },
+async function fetchCustomer(customerId, token) {
+  const res = await axios.get(`${CUSTOMER_SERVICE_URL}/customers/${customerId}`, {
     headers: { Authorization: `Bearer ${token}` },
     timeout: 5000,
   });
-  return Array.isArray(res.data) ? res.data : [];
+  return res.data;
 }
 
-async function fetchEmployeeCompletions(store_id, month, token) {
+async function fetchTopCustomers(purchases, token) {
+  return Promise.all(purchases.map(async ({ customer_id: customerId }) => {
+    try {
+      return await fetchCustomer(customerId, token);
+    } catch (error) {
+      if (error.response?.status === 404) return null;
+      throw error;
+    }
+  }));
+}
+
+async function fetchEmployeeCompletions(store_id, period, token) {
   const res = await axios.get(`${ORDER_SERVICE_URL}/orders/aggregate/employee-completions`, {
-    params: { store_id, ...(month ? { month } : {}) },
+    params: { store_id, ...periodDateRange(period) },
     headers: { Authorization: `Bearer ${token}` },
     timeout: 5000,
   });
@@ -150,14 +169,14 @@ function buildEmployeePerformance(completions, identities) {
   return { employees, unmatched_completions: unmatchedCompletions };
 }
 
-exports.getEmployeePerformance = async (storeId, month, token) => {
+exports.getEmployeePerformance = async (storeId, period, token) => {
   const [completions, identities] = await Promise.all([
-    fetchEmployeeCompletions(storeId, month, token),
+    fetchEmployeeCompletions(storeId, period, token),
     fetchStoreEmployees(storeId, token),
   ]);
   return {
     store_id: storeId,
-    month,
+    ...(typeof period === "string" ? { month: period } : periodDateRange(period)),
     ...buildEmployeePerformance(completions, identities),
   };
 };
@@ -178,15 +197,13 @@ function buildTopCustomers(customers, purchases) {
   });
 }
 
-exports.getTopCustomers = async (storeId, month, token) => {
-  const [purchases, customers] = await Promise.all([
-    fetchTopCustomersAggregate(storeId, token, month),
-    fetchStoreCustomers(storeId, token),
-  ]);
+exports.getTopCustomers = async (storeId, period, token) => {
+  const purchases = await fetchTopCustomersAggregate(storeId, token, period);
+  const customers = await fetchTopCustomers(purchases, token);
   return {
     store_id: storeId,
-    month,
-    top_customers: buildTopCustomers(customers, purchases),
+    ...(typeof period === "string" ? { month: period } : periodDateRange(period)),
+    top_customers: buildTopCustomers(customers.filter(Boolean), purchases),
   };
 };
 
@@ -231,8 +248,8 @@ exports.getRevenue = async (store_id, token) => {
 };
 
 // GET DAILY REVENUE — doanh thu theo từng ngày
-exports.getDailyRevenue = async (store_id, token, month) => {
-  const aggregate = await fetchSummaryAggregate(store_id, token, month);
+exports.getDailyRevenue = async (store_id, token, period) => {
+  const aggregate = await fetchSummaryAggregate(store_id, token, period);
   return (aggregate.daily_revenue || []).map((row) => ({
     date: formatReportDate(row.date),
     order_count: Number(row.order_count),
@@ -251,12 +268,12 @@ exports.getRevenueComparison = async (store_id, token, ranges) => {
 };
 
 // GET TOP PRODUCTS — dùng order details thật ✅
-exports.getTopProducts = async (store_id, limit = 5, token, month) => {
+exports.getTopProducts = async (store_id, limit = 5, token, period) => {
   if (!Number.isInteger(limit) || limit <= 0 || limit > 50) {
     throw new Error("limit must be between 1 and 50");
   }
 
-  const productSales = await fetchProductSalesAggregate(store_id, token, month);
+  const productSales = await fetchProductSalesAggregate(store_id, token, period);
 
   const products = await fetchProducts(store_id, token);
 
@@ -322,11 +339,11 @@ function buildSummaryMetrics(aggregate, products, productSales, now = new Date()
 }
 
 // GET SUMMARY — tổng hợp tất cả
-exports.getSummary = async (store_id, token, month) => {
+exports.getSummary = async (store_id, token, period, topLimit = 5) => {
   const [aggregate, products, productSales] = await Promise.all([
-    fetchSummaryAggregate(store_id, token, month),
+    fetchSummaryAggregate(store_id, token, period),
     fetchProducts(store_id, token),
-    fetchProductSalesAggregate(store_id, token, month),
+    fetchProductSalesAggregate(store_id, token, period),
   ]);
 
   const details = buildSummaryMetrics(aggregate, products, productSales);
@@ -339,7 +356,7 @@ exports.getSummary = async (store_id, token, month) => {
     today_orders: Number(aggregate.today_orders ?? todayRow?.order_count) || 0,
     today_revenue: Number(aggregate.today_revenue ?? todayRow?.revenue) || 0,
     total_products: products.length,
-    top_products: buildTopProducts(products, productSales, 5),
+    top_products: buildTopProducts(products, productSales, topLimit),
     ...details,
     cause_analysis_evidence: {
       status_counts: details.status_counts,

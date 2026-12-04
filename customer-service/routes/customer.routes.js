@@ -4,29 +4,27 @@ const router = express.Router();
 const controller = require("../controllers/customer.controller");
 const { verifyToken, checkRole } = require("../../shared/auth.middleware");
 
-// CREATE -> admin + staff
-router.post("/", verifyToken, checkRole(["admin", "staff"]), controller.create);
+// Staff can create customers; managers can also manage customers in their store.
+router.post("/", verifyToken, checkRole(["admin", "manager", "staff"]), controller.create);
 
-// GET ALL -> admin + staff
-router.get("/", verifyToken, checkRole(["admin", "staff"]), controller.getAll);
+router.get("/", verifyToken, checkRole(["admin", "manager", "staff"]), controller.getAll);
 
 // GET BY ID -> admin + staff
 router.get(
   "/:id",
   verifyToken,
-  checkRole(["admin", "staff"]),
+  checkRole(["admin", "manager", "staff"]),
   controller.getById,
 );
 
-// UPDATE -> admin + staff
+// Staff can create and view customers, but only managers/admins can edit.
 router.put(
   "/:id",
   verifyToken,
-  checkRole(["admin", "staff"]),
+  checkRole(["admin", "manager"]),
   controller.update,
 );
 
-// DELETE -> admin only
-router.delete("/:id", verifyToken, checkRole(["admin"]), controller.remove);
+router.delete("/:id", verifyToken, checkRole(["admin", "manager"]), controller.remove);
 
 module.exports = router;

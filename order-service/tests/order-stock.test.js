@@ -3,6 +3,7 @@ const axios = require("axios");
 
 process.env.PRODUCT_SERVICE_URL = "http://product.test";
 process.env.CUSTOMER_SERVICE_URL = "http://customer.test";
+process.env.JWT_SECRET = process.env.JWT_SECRET || "order-stock-test-secret";
 
 const inventory = new Map();
 const capacity = new Map();
@@ -10,6 +11,7 @@ const stockCalls = [];
 let commitCount = 0;
 let rollbackCount = 0;
 let nextOrderId = 500;
+let cancellationOrder = null;
 
 const connection = {
   async beginTransaction() {},
@@ -28,6 +30,13 @@ const connection = {
     if (sql.startsWith("INSERT INTO order_details")) {
       return [{ affectedRows: 1 }, undefined];
     }
+    if (sql.includes("FROM orders WHERE id = ? AND is_deleted = 0 FOR UPDATE")) {
+      return [cancellationOrder ? [{ ...cancellationOrder }] : []];
+    }
+    if (sql.includes("FROM order_details WHERE order_id = ? GROUP BY product_id")) {
+      return [[{ product_id: 10, quantity: 2 }]];
+    }
+    if (sql.startsWith("INSERT INTO audit_logs")) return [{ affectedRows: 1 }, undefined];
     throw new Error(`Unexpected SQL in order stock test: ${sql}`);
   },
 };
@@ -139,6 +148,20 @@ async function run() {
   ]);
   assert.strictEqual(inventory.get(10), 5);
   assert.strictEqual(inventory.get(20), 2);
+  assert.strictEqual(commitCount, 0);
+  assert.strictEqual(rollbackCount, 1);
+
+  inventory.set(10, 4);
+  stockCalls.length = 0;
+  commitCount = 0;
+  rollbackCount = 0;
+  cancellationOrder = { id: 501, store_id: 7, status: "completed" };
+  await assert.rejects(
+    orderService.cancelOrder(501, { id: 4, role: "manager", store_id: 7 }, "test-token"),
+    (error) => error.statusCode === 409,
+  );
+  assert.strictEqual(inventory.get(10), 4);
+  assert.deepStrictEqual(stockCalls, []);
   assert.strictEqual(commitCount, 0);
   assert.strictEqual(rollbackCount, 1);
 

@@ -2,12 +2,15 @@ const db = require("../db");
 
 // CREATE
 exports.create = async (data) => {
-  let { name, phone, email, store_id } = data;
+  let { name, phone, email, store_id, customer_type = "regular" } = data;
 
   // trim input
   name = name?.trim();
   phone = phone?.trim();
   email = email?.trim();
+  if (!["regular", "vip"].includes(customer_type)) {
+    throw new Error("Invalid customer type");
+  }
 
   // validate required
   if (!name || !phone) {
@@ -25,8 +28,8 @@ exports.create = async (data) => {
 
   try {
     const [result] = await db.query(
-      "INSERT INTO customers (name, phone, email, store_id) VALUES (?, ?, ?, ?)",
-      [name, phone, email || null, Number(store_id)],
+      "INSERT INTO customers (name, phone, email, store_id, customer_type) VALUES (?, ?, ?, ?, ?)",
+      [name, phone, email || null, Number(store_id), customer_type],
     );
 
     return { id: result.insertId };
@@ -42,13 +45,13 @@ exports.create = async (data) => {
 exports.getAll = async (store_id) => {
   if (store_id) {
     const [rows] = await db.query(
-      "SELECT * FROM customers WHERE store_id = ?",
+      "SELECT * FROM customers WHERE store_id = ? AND is_deleted = 0",
       [store_id],
     );
     return rows;
   } else {
     // admin
-    const [rows] = await db.query("SELECT * FROM customers");
+    const [rows] = await db.query("SELECT * FROM customers WHERE is_deleted = 0");
     return rows;
   }
 };
@@ -57,13 +60,13 @@ exports.getAll = async (store_id) => {
 exports.getById = async (id, store_id) => {
   if (store_id) {
     const [rows] = await db.query(
-      "SELECT * FROM customers WHERE id = ? AND store_id = ?",
+      "SELECT * FROM customers WHERE id = ? AND store_id = ? AND is_deleted = 0",
       [id, store_id],
     );
     return rows[0];
   } else {
     // admin
-    const [rows] = await db.query("SELECT * FROM customers WHERE id = ?", [id]);
+    const [rows] = await db.query("SELECT * FROM customers WHERE id = ? AND is_deleted = 0", [id]);
     return rows[0];
   }
 };
@@ -88,6 +91,11 @@ exports.update = async (id, data, store_id) => {
     updates.push("email=?");
     params.push(data.email === null ? null : data.email.trim());
   }
+  if (data.customer_type !== undefined) {
+    if (!["regular", "vip"].includes(data.customer_type)) throw new Error("Invalid customer type");
+    updates.push("customer_type=?");
+    params.push(data.customer_type);
+  }
 
   if (updates.length === 0) {
     throw new Error("No data to update");
@@ -96,10 +104,10 @@ exports.update = async (id, data, store_id) => {
   query += updates.join(", ");
 
   if (store_id) {
-    query += " WHERE id=? AND store_id=?";
+    query += " WHERE id=? AND store_id=? AND is_deleted=0";
     params.push(id, store_id);
   } else {
-    query += " WHERE id=?";
+    query += " WHERE id=? AND is_deleted=0";
     params.push(id);
   }
 
@@ -107,16 +115,16 @@ exports.update = async (id, data, store_id) => {
   return result;
 };
 
-// DELETE
+// Soft delete preserves order references and purchase history.
 exports.remove = async (id, store_id) => {
   let result;
   if (store_id) {
     [result] = await db.query(
-      "DELETE FROM customers WHERE id=? AND store_id=?",
+      "UPDATE customers SET is_deleted=1 WHERE id=? AND store_id=? AND is_deleted=0",
       [id, store_id],
     );
   } else {
-    [result] = await db.query("DELETE FROM customers WHERE id=?", [id]);
+    [result] = await db.query("UPDATE customers SET is_deleted=1 WHERE id=? AND is_deleted=0", [id]);
   }
 
   return result;

@@ -3,6 +3,17 @@ const CUSTOMER_SERVICE_URL = process.env.CUSTOMER_SERVICE_URL;
 
 const db = require("../db");
 const axios = require("axios");
+const jwt = require("jsonwebtoken");
+
+function stockToken(user) {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw orderError("JWT_SECRET is required for internal inventory requests", 500);
+  return jwt.sign(
+    { id: Number(user.id), role: user.role, store_id: Number(user.store_id), service: "order-service" },
+    secret,
+    { expiresIn: "2m" },
+  );
+}
 
 function orderError(message, statusCode) {
   const error = new Error(message);
@@ -46,7 +57,7 @@ exports.create = async (user, data, token) => {
     throw new Error("Customer does not belong to this store");
   }
 
-  if (user.role !== "admin" && firstStore !== user.store_id) {
+  if (user.role !== "admin" && firstStore !== Number(user.store_id)) {
     throw new Error("Unauthorized store access");
   }
 
@@ -102,6 +113,7 @@ exports.create = async (user, data, token) => {
 
   // TRANSACTION START
   const conn = await db.getConnection();
+  const inventoryToken = stockToken(user);
   const reservedStock = [];
   let transactionStarted = false;
 
@@ -140,7 +152,7 @@ exports.create = async (user, data, token) => {
           { delta: -quantity },
           {
             timeout: 3000,
-            headers: { Authorization: `Bearer ${token}` },
+            headers: { Authorization: `Bearer ${inventoryToken}` },
           },
         );
         reservedStock.push({ productId, quantity });
@@ -192,7 +204,7 @@ exports.create = async (user, data, token) => {
           { delta: reservation.quantity },
           {
             timeout: 3000,
-            headers: { Authorization: `Bearer ${token}` },
+            headers: { Authorization: `Bearer ${inventoryToken}` },
           },
         );
       } catch (error) {
@@ -217,6 +229,9 @@ exports.create = async (user, data, token) => {
 };
 
 exports.completeOrder = async (orderId, user) => {
+  if (user.role === "staff") {
+    throw orderError("Staff cannot complete orders", 403);
+  }
   const connection = await db.getConnection();
   let transactionStarted = false;
 
@@ -224,7 +239,7 @@ exports.completeOrder = async (orderId, user) => {
     await connection.beginTransaction();
     transactionStarted = true;
     const [orders] = await connection.query(
-      "SELECT id, store_id, status, completed_by, completed_at FROM orders WHERE id = ? FOR UPDATE",
+      "SELECT id, store_id, status, completed_by, completed_at FROM orders WHERE id = ? AND is_deleted = 0 FOR UPDATE",
       [orderId],
     );
 
@@ -258,6 +273,12 @@ exports.completeOrder = async (orderId, user) => {
       "SELECT id, store_id, status, completed_by, completed_at FROM orders WHERE id = ?",
       [orderId],
     );
+    await connection.query(
+      `INSERT INTO audit_logs
+        (actor_id, actor_role, action, entity_type, entity_id, store_id, metadata)
+       VALUES (?, ?, 'order.complete', 'order', ?, ?, ?)`,
+      [Number(user.id), user.role, String(orderId), Number(order.store_id), JSON.stringify({ status_from: order.status, status_to: "completed" })],
+    );
     await connection.commit();
     transactionStarted = false;
     return updatedOrders[0];
@@ -269,74 +290,364 @@ exports.completeOrder = async (orderId, user) => {
   }
 };
 
+async function validateOrderContents(user, storeId, customerId, items, token) {
+  if (!Array.isArray(items) || items.length === 0) {
+    throw orderError("Order must contain at least one product", 400);
+  }
+  const customerResponse = await axios.get(`${CUSTOMER_SERVICE_URL}/customers/${customerId}`, {
+    timeout: 3000,
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (Number(customerResponse.data.store_id) !== storeId) {
+    throw orderError("Customer does not belong to this store", 400);
+  }
+  const normalizedItems = items.map((item) => {
+    const productId = Number(item.product_id);
+    const itemStoreId = Number(item.store_id === undefined ? storeId : item.store_id);
+    const quantity = Number(item.quantity);
+    if (!Number.isInteger(productId) || productId <= 0
+      || itemStoreId !== storeId
+      || !Number.isInteger(quantity) || quantity <= 0) {
+      throw orderError("Invalid order item", 400);
+    }
+    return { product_id: productId, store_id: itemStoreId, quantity };
+  });
+  const responses = await Promise.all(normalizedItems.map((item) => axios.get(
+    `${PRODUCT_SERVICE_URL}/${storeId}/products/${item.product_id}`,
+    { timeout: 3000, headers: { Authorization: `Bearer ${token}` } },
+  )));
+  const consolidated = new Map();
+  responses.forEach((response, index) => {
+    const item = normalizedItems[index];
+    const entry = consolidated.get(item.product_id) || {
+      product_id: item.product_id,
+      price: Number(response.data.price),
+      quantity: 0,
+    };
+    if (!Number.isFinite(entry.price) || entry.price <= 0) {
+      throw orderError("Invalid product price", 502);
+    }
+    entry.quantity += item.quantity;
+    consolidated.set(item.product_id, entry);
+  });
+  const productList = [...consolidated.values()];
+  return {
+    productList,
+    total: productList.reduce((sum, item) => sum + item.price * item.quantity, 0),
+  };
+}
+
+async function applyStockDelta(storeId, productId, delta, token) {
+  if (!delta) return;
+  await axios.patch(
+    `${PRODUCT_SERVICE_URL}/${storeId}/products/${productId}/stock`,
+    { delta },
+    { timeout: 3000, headers: { Authorization: `Bearer ${token}` } },
+  );
+}
+
+exports.updateOrder = async (orderId, user, data, token) => {
+  if (user.role === "staff") throw orderError("Staff cannot edit orders", 403);
+  const customerId = Number(data.customer_id);
+  if (!Number.isInteger(customerId) || customerId <= 0) {
+    throw orderError("Invalid customer_id", 400);
+  }
+  const connection = await db.getConnection();
+  let storeId;
+  const stockChanges = [];
+  let transactionStarted = false;
+  try {
+    await connection.beginTransaction();
+    transactionStarted = true;
+    const [orders] = await connection.query(
+      "SELECT id, store_id, status FROM orders WHERE id = ? AND is_deleted = 0 FOR UPDATE",
+      [orderId],
+    );
+    if (!orders.length) throw orderError("Order not found", 404);
+    const order = orders[0];
+    if (user.role !== "admin" && Number(order.store_id) !== Number(user.store_id)) {
+      throw orderError("Forbidden", 403);
+    }
+    if (String(order.status).toLowerCase() !== "pending") {
+      throw orderError("Only pending orders can be edited", 409);
+    }
+    storeId = Number(order.store_id);
+    const { productList, total } = await validateOrderContents(
+      user,
+      storeId,
+      customerId,
+      data.items,
+      token,
+    );
+    const [oldRows] = await connection.query(
+      "SELECT product_id, SUM(quantity) AS quantity FROM order_details WHERE order_id = ? GROUP BY product_id",
+      [orderId],
+    );
+    const oldQuantities = new Map(oldRows.map((row) => [Number(row.product_id), Number(row.quantity)]));
+    const newQuantities = new Map(productList.map((item) => [item.product_id, item.quantity]));
+    const productIds = new Set([...oldQuantities.keys(), ...newQuantities.keys()]);
+    for (const productId of productIds) {
+      const delta = (oldQuantities.get(productId) || 0) - (newQuantities.get(productId) || 0);
+      if (delta) {
+        await applyStockDelta(storeId, productId, delta, stockToken(user));
+        stockChanges.push({ productId, delta });
+      }
+    }
+    await connection.query(
+      "UPDATE orders SET customer_id = ?, total_price = ? WHERE id = ? AND is_deleted = 0",
+      [customerId, total, orderId],
+    );
+    await connection.query("DELETE FROM order_details WHERE order_id = ?", [orderId]);
+    for (const item of productList) {
+      await connection.query(
+        "INSERT INTO order_details (order_id, product_id, price, quantity) VALUES (?, ?, ?, ?)",
+        [orderId, item.product_id, item.price, item.quantity],
+      );
+    }
+    await connection.query(
+      `INSERT INTO audit_logs
+        (actor_id, actor_role, action, entity_type, entity_id, store_id, metadata)
+       VALUES (?, ?, 'order.edit', 'order', ?, ?, ?)`,
+      [Number(user.id), user.role, String(orderId), storeId, JSON.stringify({
+        status: order.status,
+        total_price: total,
+        previous_items: oldRows,
+        updated_items: productList,
+      })],
+    );
+    await connection.commit();
+    transactionStarted = false;
+    return { id: orderId, store_id: storeId, customer_id: customerId, total_price: total, status: order.status };
+  } catch (error) {
+    if (transactionStarted) await connection.rollback();
+    const compensationErrors = [];
+    for (let index = stockChanges.length - 1; index >= 0; index -= 1) {
+      const change = stockChanges[index];
+      try {
+        await applyStockDelta(storeId, change.productId, -change.delta, stockToken(user));
+      } catch (compensationError) {
+        compensationErrors.push(compensationError);
+        console.error("Failed to compensate stock for order edit:", compensationError);
+      }
+    }
+    if (compensationErrors.length) {
+      throw orderError("Order edit failed and inventory compensation was incomplete; contact an administrator", 500);
+    }
+    throw error;
+  } finally {
+    connection.release();
+  }
+};
+
+exports.cancelOrder = async (orderId, user, token) => {
+  if (user.role === "staff") throw orderError("Staff cannot cancel orders", 403);
+  const connection = await db.getConnection();
+  const stockChanges = [];
+  let transactionStarted = false;
+  let storeId;
+  try {
+    await connection.beginTransaction();
+    transactionStarted = true;
+    const [orders] = await connection.query(
+      "SELECT id, store_id, status FROM orders WHERE id = ? AND is_deleted = 0 FOR UPDATE",
+      [orderId],
+    );
+    if (!orders.length) throw orderError("Order not found", 404);
+    const order = orders[0];
+    storeId = Number(order.store_id);
+    if (user.role !== "admin" && storeId !== Number(user.store_id)) {
+      throw orderError("Forbidden", 403);
+    }
+    if (String(order.status).toLowerCase() !== "pending") {
+      throw orderError("Only pending orders can be cancelled", 409);
+    }
+    const [items] = await connection.query(
+      "SELECT product_id, SUM(quantity) AS quantity FROM order_details WHERE order_id = ? GROUP BY product_id",
+      [orderId],
+    );
+    for (const item of items) {
+      const delta = Number(item.quantity);
+      await applyStockDelta(storeId, Number(item.product_id), delta, stockToken(user));
+      stockChanges.push({ productId: Number(item.product_id), delta });
+    }
+    await connection.query(
+      "UPDATE orders SET status = 'cancelled', is_deleted = 1, deleted_at = NOW(), deleted_by = ? WHERE id = ? AND is_deleted = 0",
+      [Number(user.id), orderId],
+    );
+    await connection.query(
+      `INSERT INTO audit_logs
+        (actor_id, actor_role, action, entity_type, entity_id, store_id, metadata)
+       VALUES (?, ?, 'order.cancel', 'order', ?, ?, ?)`,
+      [Number(user.id), user.role, String(orderId), storeId, JSON.stringify({ status_from: order.status, status_to: "cancelled" })],
+    );
+    await connection.commit();
+    transactionStarted = false;
+    return { id: orderId, store_id: storeId, status: "cancelled", is_deleted: 1 };
+  } catch (error) {
+    if (transactionStarted) await connection.rollback();
+    const compensationErrors = [];
+    for (let index = stockChanges.length - 1; index >= 0; index -= 1) {
+      const change = stockChanges[index];
+      try {
+        await applyStockDelta(storeId, change.productId, -change.delta, stockToken(user));
+      } catch (compensationError) {
+        compensationErrors.push(compensationError);
+        console.error("Failed to compensate stock for order cancellation:", compensationError);
+      }
+    }
+    if (compensationErrors.length) {
+      throw orderError("Order cancellation failed and inventory compensation was incomplete; contact an administrator", 500);
+    }
+    throw error;
+  } finally {
+    connection.release();
+  }
+};
+
 // GET ALL (MULTI-STORE)
-exports.getAll = async (store_id, limit = null) => {
+exports.getAll = async (store_id, limit = null, from = null, to = null, status = null) => {
+  const conditions = ["store_id = ?"];
+  const values = [Number(store_id)];
+  if (status === "cancelled" || status === "canceled") {
+    conditions.push("LOWER(status) IN ('cancelled', 'canceled')");
+  } else {
+    conditions.push("is_deleted = 0");
+  }
+  addDateRangeConditions(conditions, values, "created_at", from, to);
+  if (status && status !== "cancelled" && status !== "canceled") {
+    conditions.push("LOWER(status) = ?");
+    values.push(String(status).toLowerCase());
+  }
+  const completedByRole = `(SELECT audit.actor_role FROM audit_logs AS audit
+      WHERE audit.entity_type = 'order'
+        AND audit.action = 'order.complete'
+        AND CAST(audit.entity_id AS UNSIGNED) = orders.id
+        AND audit.store_id = orders.store_id
+        AND audit.actor_id = orders.completed_by
+      ORDER BY audit.id DESC
+      LIMIT 1) AS completed_by_role`;
   const [rows] = limit === null
     ? await db.query(
-      "SELECT * FROM orders WHERE store_id=? ORDER BY id DESC",
-      [store_id],
+      `SELECT orders.*, ${completedByRole} FROM orders WHERE ${conditions.join(" AND ")} ORDER BY id DESC`,
+      values,
     )
     : await db.query(
-      "SELECT * FROM orders WHERE store_id=? ORDER BY created_at DESC, id DESC LIMIT ?",
-      [store_id, limit],
+      `SELECT orders.*, ${completedByRole} FROM orders WHERE ${conditions.join(" AND ")} ORDER BY created_at DESC, id DESC LIMIT ?`,
+      [...values, limit],
     );
 
   return rows;
 };
 
+exports.getRecent = async (store_id, limit = 5, user = null) => {
+  if (!Number.isInteger(Number(store_id)) || Number(store_id) <= 0) {
+    throw orderError("Invalid store_id", 400);
+  }
+  if (!user || (user.role !== "admin" && Number(user.store_id) !== Number(store_id))) {
+    throw orderError("Forbidden", 403);
+  }
+  if (!Number.isInteger(Number(limit)) || Number(limit) < 1 || Number(limit) > 50) {
+    throw orderError("limit must be between 1 and 50", 400);
+  }
+
+  const [rows] = await db.query(
+    "SELECT * FROM orders WHERE store_id=? AND is_deleted=0 ORDER BY created_at DESC, id DESC LIMIT ?",
+    [Number(store_id), Number(limit)],
+  );
+  return rows;
+};
+
+function addDateRangeConditions(conditions, params, column, from, to) {
+  const normalizedFrom = from && from.length === 10 ? `${from} 00:00:00` : from?.replace("T", " ");
+  const normalizedTo = to && to.length === 10 ? `${to} 00:00:00` : to?.replace("T", " ");
+  if (from) {
+    conditions.push(`${column} >= ?`);
+    params.push(normalizedFrom);
+  }
+  if (to && to.length === 10) {
+    conditions.push(`${column} < DATE_ADD(?, INTERVAL 1 DAY)`);
+    params.push(normalizedTo);
+  } else if (to) {
+    conditions.push(`${column} <= ?`);
+    params.push(normalizedTo);
+  }
+}
+
+exports.getCustomerPurchaseAggregate = async (storeId = null, from, to) => {
+  const conditions = ["o.is_deleted = 0", "o.status = 'completed'", "o.customer_id IS NOT NULL"];
+  const params = [];
+  if (storeId !== null && storeId !== undefined) {
+    conditions.unshift("o.store_id = ?");
+    params.push(Number(storeId));
+  }
+  addDateRangeConditions(conditions, params, "o.completed_at", from, to);
+  const [rows] = await db.query(
+    `SELECT o.customer_id, COALESCE(SUM(od.quantity), 0) AS purchase_quantity
+     FROM orders o USE INDEX (idx_orders_store_deleted_status_customer)
+     JOIN order_details od ON od.order_id = o.id
+     WHERE ${conditions.join(" AND ")}
+     GROUP BY o.customer_id
+     ORDER BY purchase_quantity DESC, o.customer_id ASC`,
+    params,
+  );
+  return rows.map((row) => ({
+    customer_id: Number(row.customer_id),
+    purchase_quantity: Number(row.purchase_quantity),
+  }));
+};
+
 exports.getProductSalesAggregate = async (store_id, from, to) => {
-  const conditions = ["o.store_id = ?"];
+  const conditions = ["o.store_id = ?", "o.is_deleted = 0"];
   const params = [store_id];
-  if (from) { conditions.push("o.created_at >= ?"); params.push(from); }
-  if (to) { conditions.push("o.created_at < DATE_ADD(?, INTERVAL 1 DAY)"); params.push(to); }
+  addDateRangeConditions(conditions, params, "o.created_at", from, to);
   const [rows] = await db.query(`SELECT od.product_id, SUM(od.quantity) AS total_quantity, SUM(od.price * od.quantity) AS total_revenue FROM orders o JOIN order_details od ON od.order_id = o.id WHERE ${conditions.join(" AND ")} GROUP BY od.product_id ORDER BY total_quantity DESC`, params);
   return rows;
 };
 
 exports.getSummaryAggregate = async (storeId, { from, to, today, yesterday } = {}) => {
-  const conditions = ["store_id = ?"];
+  const conditions = ["store_id = ?", "is_deleted = 0"];
   const params = [storeId];
-  if (from) {
-    conditions.push("created_at >= ?");
-    params.push(`${from} 00:00:00`);
-  }
-  if (to) {
-    conditions.push("created_at < DATE_ADD(?, INTERVAL 1 DAY)");
-    params.push(`${to} 00:00:00`);
-  }
+  addDateRangeConditions(conditions, params, "created_at", from, to);
   const where = `WHERE ${conditions.join(" AND ")}`;
-  const [totals] = await db.query(
-    `SELECT COUNT(*) AS total_orders, COALESCE(SUM(total_price), 0) AS total_revenue FROM orders ${where}`,
-    params,
-  );
-  const [statuses] = await db.query(
-    `SELECT COALESCE(status, 'unknown') AS status, COUNT(*) AS count FROM orders ${where} GROUP BY status`,
-    params,
-  );
-  const [daily] = await db.query(
-    `SELECT DATE(created_at) AS date, COUNT(*) AS order_count, COALESCE(SUM(total_price), 0) AS revenue FROM orders ${where} GROUP BY DATE(created_at) ORDER BY date DESC`,
-    params,
-  );
-  let todayOrders = 0;
-  let todayRevenue = 0;
-  let yesterdayOrders = 0;
-  let yesterdayRevenue = 0;
-  if (today) {
-    const [todayRows] = await db.query(
-      "SELECT COUNT(*) AS order_count, COALESCE(SUM(total_price), 0) AS revenue FROM orders WHERE store_id = ? AND created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)",
+  const statusConditions = ["store_id = ?", "(is_deleted = 0 OR LOWER(status) IN ('cancelled', 'canceled'))"];
+  const statusParams = [storeId];
+  addDateRangeConditions(statusConditions, statusParams, "created_at", from, to);
+  const [
+    [totals],
+    [statuses],
+    [daily],
+    [todayRows],
+    [yesterdayRows],
+  ] = await Promise.all([
+    db.query(
+      `SELECT COUNT(*) AS total_orders, COALESCE(SUM(total_price), 0) AS total_revenue FROM orders ${where}`,
+      params,
+    ),
+    db.query(
+      `SELECT COALESCE(status, 'unknown') AS status, COUNT(*) AS count FROM orders WHERE ${statusConditions.join(" AND ")} GROUP BY status`,
+      statusParams,
+    ),
+    db.query(
+      `SELECT DATE(created_at) AS date, COUNT(*) AS order_count, COALESCE(SUM(total_price), 0) AS revenue FROM orders ${where} GROUP BY DATE(created_at) ORDER BY date DESC`,
+      params,
+    ),
+    today
+      ? db.query(
+      "SELECT COUNT(*) AS order_count, COALESCE(SUM(total_price), 0) AS revenue FROM orders WHERE store_id = ? AND is_deleted = 0 AND created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)",
       [storeId, `${today} 00:00:00`, `${today} 00:00:00`],
-    );
-    todayOrders = Number(todayRows[0].order_count);
-    todayRevenue = Number(todayRows[0].revenue);
-  }
-  if (yesterday) {
-    const [yesterdayRows] = await db.query(
-      "SELECT COUNT(*) AS order_count, COALESCE(SUM(total_price), 0) AS revenue FROM orders WHERE store_id = ? AND created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)",
+      )
+      : Promise.resolve([[]]),
+    yesterday
+      ? db.query(
+      "SELECT COUNT(*) AS order_count, COALESCE(SUM(total_price), 0) AS revenue FROM orders WHERE store_id = ? AND is_deleted = 0 AND created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)",
       [storeId, `${yesterday} 00:00:00`, `${yesterday} 00:00:00`],
-    );
-    yesterdayOrders = Number(yesterdayRows[0].order_count);
-    yesterdayRevenue = Number(yesterdayRows[0].revenue);
-  }
+      )
+      : Promise.resolve([[]]),
+  ]);
+  const todayOrders = Number(todayRows[0]?.order_count) || 0;
+  const todayRevenue = Number(todayRows[0]?.revenue) || 0;
+  const yesterdayOrders = Number(yesterdayRows[0]?.order_count) || 0;
+  const yesterdayRevenue = Number(yesterdayRows[0]?.revenue) || 0;
   return {
     total_orders: Number(totals[0].total_orders),
     total_revenue: Number(totals[0].total_revenue),
@@ -354,16 +665,9 @@ exports.getSummaryAggregate = async (storeId, { from, to, today, yesterday } = {
 };
 
 exports.getTopCustomersAggregate = async (storeId, from, to) => {
-  const conditions = ["store_id = ?", "status = 'completed'", "customer_id IS NOT NULL"];
+  const conditions = ["store_id = ?", "is_deleted = 0", "status = 'completed'", "customer_id IS NOT NULL"];
   const params = [storeId];
-  if (from) {
-    conditions.push("completed_at >= ?");
-    params.push(`${from} 00:00:00`);
-  }
-  if (to) {
-    conditions.push("completed_at < DATE_ADD(?, INTERVAL 1 DAY)");
-    params.push(`${to} 00:00:00`);
-  }
+  addDateRangeConditions(conditions, params, "completed_at", from, to);
   const [rows] = await db.query(
     `SELECT customer_id, COUNT(*) AS completed_orders, COALESCE(SUM(total_price), 0) AS total_spent FROM orders WHERE ${conditions.join(" AND ")} GROUP BY customer_id ORDER BY total_spent DESC, completed_orders DESC, customer_id ASC LIMIT 3`,
     params,
@@ -375,20 +679,23 @@ exports.getTopCustomersAggregate = async (storeId, from, to) => {
   }));
 };
 
-exports.getEmployeeCompletions = async (storeId, month) => {
+exports.getEmployeeCompletions = async (storeId, period) => {
   const conditions = [
     "store_id = ?",
+    "is_deleted = 0",
     "status = 'completed'",
     "completed_by IS NOT NULL",
   ];
   const params = [storeId];
-  if (month) {
-    const monthStart = `${month}-01 00:00:00`;
+  if (typeof period === "string" && period) {
+    const monthStart = `${period}-01 00:00:00`;
     conditions.push(
       "completed_at >= ?",
       "completed_at < DATE_ADD(?, INTERVAL 1 MONTH)",
     );
     params.push(monthStart, monthStart);
+  } else if (period && typeof period === "object") {
+    addDateRangeConditions(conditions, params, "completed_at", period.from, period.to);
   }
   const [rows] = await db.query(
     `SELECT completed_by, COUNT(*) AS completed_orders FROM orders WHERE ${conditions.join(" AND ")} GROUP BY completed_by ORDER BY completed_orders DESC, completed_by ASC`,
@@ -403,9 +710,12 @@ exports.getEmployeeCompletions = async (storeId, month) => {
 // GET ORDER DETAILS
 exports.getDetails = async (order_id) => {
   // Lấy thông tin order
-  const [orders] = await db.query("SELECT * FROM orders WHERE id=?", [
+  const [orders] = await db.query(
+    "SELECT * FROM orders WHERE id=? AND (is_deleted=0 OR LOWER(status) IN ('cancelled', 'canceled'))",
+    [
     order_id,
-  ]);
+    ],
+  );
 
   if (orders.length === 0) return null;
 
@@ -421,4 +731,15 @@ exports.getDetails = async (order_id) => {
     order,
     items: details,
   };
+};
+
+exports.getCustomerHistory = async (customerId, storeId) => {
+  const [rows] = await db.query(
+    `SELECT id, created_by, store_id, customer_id, total_price, status, created_at, completed_at
+     FROM orders
+     WHERE customer_id = ? AND store_id = ? AND is_deleted = 0
+     ORDER BY created_at DESC, id DESC`,
+    [customerId, storeId],
+  );
+  return rows;
 };

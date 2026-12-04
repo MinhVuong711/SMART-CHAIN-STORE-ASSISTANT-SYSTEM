@@ -7,6 +7,8 @@ CREATE TABLE IF NOT EXISTS customers (
   phone VARCHAR(32) NULL,
   email VARCHAR(255) NULL,
   store_id INT NOT NULL,
+  customer_type VARCHAR(16) NOT NULL DEFAULT 'regular',
+  is_deleted TINYINT(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
   UNIQUE KEY uq_customer_store (id, store_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

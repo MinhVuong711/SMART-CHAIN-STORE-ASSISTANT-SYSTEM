@@ -169,6 +169,20 @@
   resize: vertical;
 }
 
+.ai-form #question {
+  height: 62px;
+  min-height: 62px;
+  padding: 0 12px;
+  line-height: 60px;
+}
+
+.ai-form #question.ai-question-multiline {
+  height: auto;
+  min-height: 62px;
+  padding: 6px 12px;
+  line-height: 1.5;
+}
+
 .ai-form-actions {
   display: flex;
   align-items: center;

@@ -2,21 +2,33 @@
   position: relative;
   overflow: hidden;
   min-height: 126px;
-  border: 0;
+  border: 1px solid #39875b;
   border-radius: 15px;
-  background: linear-gradient(112deg, #0b3935 0%, #0c625b 100%);
-  color: #fff;
+  background-image:
+    radial-gradient(ellipse at 88% 30%, #70d1b680 0, transparent 42%),
+    radial-gradient(ellipse at 12% 90%, #46b99580 0, transparent 48%),
+    linear-gradient(112deg, #145d56 0%, #117a70 52%, #128376 100%);
+  background-size: 160% 160%, 160% 160%, 160% 160%;
+  background-position: 0% 50%, 100% 50%, 50% 50%;
+  animation: dashboard-color-flow 16s ease-in-out infinite alternate;
+  box-shadow: 0 12px 30px #17452b29;
+  color: #f5f8eb;
 }
 
 .welcome h2,
 .welcome .text-muted,
 .welcome .small,
 .welcome .fw-bold {
-  color: #fff !important;
+  color: #e4f0e2 !important;
+}
+
+.welcome h2,
+.welcome .fw-bold {
+  color: #f5f8eb !important;
 }
 
 .welcome .text-primary {
-  color: #f4b24c !important;
+  color: #a8e7d5 !important;
   font-size: 12px;
   letter-spacing: .14em;
 }
@@ -28,7 +40,28 @@
   width: 130px;
   height: 90px;
   border-radius: 50%;
-  background: #ffffff10;
+  background: radial-gradient(ellipse, #80d8bf8e 0%, #4bbd9b80 42%, transparent 72%);
+  filter: blur(8px);
+  animation: dashboard-accent-drift 12s ease-in-out infinite alternate;
+}
+
+@keyframes dashboard-color-flow {
+  to {
+    background-position: 100% 50%, 0% 50%, 50% 50%;
+  }
+}
+
+@keyframes dashboard-accent-drift {
+  to {
+    transform: translate(-24px, 12px) scale(1.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome,
+  .welcome-accent {
+    animation: none;
+  }
 }
 
 .stat-icon {
@@ -66,7 +99,37 @@
   white-space: nowrap;
 }
 
+#dashboard .customer-name-row {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 20px;
+  padding-right: 38px;
+}
+
+#dashboard .customer-name-row .customer-vip-badge {
+  position: absolute;
+  top: -4px;
+  right: 0;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  border: 1px solid #e8c15c;
+  border-radius: 999px;
+  background: #fff5cc;
+  color: #966b00;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
 #dashboard .status {
+  width: 90px;
+  height: 28px;
+  justify-content: center;
   padding: 4px 8px;
   font-size: 12px;
 }

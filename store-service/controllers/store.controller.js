@@ -7,7 +7,7 @@ exports.create = async (req, res) => {
       return res.status(401).json({ error: "Unauthorized" });
     }
 
-    const { name, address } = req.body;
+    const { name, address, phone } = req.body;
 
     if (!name) {
       return res.status(400).json({ error: "Store name is required" });
@@ -26,8 +26,11 @@ exports.create = async (req, res) => {
         .status(400)
         .json({ error: "Store address must be a string or null" });
     }
+    if (phone !== undefined && phone !== null && typeof phone !== "string") {
+      return res.status(400).json({ error: "Store phone must be a string or null" });
+    }
 
-    const result = await service.create({ name, address });
+    const result = await service.create({ name, address, phone });
 
     res.status(201).json(result);
   } catch (err) {
@@ -39,7 +42,7 @@ exports.create = async (req, res) => {
   }
 };
 
-// GET ALL (public hoặc login đều được)
+// GET ALL (admin only)
 exports.getAll = async (req, res) => {
   try {
     let { page = 1, limit = 10 } = req.query;
@@ -63,13 +66,16 @@ exports.getAll = async (req, res) => {
   }
 };
 
-// GET BY ID
+// GET BY ID (all roles are restricted to their assigned store)
 exports.getById = async (req, res) => {
   try {
     const id = Number(req.params.id);
 
     if (!Number.isInteger(id)) {
       return res.status(400).json({ error: "Invalid ID" });
+    }
+    if (req.user.role !== "admin" && Number(req.user.store_id) !== id) {
+      return res.status(403).json({ error: "Forbidden" });
     }
 
     const data = await service.getById(id);
@@ -84,7 +90,7 @@ exports.getById = async (req, res) => {
   }
 };
 
-// UPDATE (admin only)
+// UPDATE (managers can update contact details for their own store)
 exports.update = async (req, res) => {
   try {
     if (!req.user) {
@@ -97,9 +103,15 @@ exports.update = async (req, res) => {
       return res.status(400).json({ error: "Invalid ID" });
     }
 
-    const { name, address } = req.body;
+    const { name, address, phone } = req.body;
+    if (req.user.role === "manager" && Number(req.user.store_id) !== id) {
+      return res.status(403).json({ error: "Forbidden" });
+    }
+    if (req.user.role === "manager" && name !== undefined) {
+      return res.status(403).json({ error: "Managers cannot change the store name" });
+    }
 
-    if (name === undefined && address === undefined) {
+    if (name === undefined && address === undefined && phone === undefined) {
       return res.status(400).json({ error: "No data to update" });
     }
 
@@ -118,8 +130,11 @@ exports.update = async (req, res) => {
         .status(400)
         .json({ error: "Store address must be a string or null" });
     }
+    if (phone !== undefined && phone !== null && typeof phone !== "string") {
+      return res.status(400).json({ error: "Store phone must be a string or null" });
+    }
 
-    const result = await service.update(id, { name, address });
+    const result = await service.update(id, { name, address, phone });
 
     if (result.affectedRows === 0) {
       return res.status(404).json({ error: "Store not found" });

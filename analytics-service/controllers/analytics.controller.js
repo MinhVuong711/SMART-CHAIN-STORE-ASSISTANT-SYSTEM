@@ -1,12 +1,31 @@
 const service = require("../services/analytics.service");
 
-function getMonth(req, res, required = false) {
+function validDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function getPeriod(req, res) {
   const month = String(req.query.month || "");
-  if ((!month && required) || (month && !/^\d{4}-(0[1-9]|1[0-2])$/.test(month))) {
+  const from = req.query.from;
+  const to = req.query.to;
+  if (month && (from || to)) {
+    res.status(400).json({ error: "Use either month or from/to, not both" });
+    return null;
+  }
+  if (month && !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
     res.status(400).json({ error: "month must use YYYY-MM format" });
     return null;
   }
-  return month;
+  if ((from && !validDate(from)) || (to && !validDate(to)) || (from && to && from > to)) {
+    res.status(400).json({ error: "from and to must be valid dates in YYYY-MM-DD format and from must not be after to" });
+    return null;
+  }
+  return month || {
+    ...(from ? { from } : {}),
+    ...(to ? { to } : {}),
+  };
 }
 
 // GET REVENUE
@@ -55,10 +74,10 @@ exports.getDailyRevenue = async (req, res) => {
       return res.status(403).json({ error: "Forbidden" });
     }
 
-    const month = getMonth(req, res);
-    if (month === null) return;
+    const period = getPeriod(req, res);
+    if (period === null) return;
     const token = req.headers.authorization?.split(" ")[1];
-    const data = await service.getDailyRevenue(parsedStoreId, token, month || undefined);
+    const data = await service.getDailyRevenue(parsedStoreId, token, period);
 
     res.json(data);
   } catch (err) {
@@ -104,18 +123,18 @@ exports.getTopProducts = async (req, res) => {
       return res.status(400).json({ error: "limit must be between 1 and 50" });
     }
 
-    if (req.user.role !== "admin" && req.user.store_id !== parsedStoreId) {
+    if (req.user.role !== "admin" && Number(req.user.store_id) !== parsedStoreId) {
       return res.status(403).json({ error: "Forbidden" });
     }
 
-    const month = getMonth(req, res);
-    if (month === null) return;
+    const period = getPeriod(req, res);
+    if (period === null) return;
     const token = req.headers.authorization?.split(" ")[1];
     const data = await service.getTopProducts(
       parsedStoreId,
       parsedLimit,
       token,
-      month || undefined,
+      period,
     );
 
     res.json(data);
@@ -142,10 +161,14 @@ exports.getSummary = async (req, res) => {
       return res.status(403).json({ error: "Forbidden" });
     }
 
-    const month = getMonth(req, res);
-    if (month === null) return;
+    const period = getPeriod(req, res);
+    if (period === null) return;
+    const topLimit = req.query.top_limit === undefined ? 5 : Number(req.query.top_limit);
+    if (!Number.isInteger(topLimit) || topLimit < 1 || topLimit > 50) {
+      return res.status(400).json({ error: "top_limit must be between 1 and 50" });
+    }
     const token = req.headers.authorization?.split(" ")[1];
-    const data = await service.getSummary(parsedStoreId, token, month || undefined);
+    const data = await service.getSummary(parsedStoreId, token, period, topLimit);
 
     res.json(data);
   } catch (err) {
@@ -167,12 +190,12 @@ exports.getEmployeePerformance = async (req, res) => {
     return res.status(403).json({ error: "Forbidden" });
   }
 
-  const month = getMonth(req, res);
-  if (month === null) return;
+  const period = getPeriod(req, res);
+  if (period === null) return;
 
   try {
     const token = req.headers.authorization?.split(" ")[1];
-    const data = await service.getEmployeePerformance(storeId, month || undefined, token);
+    const data = await service.getEmployeePerformance(storeId, period, token);
     return res.json(data);
   } catch (err) {
     console.error("Failed to load employee performance:", err);
@@ -192,12 +215,12 @@ exports.getTopCustomers = async (req, res) => {
   if (req.user.role !== "admin" && Number(req.user.store_id) !== storeId) {
     return res.status(403).json({ error: "Forbidden" });
   }
-  const month = getMonth(req, res);
-  if (month === null) return;
+  const period = getPeriod(req, res);
+  if (period === null) return;
 
   try {
     const token = req.headers.authorization?.split(" ")[1];
-    const data = await service.getTopCustomers(storeId, month || undefined, token);
+    const data = await service.getTopCustomers(storeId, period, token);
     return res.json(data);
   } catch (err) {
     console.error("Failed to load top customers:", err);

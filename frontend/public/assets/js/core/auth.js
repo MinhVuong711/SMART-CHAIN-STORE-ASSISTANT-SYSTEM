@@ -48,7 +48,7 @@ export async function getCurrentUser() {
     const { data } = await api.get("/auth/me");
     if (!data.user) return null;
     const savedUser = getSavedUser();
-    return { ...savedUser, ...data.user, username: savedUser?.username || data.user.username };
+    return { ...savedUser, ...data.user, username: data.user.username || savedUser?.username };
   } catch {
     return null;
   }

@@ -11,8 +11,13 @@ CREATE TABLE IF NOT EXISTS orders (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   completed_by INT NULL,
   completed_at DATETIME NULL,
+  is_deleted TINYINT(1) NOT NULL DEFAULT 0,
+  deleted_at DATETIME NULL,
+  deleted_by INT NULL,
   PRIMARY KEY (id),
-  KEY idx_orders_employee_completion (store_id, status, completed_at, completed_by)
+  KEY idx_orders_store_deleted_created (store_id, is_deleted, created_at),
+  KEY idx_orders_employee_completion (store_id, status, completed_at, completed_by),
+  KEY idx_orders_store_deleted_status_customer (store_id, is_deleted, status, customer_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 SET @has_orders_created_at = (
@@ -36,6 +41,7 @@ CREATE TABLE IF NOT EXISTS order_details (
   product_id INT NOT NULL,
   price DECIMAL(15,2) NOT NULL DEFAULT 0.00,
   quantity INT NOT NULL DEFAULT 1,
+  KEY idx_order_details_sales_covering (order_id, product_id, quantity, price),
   KEY idx_order_id (order_id),
   KEY idx_product_id (product_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

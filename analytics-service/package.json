@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "test": "node --check index.js && node --check routes/analytics.routes.js && node --check controllers/analytics.controller.js && node --check services/analytics.service.js && node tests/analytics.calculations.test.js"
+    "test": "node --check index.js && node --check routes/analytics.routes.js && node --check controllers/analytics.controller.js && node --check services/analytics.service.js && node tests/analytics.calculations.test.js && node tests/analytics-permissions.test.js"
   },
   "keywords": [],
   "author": "",

@@ -36,15 +36,19 @@ async function run() {
   assert.strictEqual(authService.buildEmployeeCode("admin", null, 1), "admin_global_1");
 
   const result = await authService.register({
+    actor: { id: 1, role: "admin", store_id: null },
     username: "test-staff",
     password: "test-password",
     store_id: 5,
   });
   assert.strictEqual(result.employee_code, "staff_5_42");
-  assert.deepStrictEqual(calls.map((call) => typeof call === "string" ? call : call.sql), [
+  assert.deepStrictEqual(calls.map((call) => typeof call === "string"
+    ? call
+    : call.sql.startsWith("INSERT INTO audit_logs") ? "INSERT INTO audit_logs" : call.sql), [
     "begin",
     "INSERT INTO users (username, password, role, store_id) VALUES (?, ?, ?, ?)",
     "UPDATE users SET employee_code = ? WHERE id = ?",
+    "INSERT INTO audit_logs",
     "commit",
     "release",
   ]);

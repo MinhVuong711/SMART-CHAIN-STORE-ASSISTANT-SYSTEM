@@ -7,42 +7,78 @@ root.innerHTML = `<div class="login-page">
   <section class="login-brand" aria-label="Smart Chain Store">
     <div class="login-brand-header">
       <span class="login-brand-mark" aria-hidden="true"><i class="bi bi-shop"></i></span>
-      <strong>Assistant System</strong>
     </div>
     <div class="login-brand-content">
       <div class="login-eyebrow">QUẢN LÝ CHUỖI BÁN LẺ</div>
-      <h1>Smart Chain <span>Store</span></h1>
+      <h1>Smart Chain Store</h1>
       <p>Hệ thống quản lý chuỗi cửa hàng bán lẻ thông minh tích hợp AI hỗ trợ quyết định.</p>
-      <ul class="login-features">
-        <li><span class="login-feature-icon"><i class="bi bi-shop"></i></span><span>Quản lý nhiều cửa hàng</span></li>
-        <li><span class="login-feature-icon"><i class="bi bi-bar-chart-line"></i></span><span>Theo dõi doanh thu và đơn hàng</span></li>
-        <li><span class="login-feature-icon"><i class="bi bi-stars"></i></span><span>Hỏi đáp dữ liệu với trợ lý AI</span></li>
-      </ul>
     </div>
-    <div class="login-watermark" aria-hidden="true"><i class="bi bi-shop-window"></i></div>
+    <div class="login-network" aria-hidden="true">
+      <svg viewBox="0 0 760 430" role="presentation">
+        <defs>
+          <radialGradient id="network-core" cx="50%" cy="35%">
+            <stop offset="0" stop-color="#e2f5ee"/>
+            <stop offset=".58" stop-color="#5dc7a8"/>
+            <stop offset="1" stop-color="#0e8178"/>
+          </radialGradient>
+          <filter id="network-glow" x="-100%" y="-100%" width="300%" height="300%">
+            <feGaussianBlur stdDeviation="7" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <g class="network-links">
+          <path d="M380 215 145 80M380 215 90 215M380 215 165 350M380 215 615 80M380 215 670 215M380 215 595 350"/>
+          <path class="network-data-flow" d="M380 215 145 80M380 215 90 215M380 215 165 350M380 215 615 80M380 215 670 215M380 215 595 350"/>
+        </g>
+        <g class="network-branches">
+          <g transform="translate(145 80)"><circle r="31"/><text y="-1">CỬA HÀNG</text><circle class="network-dot" cx="0" cy="14" r="3"/></g>
+          <g transform="translate(90 215)"><circle r="31"/><text y="-1">CỬA HÀNG</text><circle class="network-dot" cx="0" cy="14" r="3"/></g>
+          <g transform="translate(165 350)"><circle r="31"/><text y="-1">CỬA HÀNG</text><circle class="network-dot" cx="0" cy="14" r="3"/></g>
+          <g transform="translate(615 80)"><circle r="31"/><text y="-1">CỬA HÀNG</text><circle class="network-dot" cx="0" cy="14" r="3"/></g>
+          <g transform="translate(670 215)"><circle r="31"/><text y="-1">CỬA HÀNG</text><circle class="network-dot" cx="0" cy="14" r="3"/></g>
+          <g transform="translate(595 350)"><circle r="31"/><text y="-1">CỬA HÀNG</text><circle class="network-dot" cx="0" cy="14" r="3"/></g>
+        </g>
+        <circle class="network-core-halo" cx="380" cy="215" r="62"/>
+        <circle class="network-core" cx="380" cy="215" r="37"/>
+        <text class="network-core-mark" x="380" y="224">✦</text>
+        <text class="network-core-label" x="380" y="276">AI CORE</text>
+      </svg>
+    </div>
     <div class="login-feature-pills" aria-label="Các chức năng">
-      <span>Cửa hàng</span><span>Sản phẩm</span><span>Khách hàng</span><span>Đơn hàng</span><span>Thống kê</span><span>Trợ lý AI</span>
+      <span><i></i> Quản lý nhiều cửa hàng</span>
+      <span><i></i> Doanh thu và đơn hàng</span>
+      <span><i></i> Hỏi đáp với trợ lý AI</span>
     </div>
   </section>
   <section class="login-form-side">
     <a class="login-help" href="#login-help"><i class="bi bi-question-circle"></i> Trợ giúp</a>
     <div class="login-card">
-      <h2>Đăng nhập</h2>
-      <p class="login-welcome">Chào mừng bạn quay trở lại</p>
-      <form id="login-form" novalidate>
+      <div class="login-card-heading">
+        <span class="login-card-kicker">SMART CHAIN STORE</span>
+        <h2>Đăng nhập</h2>
+        <p class="login-welcome">Chào mừng bạn quay trở lại</p>
+      </div>
+      <div class="login-role-switch" role="group" aria-label="Chọn vai trò tài khoản">
+        <span class="login-role-indicator" aria-hidden="true"></span>
+        <button type="button" class="is-active" data-login-role="admin" aria-pressed="true">Quản trị viên</button>
+        <button type="button" data-login-role="manager" aria-pressed="false">Quản lý</button>
+        <button type="button" data-login-role="staff" aria-pressed="false">Nhân viên</button>
+      </div>
+      <p class="login-role-hint">Chọn đúng vai trò của tài khoản để tiếp tục.</p>
+      <form id="login-form" autocomplete="off" novalidate>
         <div class="login-field">
-          <label for="username">Tên đăng nhập</label>
           <div class="login-input-wrap">
             <i class="bi bi-person" aria-hidden="true"></i>
-            <input id="username" name="username" type="text" autocomplete="username" placeholder="Nhập tên đăng nhập" required>
+            <label class="login-floating-label" for="username">Tên đăng nhập</label>
+            <input id="username" class="form-control" name="username" type="text" autocomplete="off" placeholder=" " required>
           </div>
           <div class="invalid-feedback" id="username-error">Vui lòng nhập tên đăng nhập.</div>
         </div>
         <div class="login-field">
-          <label for="password">Mật khẩu</label>
           <div class="login-input-wrap">
             <i class="bi bi-lock" aria-hidden="true"></i>
-            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required>
+            <label class="login-floating-label" for="password">Mật khẩu</label>
+            <input id="password" class="form-control" name="password" type="password" autocomplete="off" placeholder=" " required>
             <button type="button" id="toggle-password" aria-label="Hiện mật khẩu"><i class="bi bi-eye"></i></button>
           </div>
           <div class="invalid-feedback" id="password-error">Vui lòng nhập mật khẩu.</div>
@@ -55,7 +91,7 @@ root.innerHTML = `<div class="login-page">
         <button class="btn btn-primary login-submit" id="submit" type="submit">
           <span class="label">Đăng nhập</span>
           <span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
-          <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          <i class="bi bi-arrow-right login-submit-icon" aria-hidden="true"></i>
         </button>
       </form>
       <p class="login-account-note" id="login-help" tabindex="-1"><i class="bi bi-shield-check"></i><span>Tài khoản nhân viên được cấp bởi quản trị viên.</span></p>
@@ -66,6 +102,49 @@ root.innerHTML = `<div class="login-page">
     </footer>
   </section>
 </div>`;
+
+const loginPage = document.querySelector(".login-page");
+const loginCard = document.querySelector(".login-card");
+
+if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  loginPage.addEventListener("pointermove", (event) => {
+    loginPage.style.setProperty("--pointer-x", `${event.clientX}px`);
+    loginPage.style.setProperty("--pointer-y", `${event.clientY}px`);
+  });
+}
+
+const roleSwitch = document.querySelector(".login-role-switch");
+let selectedRole = roleSwitch.querySelector("[aria-pressed='true']").dataset.loginRole;
+
+document.querySelectorAll("[data-login-role]").forEach((button) => {
+  button.addEventListener("click", () => {
+    selectedRole = button.dataset.loginRole;
+    roleSwitch.classList.toggle("is-manager", selectedRole === "manager");
+    roleSwitch.classList.toggle("is-staff", selectedRole === "staff");
+    document.querySelectorAll("[data-login-role]").forEach((option) => {
+      const selected = option === button;
+      option.classList.toggle("is-active", selected);
+      option.setAttribute("aria-pressed", String(selected));
+    });
+  });
+});
+
+function syncFloatingLabel(input) {
+  input.closest(".login-input-wrap").classList.toggle("has-value", Boolean(input.value));
+}
+
+["#username", "#password"].forEach((selector) => {
+  const input = document.querySelector(selector);
+  input.addEventListener("input", () => syncFloatingLabel(input));
+  input.addEventListener("change", () => syncFloatingLabel(input));
+  syncFloatingLabel(input);
+});
+
+function shakeLoginCard() {
+  loginCard.classList.remove("is-shaking");
+  void loginCard.offsetWidth;
+  loginCard.classList.add("is-shaking");
+}
 
 async function verify() {
   if (!getToken()) return;
@@ -110,6 +189,7 @@ document.querySelector("#login-form").onsubmit = async (event) => {
   error.textContent = "";
 
   if (!username.value || !password.value) {
+    shakeLoginCard();
     if (!username.value) username.focus();
     else password.focus();
     return;
@@ -131,7 +211,20 @@ document.querySelector("#login-form").onsubmit = async (event) => {
     const me = await api.get("/auth/me", {
       headers: { Authorization: `Bearer ${data.token}` },
     });
+    const actualRole = me.data.user?.role;
+    if (actualRole !== selectedRole) {
+      error.textContent = "Tên đăng nhập hoặc mật khẩu không đúng.";
+      password.value = "";
+      syncFloatingLabel(password);
+      password.focus();
+      shakeLoginCard();
+      return;
+    }
     saveSession(data.token, me.data.user, username.value, document.querySelector("#remember-me").checked);
+    submit.classList.add("is-success");
+    submit.querySelector(".label").textContent = "Đăng nhập thành công";
+    submit.querySelector(".login-submit-icon").className = "bi bi-check2 login-submit-icon";
+    await new Promise((resolve) => window.setTimeout(resolve, 350));
     location.replace("/");
   } catch (requestError) {
     clearSession();
@@ -141,13 +234,16 @@ document.querySelector("#login-form").onsubmit = async (event) => {
         ? "Đăng nhập không thành công. Vui lòng thử lại."
         : "Không thể kết nối đến hệ thống. Vui lòng kiểm tra API Gateway.";
     password.value = "";
+    syncFloatingLabel(password);
     password.focus();
+    shakeLoginCard();
   } finally {
     submit.disabled = false;
     username.disabled = password.disabled = false;
+    submit.classList.remove("is-success");
     submit.querySelector(".label").textContent = "Đăng nhập";
     submit.querySelector(".spinner-border").classList.add("d-none");
-    submit.querySelector(".bi-arrow-right").classList.remove("d-none");
+    submit.querySelector(".login-submit-icon").className = "bi bi-arrow-right login-submit-icon";
   }
 };
 

@@ -21,32 +21,78 @@ router.post(
 router.post("/login", authController.login);
 
 // 🔥 ROUTE PROTECTED (cần token)
-router.get("/me", verifyToken, (req, res) => {
-  res.json({
-    message: "Protected route success",
-    user: req.user,
-  });
-});
+router.get("/me", verifyToken, authController.getCurrentUser);
+
+router.get(
+  "/employees",
+  verifyToken,
+  checkRole(["admin", "manager"]),
+  authController.getEmployees,
+);
+
+router.get(
+  "/employees/:employee_id",
+  verifyToken,
+  checkRole(["admin", "manager", "staff"]),
+  authController.getEmployeeProfile,
+);
+
+router.patch(
+  "/employees/:employee_id",
+  verifyToken,
+  checkRole(["admin", "manager"]),
+  authController.updateEmployeeProfile,
+);
 
 router.get(
   "/staff-counts",
   verifyToken,
-  checkRole(["admin"]),
+  checkRole(["admin", "manager"]),
   authController.getStaffCounts,
 );
 
 router.get(
   "/stores/:store_id/staff",
   verifyToken,
-  checkRole(["admin"]),
+  checkRole(["admin", "manager"]),
   authController.getStoreStaff,
+);
+
+router.get(
+  "/stores/:store_id/managers",
+  verifyToken,
+  checkRole(["admin", "manager", "staff"]),
+  authController.getStoreManagers,
 );
 
 router.get(
   "/stores/:store_id/order-creators",
   verifyToken,
-  checkRole(["admin", "staff"]),
+  checkRole(["admin", "manager", "staff"]),
   authController.getStoreOrderCreators,
+);
+
+router.get("/profile", verifyToken, checkRole(["admin", "manager", "staff"]), authController.getMyProfile);
+router.patch("/profile", verifyToken, checkRole(["admin", "manager", "staff"]), authController.updateMyProfile);
+router.patch("/change-password", verifyToken, checkRole(["admin", "manager", "staff"]), authController.changePassword);
+
+router.post(
+  "/accounts",
+  verifyToken,
+  checkRole(["admin", "manager"]),
+  authController.createAccount,
+);
+router.patch(
+  "/accounts/:account_id",
+  verifyToken,
+  checkRole(["admin", "manager"]),
+  authController.updateAccount,
+);
+router.delete(
+  "/accounts/:account_id",
+  verifyToken,
+  checkRole(["admin", "manager"]),
+  authController.deleteAccount,
 );
 
 module.exports = router;

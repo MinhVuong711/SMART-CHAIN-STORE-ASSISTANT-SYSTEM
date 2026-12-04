@@ -5,6 +5,7 @@ const productService = require("../services/product.service");
 const calls = [];
 const transactionCalls = [];
 const inventory = { stock_quantity: 5, stock_capacity: 100 };
+let categoryProductCount = 0;
 const connection = {
   async beginTransaction() {
     transactionCalls.push({ sql: "BEGIN" });
@@ -38,7 +39,14 @@ const connection = {
 db.getConnection = async () => connection;
 db.query = async (sql, params) => {
   calls.push({ sql, params });
-  if (sql.startsWith("INSERT")) return [{ insertId: 123 }, undefined];
+  if (sql.startsWith("INSERT INTO products")) return [{ insertId: 123 }, undefined];
+  if (sql.startsWith("INSERT INTO product_categories")) return [{ insertId: 456 }, undefined];
+  if (sql.startsWith("SELECT id FROM product_categories")) return [[{ id: params[0] }], undefined];
+  if (sql.startsWith("SELECT COUNT(*) AS product_count")) {
+    return [[{ product_count: categoryProductCount }], undefined];
+  }
+  if (sql.startsWith("UPDATE product_categories")) return [{ affectedRows: 0 }, undefined];
+  if (sql.startsWith("DELETE FROM product_categories")) return [{ affectedRows: 1 }, undefined];
   throw new Error(`Unexpected query: ${sql}`);
 };
 
@@ -52,8 +60,8 @@ async function run() {
     is_active: true,
   });
   assert.strictEqual(created.id, 123);
-  assert.match(calls[0].sql, /stock_quantity, stock_capacity, is_active/);
-  assert.deepStrictEqual(calls[0].params, ["Sample item", 12.5, null, 3, 5, 100, 1]);
+  assert.match(calls[0].sql, /stock_quantity, stock_capacity, is_active, category_id/);
+  assert.deepStrictEqual(calls[0].params, ["Sample item", 12.5, null, 3, 5, 100, 1, null]);
 
   await assert.rejects(
     productService.create({
@@ -128,6 +136,24 @@ async function run() {
     productService.adjustStock(123, 3, -1),
     (error) => error.statusCode === 409 && /Chưa cập nhật tồn kho/.test(error.message),
   );
+
+  const category = await productService.createCategory(" Đồ uống ");
+  assert.deepStrictEqual(category, { id: 456, name: "Đồ uống" });
+  const unchangedCategory = await productService.updateCategory(456, "Đồ uống");
+  assert.strictEqual(unchangedCategory.found, true);
+  assert.strictEqual(unchangedCategory.affectedRows, 0);
+  await assert.rejects(
+    productService.createCategory("  "),
+    (error) => error.statusCode === 400,
+  );
+  categoryProductCount = 1;
+  await assert.rejects(
+    productService.deleteCategory(456),
+    (error) => error.statusCode === 409,
+  );
+  categoryProductCount = 0;
+  const deletedCategory = await productService.deleteCategory(456);
+  assert.strictEqual(deletedCategory.affectedRows, 1);
 }
 
 run()

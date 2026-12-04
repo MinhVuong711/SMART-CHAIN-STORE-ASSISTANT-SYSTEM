@@ -20,10 +20,13 @@ Get-ChildItem -Recurse -Filter .env.example | ForEach-Object {
 ```
 
 Never commit `.env`, credentials, API keys, database dumps, `node_modules`, or runtime logs.
+Set the same `JWT_SECRET` in `auth-service/.env` and `gateway-service/.env`; the Gateway validates the tokens issued by Auth.
 
 ## Database setup
 
 Create the MySQL databases named by the service `.env.example` files (including `auth_db` and `store_db`), then load the sanitized demo schema/seed files in `database/demo/`. The current demo uses the existing service startup/bootstrap logic for the default admin; no production database dump or credentials are part of this repository.
+
+For an existing database, apply the relevant scripts in `database/migrations/` to their corresponding service databases before starting the updated services. This includes `add_product_categories.sql` for product categorization, `add_employee_profiles.sql` for employee management, `add_order_analytics_indexes.sql` for order-summary performance, and `fix_customer_id_auto_increment.sql` for customer ID generation. Configure `EMPLOYEE_PII_ENCRYPTION_KEY` with a persistent, randomly generated 32-byte key encoded as 64 hexadecimal characters. The Auth Service loads this from its process environment or the ignored `auth-service/.env.local` file. Back up this key securely: encrypted national IDs cannot be recovered if it is lost. Never commit the key or share it.
 
 ## Install
 
@@ -76,6 +79,8 @@ Safe demo questions:
 1. `Doanh thu cửa hàng hiện tại là bao nhiêu?` — expected RULE.
 2. `Doanh thu tuần này so với tuần trước thay đổi thế nào?` — expected HYBRID; deterministic fallback is valid if verification fails.
 3. `Top 5 sản phẩm bán chạy nhất là gì?` — expected RULE.
+
+Admins can manage product categories from the Products page. Chain-wide Analytics includes a branch revenue comparison and refreshes automatically every 60 seconds while the page is visible.
 
 ## Tests
 

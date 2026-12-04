@@ -26,10 +26,11 @@ async function clearStoreCache() {
 
 // CREATE STORE
 exports.create = async (data) => {
-  let { name, address } = data;
+  let { name, address, phone } = data;
 
   name = name?.trim();
   address = address?.trim();
+  phone = phone?.trim();
 
   // validate chuẩn hơn
   if (!name || name.length === 0) {
@@ -38,8 +39,8 @@ exports.create = async (data) => {
 
   try {
     const [result] = await db.query(
-      "INSERT INTO stores (name, address) VALUES (?, ?)",
-      [name, address || null],
+      "INSERT INTO stores (name, address, phone) VALUES (?, ?, ?)",
+      [name, address || null, phone || null],
     );
 
     await clearStoreCache();
@@ -121,16 +122,23 @@ exports.update = async (id, data) => {
     if (data.address !== null && typeof data.address !== "string") {
       throw new Error("Store address must be a string or null");
     }
-
     updates.push("address=?");
     params.push(data.address === null ? null : data.address.trim());
+  }
+
+  if (data.phone !== undefined) {
+    if (data.phone !== null && typeof data.phone !== "string") {
+      throw new Error("Store phone must be a string or null");
+    }
+    updates.push("phone=?");
+    params.push(data.phone === null ? null : data.phone.trim());
   }
 
   if (updates.length === 0) {
     throw new Error("No data to update");
   }
 
-  let query = `UPDATE stores SET ${updates.join(", ")} WHERE id=?`;
+  let query = `UPDATE stores SET ${updates.join(", ")} WHERE id=? AND is_deleted=0`;
   params.push(id);
 
   const [result] = await db.query(query, params);

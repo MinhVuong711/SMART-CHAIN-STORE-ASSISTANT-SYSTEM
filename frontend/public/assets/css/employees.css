@@ -1,0 +1,151 @@
+.employee-hero {
+  margin-bottom: 24px;
+}
+
+.employee-hero h1 {
+  color: var(--ink);
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.employee-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.employee-toolbar-main,
+.employee-toolbar-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.employee-toolbar-main {
+  flex: 1 1 460px;
+}
+
+.employee-toolbar input {
+  width: min(360px, 100%);
+  min-width: 220px;
+}
+
+.employee-toolbar select {
+  width: min(280px, 100%);
+  min-width: 220px;
+}
+
+.employee-toolbar .employee-select-filter {
+  width: min(280px, 100%);
+  min-width: 220px;
+}
+
+.employee-toolbar .employee-select-filter .form-select {
+  width: 100%;
+  min-width: 0;
+}
+
+.employee-table thead {
+  background: #f2f7f5;
+  color: #66817c;
+  font-size: 12px;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.employee-table tbody tr:hover {
+  background: #f7fbfa;
+}
+
+.employee-table td {
+  font-size: 14px;
+}
+
+.employee-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.employee-avatar {
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+  font-weight: 700;
+}
+
+.employee-empty {
+  margin: 14px;
+  padding: 42px 18px;
+  border-radius: 12px;
+  background: #f7fbfa;
+  text-align: center;
+}
+
+.employee-empty > i {
+  color: var(--teal);
+  font-size: 2rem;
+}
+
+.employee-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.employee-profile-field {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fbfdfc;
+}
+
+.employee-profile-field-wide {
+  grid-column: 1 / -1;
+}
+
+.employee-profile-label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.employee-profile-value {
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.employee-sensitive-note {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (max-width: 767px) {
+  .employee-toolbar-main,
+  .employee-toolbar-actions {
+    width: 100%;
+  }
+
+  .employee-toolbar input,
+  .employee-toolbar select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .employee-profile-grid {
+    grid-template-columns: 1fr;
+  }
+}

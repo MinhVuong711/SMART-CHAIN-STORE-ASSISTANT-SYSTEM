@@ -94,9 +94,9 @@ exports.getDailyRevenue = async (store_id, token, signal) => {
 };
 
 // Lấy top sản phẩm
-exports.getTopProducts = async (store_id, token, signal) => {
+exports.getTopProducts = async (store_id, token, signal, limit = 5) => {
   const res = await axios.get(
-    `${ANALYTICS_SERVICE_URL}/analytics/top-products?store_id=${store_id}&limit=5`,
+    `${ANALYTICS_SERVICE_URL}/analytics/top-products?store_id=${store_id}&limit=${limit}`,
     {
       headers: { Authorization: `Bearer ${token}` },
       timeout: 5000,

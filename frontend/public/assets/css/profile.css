@@ -1,0 +1,44 @@
+.profile-hero {
+  margin-bottom: 24px;
+}
+
+.profile-hero h1 {
+  color: var(--ink);
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.profile-card {
+  max-width: 760px;
+}
+
+.profile-card .card-body {
+  display: grid;
+  gap: 16px;
+}
+
+.profile-field {
+  display: grid;
+  gap: 4px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.profile-field-label {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.profile-field-value {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.profile-sensitive-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.profile-card .btn {
+  justify-self: start;
+}

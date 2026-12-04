@@ -42,12 +42,18 @@
 }
 
 .analytics-period-control input {
-  width: 92px;
+  width: 170px;
+  min-width: 170px;
 }
 
 .analytics-toolbar > #top-limit {
   width: 176px;
   min-width: 176px;
+}
+
+.analytics-toolbar > #report-period-mode {
+  width: 148px;
+  min-width: 148px;
 }
 
 .analytics-toolbar .btn:disabled {
@@ -528,6 +534,11 @@
   }
 
   .analytics-period-control {
+    min-width: 0;
+  }
+
+  .analytics-period-control input {
+    width: 100%;
     min-width: 0;
   }
 

@@ -6,7 +6,7 @@ import { toast } from "../components/toast.js";
 import { reloadWithFeedback } from "../components/reload-feedback.js";
 import { getStores, getStoreById, createStore, updateStore, deleteStore } from "../services/store.service.js";
 import { getProducts } from "../services/product.service.js";
-import { getStaffCounts, getStoreStaff } from "../services/auth.service.js";
+import { getEmployees, getStaffCounts, getStoreManagers } from "../services/auth.service.js";
 
 const app = document.querySelector("#app");
 const numberFormat = new Intl.NumberFormat("vi-VN");
@@ -60,7 +60,8 @@ function refreshHeader() {
 }
 
 function modal(title, store = {}, mode = "create") {
-  return `<div class="modal fade" id="store-modal" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><form id="store-form"><div class="modal-header"><h2 class="modal-title fs-5">${title}</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div><div class="modal-body"><div id="form-error" class="text-danger small mb-2" aria-live="polite"></div>${mode !== "create" ? `<div class="small text-muted mb-3">Mã cửa hàng: ${store.id}</div>` : ""}<label class="form-label" for="store-name">Tên cửa hàng <span class="text-danger">*</span></label><input id="store-name" class="form-control mb-3" autocomplete="organization" value="${esc(store.name)}" required><label class="form-label" for="store-address">Địa chỉ</label><textarea id="store-address" class="form-control" rows="2">${esc(store.address)}</textarea></div><div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button><button class="btn btn-primary" id="save-store">${mode === "create" ? "Tạo cửa hàng" : "Lưu thay đổi"}</button></div></form></div></div></div>`;
+  const manager = user.role === "manager";
+  return `<div class="modal fade" id="store-modal" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><form id="store-form"><div class="modal-header"><h2 class="modal-title fs-5">${title}</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div><div class="modal-body"><div id="form-error" class="text-danger small mb-2" aria-live="polite"></div>${mode !== "create" ? `<div class="small text-muted mb-3">Mã cửa hàng: ${store.id}</div>` : ""}<label class="form-label" for="store-name">Tên cửa hàng <span class="text-danger">*</span></label><input id="store-name" class="form-control mb-3" autocomplete="organization" value="${esc(store.name)}" required ${manager ? "disabled" : ""}><label class="form-label" for="store-address">Địa chỉ</label><textarea id="store-address" class="form-control mb-3" rows="2">${esc(store.address)}</textarea><label class="form-label" for="store-phone">Số điện thoại</label><input id="store-phone" class="form-control" type="tel" value="${esc(store.phone)}"></div><div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button><button class="btn btn-primary" id="save-store">${mode === "create" ? "Tạo cửa hàng" : "Lưu thay đổi"}</button></div></form></div></div></div>`;
 }
 
 function showModal(title, store, mode) {
@@ -74,9 +75,11 @@ function showModal(title, store, mode) {
     event.preventDefault();
     const name = element.querySelector("#store-name");
     const address = element.querySelector("#store-address");
+    const phone = element.querySelector("#store-phone");
     const error = element.querySelector("#form-error");
     name.value = name.value.trim();
     address.value = address.value.trim();
+    phone.value = phone.value.trim();
     error.textContent = !name.value ? "Tên cửa hàng không được để trống." : "";
     if (!name.value) return;
 
@@ -84,9 +87,11 @@ function showModal(title, store, mode) {
     button.disabled = true;
     try {
       if (mode === "create") {
-        await createStore({ name: name.value, address: address.value || null });
+        await createStore({ name: name.value, address: address.value || null, phone: phone.value || null });
       } else {
-        await updateStore(store.id, { name: name.value, address: address.value || null });
+        const payload = { address: address.value || null, phone: phone.value || null };
+        if (user.role === "admin") payload.name = name.value;
+        await updateStore(store.id, payload);
       }
       instance.hide();
       toast(mode === "create" ? "Tạo cửa hàng thành công." : "Cập nhật cửa hàng thành công.", "success");
@@ -125,7 +130,7 @@ function bindAdminActions() {
 }
 
 async function renderAdmin(box) {
-  box.innerHTML = `<div class="card p-3"><div class="store-toolbar mb-3"><div class="fw-semibold">${stores.length ? `Đang hiển thị ${stores.length} cửa hàng trên trang ${page}` : ""}</div><div class="d-flex gap-2"><select id="limit" class="form-select form-select-sm" aria-label="Số bản ghi mỗi trang">${[9, 19, 49].map((size) => `<option ${size === limit ? "selected" : ""}>${size}</option>`).join("")}</select><button class="btn btn-light btn-sm" id="reload"><i class="bi bi-arrow-clockwise"></i> Tải lại</button><button class="btn btn-primary btn-sm" id="add"><i class="bi bi-plus-lg"></i> Thêm cửa hàng</button></div></div>${stores.length ? `<div class="store-grid">${stores.map((store, index) => `<article class="store-card" style="--store-accent:${["#0e8178", "#d4972f", "#547fa5"][index % 3]}"><div class="store-card-body"><div class="store-card-top"><div class="store-heading"><span class="store-mark"><i class="bi bi-shop-window"></i></span><div><span class="store-id">Cửa hàng #${store.id}</span><h2>${esc(store.name)}</h2></div></div><span class="status completed">Đang hoạt động</span></div><p class="store-address"><i class="bi bi-geo-alt me-1"></i>${esc(store.address) || "Chưa có địa chỉ"}</p><div class="store-metrics"><div class="store-metric"><span><i class="bi bi-box-seam"></i> Sản phẩm</span><strong id="product-count-${store.id}" aria-live="polite">Đang tải...</strong></div><div class="store-metric"><span><i class="bi bi-people"></i> Nhân viên</span><strong id="staff-count-${store.id}" aria-live="polite">Đang tải...</strong></div></div><div class="store-card-actions"><button class="btn btn-sm btn-outline-primary view" data-id="${store.id}" title="Chi tiết" aria-label="Xem ${esc(store.name)}"><i class="bi bi-eye"></i> Chi tiết</button><div class="store-icon-actions"><button class="btn btn-sm btn-light edit" data-id="${store.id}" title="Sửa" aria-label="Sửa ${esc(store.name)}"><i class="bi bi-pencil"></i></button><button class="btn btn-sm btn-light text-danger remove" data-id="${store.id}" title="Xóa" aria-label="Xóa ${esc(store.name)}"><i class="bi bi-trash"></i></button></div></div></div></article>`).join("")}</div>` : `<div class="store-empty"><i class="bi bi-shop"></i><h2 class="h5 mt-3">Chưa có cửa hàng</h2><p class="text-muted">Tạo cửa hàng đầu tiên để bắt đầu quản lý sản phẩm, khách hàng và đơn hàng.</p><button class="btn btn-primary" id="add-empty"><i class="bi bi-plus-lg"></i> Thêm cửa hàng</button></div>`}<div class="d-flex justify-content-between align-items-center mt-3"><small class="text-muted">${stores.length ? `Đang hiển thị ${stores.length} cửa hàng trên trang ${page}` : ""}</small><div><button class="btn btn-sm btn-outline-secondary me-2" id="prev" ${page === 1 ? "disabled" : ""}>Trang trước</button><button class="btn btn-sm btn-outline-secondary" id="next" ${stores.length < limit ? "disabled" : ""}>Trang sau</button></div></div></div>`;
+  box.innerHTML = `<div class="card p-3"><div class="store-toolbar mb-3"><div class="d-flex gap-2"><select id="limit" class="form-select form-select-sm" aria-label="Số bản ghi mỗi trang">${[9, 19, 49].map((size) => `<option ${size === limit ? "selected" : ""}>${size}</option>`).join("")}</select><button class="btn btn-light btn-sm" id="reload"><i class="bi bi-arrow-clockwise"></i> Tải lại</button><button class="btn btn-primary btn-sm" id="add"><i class="bi bi-plus-lg"></i> Thêm cửa hàng</button></div></div>${stores.length ? `<div class="store-grid">${stores.map((store, index) => `<article class="store-card" style="--store-accent:${["#0e8178", "#d4972f", "#547fa5"][index % 3]}"><div class="store-card-body"><div class="store-card-top"><div class="store-heading"><span class="store-mark"><i class="bi bi-shop-window"></i></span><div><span class="store-id">Cửa hàng #${store.id}</span><h2>${esc(store.name)}</h2></div></div><span class="status completed">Đang hoạt động</span></div><p class="store-address"><i class="bi bi-geo-alt me-1"></i>${esc(store.address) || "Chưa có địa chỉ"}</p><div class="store-metrics"><div class="store-metric"><span><i class="bi bi-box-seam"></i> Sản phẩm</span><strong id="product-count-${store.id}" aria-live="polite">Đang tải...</strong></div><div class="store-metric"><span><i class="bi bi-people"></i> Nhân viên</span><strong id="staff-count-${store.id}" aria-live="polite">Đang tải...</strong></div></div><div class="store-card-actions"><button class="btn btn-sm btn-outline-primary view" data-id="${store.id}" title="Chi tiết" aria-label="Xem ${esc(store.name)}"><i class="bi bi-eye"></i> Chi tiết</button><div class="store-icon-actions"><button class="btn btn-sm btn-light edit" data-id="${store.id}" title="Sửa" aria-label="Sửa ${esc(store.name)}"><i class="bi bi-pencil"></i></button><button class="btn btn-sm btn-light text-danger remove" data-id="${store.id}" title="Xóa" aria-label="Xóa ${esc(store.name)}"><i class="bi bi-trash"></i></button></div></div></div></article>`).join("")}</div>` : `<div class="store-empty"><i class="bi bi-shop"></i><h2 class="h5 mt-3">Chưa có cửa hàng</h2><p class="text-muted">Tạo cửa hàng đầu tiên để bắt đầu quản lý sản phẩm, khách hàng và đơn hàng.</p><button class="btn btn-primary" id="add-empty"><i class="bi bi-plus-lg"></i> Thêm cửa hàng</button></div>`}<div class="d-flex justify-content-between align-items-center mt-3"><small class="text-muted">${stores.length ? `Đang hiển thị ${stores.length} cửa hàng trên trang ${page}` : ""}</small><div><button class="btn btn-sm btn-outline-secondary me-2" id="prev" ${page === 1 ? "disabled" : ""}>Trang trước</button><button class="btn btn-sm btn-outline-secondary" id="next" ${stores.length < limit ? "disabled" : ""}>Trang sau</button></div></div></div>`;
   const reload = document.querySelector("#reload");
   reload.className = "btn btn-sm btn-outline-primary reload-button";
   reload.innerHTML = '<i class="bi bi-arrow-clockwise"></i><span>Tải lại</span>';
@@ -173,12 +178,14 @@ async function loadStoreMetrics() {
 }
 
 async function renderStaff(box) {
-  box.innerHTML = `<div class="card p-4 staff-store-card">${user.store_id ? `<div class="stat-icon mb-3"><i class="bi bi-shop"></i></div><h2 class="h5">Cửa hàng được phân công</h2><div id="staff-store"><div class="spinner-border spinner-border-sm text-primary" role="status"><span class="visually-hidden">Đang tải</span></div></div>` : `<div class="store-empty"><i class="bi bi-person-exclamation"></i><h2 class="h5 mt-3">Tài khoản chưa được phân công cửa hàng</h2><p class="text-muted">Vui lòng liên hệ quản trị viên để được phân công cửa hàng.</p></div>`}</div>`;
+  const title = user.role === "manager" ? "Cửa hàng đang quản lý" : "Cửa hàng được phân công";
+  box.innerHTML = `<div class="card p-4 staff-store-card">${user.store_id ? `<div class="stat-icon mb-3"><i class="bi bi-shop"></i></div><h2 class="h5">${title}</h2><div id="staff-store"><div class="spinner-border spinner-border-sm text-primary" role="status"><span class="visually-hidden">Đang tải</span></div></div>` : `<div class="store-empty"><i class="bi bi-person-exclamation"></i><h2 class="h5 mt-3">Tài khoản chưa được phân công cửa hàng</h2><p class="text-muted">Vui lòng liên hệ quản trị viên để được phân công cửa hàng.</p></div>`}</div>`;
   if (!user.store_id) return true;
 
-  const [storeResult, productsResult] = await Promise.allSettled([
+  const [storeResult, productsResult, managersResult] = await Promise.allSettled([
     getStoreById(user.store_id),
     getProducts(user.store_id),
+    user.role === "staff" ? getStoreManagers(user.store_id) : Promise.resolve([]),
   ]);
   const container = document.querySelector("#staff-store");
   if (!container) return false;
@@ -192,13 +199,27 @@ async function renderStaff(box) {
 
   const store = storeResult.value;
   const count = productsResult.status === "fulfilled" ? productCount(productsResult.value) : null;
-  container.innerHTML = `<div class="staff-store-details"><span class="store-id">Cửa hàng #${store.id}</span><h3 class="h4 mt-2">${esc(store.name)}</h3><p class="store-address"><i class="bi bi-geo-alt me-1"></i>${esc(store.address) || "Chưa có địa chỉ"}</p><div class="store-metrics staff-metrics"><div class="store-metric"><span><i class="bi bi-box-seam"></i> Sản phẩm</span><strong class="${count === null ? "store-metric-error" : ""}">${count === null ? "Không tải được" : numberFormat.format(count)}</strong></div></div><span class="status completed">Đang hoạt động</span></div>`;
-  return productsResult.status === "fulfilled" && count !== null;
+  const managerNames = managersResult.status === "fulfilled"
+    ? managersResult.value.map((manager) => esc(String(manager.full_name || "").trim() || manager.username)).join(", ")
+    : "";
+  const managerText = managersResult.status === "rejected"
+    ? "Không thể tải thông tin quản lý."
+    : managerNames || "Chưa có quản lý được phân công.";
+  const storeIdLabel = user.role === "manager" ? `<span class="store-id">Cửa hàng #${store.id}</span>` : "";
+  const managerInfo = user.role === "staff"
+    ? `<p class="text-muted mb-2"><i class="bi bi-person-badge me-1"></i><strong>Quản lý:</strong> ${managerText}</p>`
+    : "";
+  container.innerHTML = `<div class="staff-store-details">${storeIdLabel}<h3 class="h4 ${user.role === "staff" ? "mt-0" : "mt-2"}">${esc(store.name)}</h3><p class="store-address"><i class="bi bi-geo-alt me-1"></i>${esc(store.address) || "Chưa có địa chỉ"}</p><p class="store-address"><i class="bi bi-telephone me-1"></i>${esc(store.phone) || "Chưa có số điện thoại"}</p>${managerInfo}<div class="store-metrics staff-metrics"><div class="store-metric"><span><i class="bi bi-box-seam"></i> Sản phẩm</span><strong class="${count === null ? "store-metric-error" : ""}">${count === null ? "Không tải được" : numberFormat.format(count)}</strong></div></div><span class="status completed">Đang hoạt động</span>${user.role === "manager" ? `<button class="btn btn-outline-primary btn-sm mt-3" id="manager-store-edit"><i class="bi bi-pencil me-1"></i>Sửa thông tin liên hệ</button>` : ""}</div>`;
+  container.querySelector("#manager-store-edit")?.addEventListener("click", () => {
+    showModal("Cập nhật thông tin cửa hàng", store, "edit");
+  });
+  return productsResult.status === "fulfilled" && count !== null
+    && (user.role !== "staff" || managersResult.status === "fulfilled");
 }
 
 async function render() {
   const box = document.querySelector("#store-content");
-  if (user.role === "staff") {
+  if (user.role !== "admin") {
     return renderStaff(box);
   }
   return renderAdmin(box);
@@ -280,8 +301,8 @@ function filterStoreDetailRows(modalElement) {
 
 async function loadStoreDetails(id, modalElement, cachedStore) {
   const requests = [getStoreById(id), getProducts(id)];
-  if (user.role === "admin") requests.push(getStoreStaff(id));
-  const [storeResult, productsResult, staffResult] = await Promise.allSettled(requests);
+  if (user.role === "admin") requests.push(getEmployees(id), getStoreManagers(id));
+  const [storeResult, productsResult, staffResult, managersResult] = await Promise.allSettled(requests);
   if (!modalElement.isConnected) return;
 
   const store = storeResult.status === "fulfilled" ? storeResult.value : cachedStore;
@@ -293,11 +314,25 @@ async function loadStoreDetails(id, modalElement, cachedStore) {
 
   const staffBox = modalElement.querySelector("#store-detail-staff");
   if (staffBox && staffResult.status === "fulfilled" && Array.isArray(staffResult.value)) {
-    const staff = staffResult.value;
-    modalElement.querySelector("#store-detail-staff-count").textContent = numberFormat.format(staff.length);
-    staffBox.innerHTML = staff.length
-      ? `<ul class="store-detail-staff-list">${staff.map((employee) => `<li><span class="store-detail-avatar">${esc(employee.username?.[0]?.toUpperCase() || "S")}</span><span class="store-detail-employee"><strong>${esc(employee.username || `Nhân viên #${employee.id}`)}</strong><small>Mã nhân viên: #${employee.id}</small></span><span class="badge text-bg-light">Nhân viên</span></li>`).join("")}</ul>`
-      : '<div class="store-detail-empty">Chưa có nhân viên được phân công tại cửa hàng này.</div>';
+    const staff = staffResult.value.filter((employee) => employee.role === "staff");
+    const managers = managersResult?.status === "fulfilled" && Array.isArray(managersResult.value)
+      ? managersResult.value
+      : [];
+    modalElement.querySelector("#store-detail-staff-count").textContent = numberFormat.format(staff.length + managers.length);
+    const managerRows = managers.map((manager) => {
+      const name = manager.full_name?.trim() || manager.username || `Quản lý #${manager.id}`;
+      return `<li><span class="store-detail-avatar">${esc(name[0]?.toUpperCase() || "M")}</span><span class="store-detail-employee"><strong>${esc(name)}</strong><small>Quản lý chi nhánh</small></span><span class="badge text-bg-light">Quản lý</span></li>`;
+    }).join("");
+    const staffRows = staff.map((employee) => {
+      const name = employee.full_name?.trim() || employee.username || `Nhân viên #${employee.id}`;
+      return `<li><span class="store-detail-avatar">${esc(name[0]?.toUpperCase() || "S")}</span><span class="store-detail-employee"><strong>${esc(name)}</strong><small>Mã nhân viên: #${employee.id}</small></span><span class="badge text-bg-light">Nhân viên</span></li>`;
+    }).join("");
+    const managerError = managersResult?.status === "rejected"
+      ? '<div class="store-detail-error">Không thể tải thông tin quản lý.<button type="button" class="btn btn-sm btn-outline-primary" data-retry-store-details>Thử lại</button></div>'
+      : "";
+    staffBox.innerHTML = staff.length + managers.length
+      ? `${managerError}<ul class="store-detail-staff-list">${managerRows}${staffRows}</ul>`
+      : `${managerError}<div class="store-detail-empty">Chưa có nhân viên được phân công tại cửa hàng này.</div>`;
   } else if (staffBox) {
     modalElement.querySelector("#store-detail-staff-count").textContent = "—";
     staffBox.innerHTML = '<div class="store-detail-error">Không thể tải danh sách nhân viên.<button type="button" class="btn btn-sm btn-outline-primary" data-retry-store-details>Thử lại</button></div>';
@@ -363,7 +398,7 @@ async function load() {
     box.innerHTML = '<div class="card p-5 text-center"><div class="spinner-border text-primary" role="status"></div><p class="text-muted mt-2">Đang tải danh sách cửa hàng...</p></div>';
   }
   try {
-    if (user.role === "staff") {
+    if (user.role !== "admin") {
       return await render();
     }
     const [pageResult, optionsResult] = await Promise.allSettled([

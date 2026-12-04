@@ -6,6 +6,10 @@ function isAdmin(user) {
   return normalizedRole(user?.role) === "admin";
 }
 
+function isManager(user) {
+  return normalizedRole(user?.role) === "manager";
+}
+
 function effectiveStore(user, requestedStore) {
   if (isAdmin(user)) {
     return requestedStore === undefined || requestedStore === null || requestedStore === ""
@@ -30,4 +34,11 @@ function assertStoreAccess(user, requestedStore) {
   }
 }
 
-module.exports = { normalizedRole, isAdmin, effectiveStore, canAccessStore, assertStoreAccess };
+module.exports = {
+  normalizedRole,
+  isAdmin,
+  isManager,
+  effectiveStore,
+  canAccessStore,
+  assertStoreAccess,
+};

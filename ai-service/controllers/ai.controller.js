@@ -32,22 +32,33 @@ exports.ask = async (req, res) => {
       return res.status(401).json({ error: "Unauthorized" });
     }
 
-    const { question, store_id } = req.body;
+    const { question, store_id, store_ids: requestedStoreIds } = req.body;
 
     // validate
     if (typeof question !== "string" || question.trim() === "") {
       return res.status(400).json({ error: "Question is required" });
     }
 
-    const parsedStoreId = Number(store_id);
-
-    if (!Number.isInteger(parsedStoreId) || parsedStoreId <= 0) {
-      return res.status(400).json({ error: "Invalid store_id" });
-    }
-
-    // staff chỉ hỏi về store mình
-    if (req.user.role !== "admin" && req.user.store_id !== parsedStoreId) {
-      return res.status(403).json({ error: "Forbidden" });
+    let parsedStoreId;
+    let storeIds;
+    if (store_id === "all") {
+      if (req.user.role !== "admin") return res.status(403).json({ error: "Forbidden" });
+      if (!Array.isArray(requestedStoreIds) || !requestedStoreIds.length || requestedStoreIds.length > 100) {
+        return res.status(400).json({ error: "store_ids are required for chain-wide questions" });
+      }
+      storeIds = [...new Set(requestedStoreIds.map(Number))];
+      if (storeIds.length !== requestedStoreIds.length || storeIds.some((id) => !Number.isInteger(id) || id <= 0)) {
+        return res.status(400).json({ error: "Invalid store_ids" });
+      }
+      parsedStoreId = "all";
+    } else {
+      parsedStoreId = Number(store_id);
+      if (!Number.isInteger(parsedStoreId) || parsedStoreId <= 0) {
+        return res.status(400).json({ error: "Invalid store_id" });
+      }
+      if (req.user.role !== "admin" && Number(req.user.store_id) !== parsedStoreId) {
+        return res.status(403).json({ error: "Forbidden" });
+      }
     }
 
     const token = req.headers.authorization?.split(" ")[1];
@@ -55,6 +66,7 @@ exports.ask = async (req, res) => {
     const answer = await service.ask({
       question: question.trim(),
       store_id: parsedStoreId,
+      store_ids: storeIds,
       user: req.user,
       token,
       signal: abortController.signal,

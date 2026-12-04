@@ -1,6 +1,14 @@
 CREATE DATABASE IF NOT EXISTS product_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE product_db;
 
+CREATE TABLE IF NOT EXISTS product_categories (
+  id INT NOT NULL AUTO_INCREMENT,
+  name VARCHAR(100) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_product_categories_name (name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS products (
   id INT NOT NULL AUTO_INCREMENT,
   store_id INT NOT NULL,
@@ -10,8 +18,12 @@ CREATE TABLE IF NOT EXISTS products (
   stock_quantity INT UNSIGNED NULL DEFAULT NULL,
   stock_capacity INT UNSIGNED NULL,
   is_active TINYINT(1) NOT NULL DEFAULT 1,
+  is_deleted TINYINT(1) NOT NULL DEFAULT 0,
+  deleted_at DATETIME NULL,
+  category_id INT NULL,
   PRIMARY KEY (id),
-  KEY idx_products_store_id (store_id)
+  KEY idx_products_store_id (store_id),
+  CONSTRAINT fk_products_category FOREIGN KEY (category_id) REFERENCES product_categories (id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 SET @has_products_stock_quantity = (

@@ -6,8 +6,11 @@ export function sidebar(user) {
     ["box-seam", "Sản phẩm", "/products"],
     ["people", "Khách hàng", "/customers"],
     ["receipt", "Đơn hàng", "/orders"],
-    ["bar-chart", "Thống kê", "/analytics"],
-    ["stars", "Trợ lý AI", "/ai"],
+    ...(user?.role === "admin" || user?.role === "manager" ? [
+      ["person-badge", "Nhân viên", "/employees"],
+      ["bar-chart", "Thống kê", "/analytics"],
+      ["stars", "Trợ lý AI", "/ai"],
+    ] : []),
   ];
 
   return `<aside class="sidebar" id="sidebar">

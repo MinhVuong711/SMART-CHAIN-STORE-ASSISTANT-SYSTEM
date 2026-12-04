@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node tests/employee-code.test.js"
+    "test": "node tests/employee-code.test.js && node tests/employee-management.test.js"
   },
   "keywords": [],
   "author": "",
