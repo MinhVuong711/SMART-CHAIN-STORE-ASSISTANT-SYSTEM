@@ -64,6 +64,7 @@ function profileDateInputValue(value) {
 function profileDetailsMarkup(profile, storeName) {
   const gender = { male: "Nam", female: "Nữ", other: "Khác" }[profile.gender] || "Chưa cập nhật";
   const branch = profile.store_id ? storeName || `Cửa hàng #${profile.store_id}` : "Toàn hệ thống";
+  const employeeIdentifier = profile.employee_code || profile.username || `Mã nhân viên #${profile.id}`;
   const fields = [
     profileField("Tên đầy đủ", profile.full_name || profile.username, true),
     profileField("Tài khoản", profile.username),
@@ -73,15 +74,15 @@ function profileDetailsMarkup(profile, storeName) {
     profileField("Quê quán", profile.hometown),
     profileField("Số điện thoại", profile.phone),
     profileField("Email", profile.email),
-    profileField("CCCD/CMND", profile.national_id, true),
-    profileField("Chi nhánh làm việc", branch, true),
+    profileField("CCCD/CMND", profile.national_id),
+    profileField("Chi nhánh làm việc", branch),
     profileField("Ngày tạo tài khoản", profileDate(profile.created_at)),
     profileField("Thâm niên", profileTenure(profile.created_at), true),
   ].join("");
   const note = profile.has_national_id
     ? '<p class="account-profile-note">CCCD được giải mã chỉ cho chủ hồ sơ; dữ liệu lưu trong cơ sở dữ liệu luôn được mã hóa.</p>'
     : "";
-  return `<div class="account-profile-grid">${fields}</div>${note}`;
+  return `<div class="account-profile-meta">${escapeHtml(employeeIdentifier)} · ${escapeHtml(branch)}</div><div class="account-profile-grid">${fields}</div>${note}`;
 }
 
 function profileEditFormMarkup(profile) {
@@ -123,7 +124,7 @@ function openAccountDialog(id, markup) {
 
 function showProfileDialog(profile, storeName) {
   const isAdmin = profile.role === "admin";
-  const dialog = openAccountDialog("account-profile-dialog", `<dialog class="account-dialog" id="account-profile-dialog" aria-labelledby="account-profile-title"><div class="account-dialog-header"><div><span class="account-dialog-eyebrow">Hồ sơ cá nhân</span><h2 id="account-profile-title">Chi tiết nhân viên</h2></div><button type="button" class="account-dialog-close" data-account-dialog-close aria-label="Đóng"><i class="bi bi-x-lg" aria-hidden="true"></i></button></div><div class="account-dialog-body"><div id="account-profile-details">${profileDetailsMarkup(profile, storeName)}</div>${isAdmin ? `<div id="account-profile-editor" hidden>${profileEditFormMarkup(profile)}</div>` : ""}</div><div class="account-dialog-footer"><button type="button" class="btn btn-light" data-account-dialog-close>Đóng</button>${isAdmin ? '<button type="button" class="btn btn-outline-primary" id="account-profile-edit">Chỉnh sửa</button><button type="button" class="btn btn-light" id="account-profile-cancel" hidden>Hủy</button><button type="submit" form="account-profile-form" class="btn btn-primary" id="account-profile-save" hidden>Lưu thay đổi</button>' : ""}</div></dialog>`);
+  const dialog = openAccountDialog("account-profile-dialog", `<dialog class="account-dialog account-profile-dialog" id="account-profile-dialog" aria-labelledby="account-profile-title"><div class="account-dialog-header"><div><span class="account-dialog-eyebrow">Hồ sơ cá nhân</span><h2 id="account-profile-title">Chi tiết nhân viên</h2></div><button type="button" class="account-dialog-close" data-account-dialog-close aria-label="Đóng"><i class="bi bi-x-lg" aria-hidden="true"></i></button></div><div class="account-dialog-body"><div id="account-profile-details">${profileDetailsMarkup(profile, storeName)}</div>${isAdmin ? `<div id="account-profile-editor" hidden>${profileEditFormMarkup(profile)}</div>` : ""}</div><div class="account-dialog-footer"><button type="button" class="btn btn-light" data-account-dialog-close>Đóng</button>${isAdmin ? '<button type="button" class="btn btn-outline-primary" id="account-profile-edit">Chỉnh sửa</button><button type="button" class="btn btn-light" id="account-profile-cancel" hidden>Hủy</button><button type="submit" form="account-profile-form" class="btn btn-primary" id="account-profile-save" hidden>Lưu thay đổi</button>' : ""}</div></dialog>`);
   if (!isAdmin) return dialog;
 
   const details = dialog.querySelector("#account-profile-details");
