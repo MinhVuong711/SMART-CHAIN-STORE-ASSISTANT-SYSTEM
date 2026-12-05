@@ -653,6 +653,12 @@
   font-size: 14px;
 }
 
+.login-brand-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
 .login-brand-mark {
   width: 42px;
   height: 42px;
@@ -664,12 +670,13 @@
 
 .login-brand-content {
   align-self: center;
-  width: min(100%, 700px);
+  width: min(100%, 900px);
   margin: 0;
   padding: 16px 0 0;
 }
 
 .login-eyebrow {
+  display: none;
   margin-bottom: 14px;
   color: #16864b;
 }
@@ -684,6 +691,17 @@
 
 .login-brand-content h1 span {
   color: #0e8178;
+}
+
+.login-brand-content h1 .login-brand-title-suffix {
+  display: inline-block;
+  margin-left: .3em;
+  font-size: clamp(1rem, 1.5vw, 1.25rem);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+  vertical-align: middle;
+  white-space: nowrap;
 }
 
 .login-brand-content > p {
@@ -813,6 +831,144 @@
 .login-help {
   z-index: 2;
   color: #557564;
+}
+
+.login-help-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(440px, calc(100vw - 32px));
+  max-width: 440px;
+  max-height: calc(100vh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid #d5e8e1;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 24px 80px #0b302e38;
+}
+
+.login-help-dialog::backdrop {
+  background: #0b302e80;
+  backdrop-filter: blur(4px);
+}
+
+.login-help-dialog[open] {
+  animation: login-help-dialog-enter 180ms ease-out both;
+}
+
+.login-help-dialog-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 22px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.login-help-dialog-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--teal-soft);
+  color: var(--teal);
+  font-size: 18px;
+}
+
+.login-help-dialog-heading h2 {
+  flex: 1;
+  margin: 0;
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.login-help-dialog-close {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.login-help-dialog-close:hover {
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+.login-help-dialog-content {
+  padding: 18px 22px 8px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.login-help-dialog-content > p {
+  margin-bottom: 12px;
+}
+
+.login-help-dialog-content ol {
+  margin: 0 0 16px;
+  padding-left: 22px;
+}
+
+.login-help-dialog-content li + li {
+  margin-top: 8px;
+}
+
+.login-help-dialog-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px;
+  border-radius: 11px;
+  background: #f0f8f4;
+  color: #557564;
+}
+
+.login-help-dialog-note i {
+  flex: none;
+  margin-top: 3px;
+  color: var(--teal);
+}
+
+.login-support-email {
+  color: var(--teal);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.login-support-email:hover {
+  color: var(--teal-dark);
+}
+
+.login-support-email.is-unavailable {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.login-help-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px 22px 20px;
+}
+
+@keyframes login-help-dialog-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .login-card {
@@ -1211,6 +1367,10 @@
     display: none;
   }
 
+  .login-eyebrow-mobile {
+    display: block;
+  }
+
   .login-brand-content {
     padding: 0;
   }
@@ -1385,6 +1545,34 @@
     color: #a9c1b9;
   }
 
+  .login-help-dialog {
+    border-color: #ffffff24;
+    background: #173832;
+    color: #e8f5f0;
+  }
+
+  .login-help-dialog-heading {
+    border-color: #ffffff1a;
+  }
+
+  .login-help-dialog-heading h2 {
+    color: #e8f5f0;
+  }
+
+  .login-help-dialog-close {
+    color: #b9ccc6;
+  }
+
+  .login-help-dialog-close:hover {
+    background: #ffffff12;
+    color: #e8f5f0;
+  }
+
+  .login-help-dialog-note {
+    background: #ffffff0b;
+    color: #b9ccc6;
+  }
+
   .login-field.has-error .login-input-wrap {
     background: #3a211f;
   }
@@ -1402,5 +1590,9 @@
 
   .login-page::after {
     transition: none;
+  }
+
+  .login-help-dialog[open] {
+    animation: none;
   }
 }

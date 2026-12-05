@@ -2,6 +2,9 @@ import { getCurrentUser } from "../core/auth.js";
 import api from "../core/api-client.js";
 
 export { getCurrentUser };
+export const getLoginSupportEmail = () => api
+  .get("/auth/support-contact")
+  .then((response) => response.data.email);
 const id = (value) => {
   const parsed = Number(value);
   if (!Number.isInteger(parsed) || parsed <= 0) throw new Error("ID không hợp lệ");

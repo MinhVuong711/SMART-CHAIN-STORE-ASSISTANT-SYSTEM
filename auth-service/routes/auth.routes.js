@@ -20,6 +20,9 @@ router.post(
 // LOGIN (public)
 router.post("/login", authController.login);
 
+// Public by design: the login screen displays only the configured admin contact email.
+router.get("/support-contact", authController.getSupportContact);
+
 // 🔥 ROUTE PROTECTED (cần token)
 router.get("/me", verifyToken, authController.getCurrentUser);
 

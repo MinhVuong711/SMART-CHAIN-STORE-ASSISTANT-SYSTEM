@@ -38,7 +38,7 @@ function authorize(service) {
 
     if (service === "auth") {
       if ((method === "POST" && path === "/login")
-        || (method === "GET" && path === "/test")) {
+        || (method === "GET" && ["/test", "/support-contact"].includes(path))) {
         return next();
       }
       if (method === "POST" && path === "/register") roles = ["admin"];

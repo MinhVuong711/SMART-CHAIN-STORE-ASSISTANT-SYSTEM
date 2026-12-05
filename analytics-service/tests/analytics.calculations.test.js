@@ -56,20 +56,20 @@ assert.deepStrictEqual(buildTopProducts(
   { product_id: 1, name: "Product One", total_quantity: 3, total_revenue: 30 },
 ]);
 assert.deepStrictEqual(buildEmployeePerformance([
-  { employee_id: 12, completed_orders: 4 },
-  { employee_id: 11, completed_orders: 4 },
-  { employee_id: 13, completed_orders: 9 },
-  { employee_id: 99, completed_orders: 2 },
+  { employee_id: 12, approved_orders: 4 },
+  { employee_id: 11, approved_orders: 4 },
+  { employee_id: 13, approved_orders: 9 },
+  { employee_id: 99, approved_orders: 2 },
 ], [
-  { id: 11, username: "Ha", role: "staff", employee_code: "staff_5_11" },
-  { id: 12, username: "Vuong", role: "staff", employee_code: "staff_5_12" },
+  { id: 11, username: "ha-login", full_name: "Hà", role: "staff", employee_code: "staff_5_11" },
+  { id: 12, username: "vuong-login", full_name: "Vương", role: "staff", employee_code: "staff_5_12" },
   { id: 13, username: "Admin", role: "admin", employee_code: "admin_global_13" },
 ]), {
   employees: [
-    { employee_id: 11, employee_code: "staff_5_11", name: "Ha", role: "staff", completed_orders: 4 },
-    { employee_id: 12, employee_code: "staff_5_12", name: "Vuong", role: "staff", completed_orders: 4 },
+    { employee_id: 11, employee_code: "staff_5_11", name: "Hà", role: "staff", approved_orders: 4 },
+    { employee_id: 12, employee_code: "staff_5_12", name: "Vương", role: "staff", approved_orders: 4 },
   ],
-  unmatched_completions: 2,
+  unmatched_approvals: 2,
 });
 assert.deepStrictEqual(monthDateRange("2024-02"), { from: "2024-02-01", to: "2024-02-29" });
 assert.deepStrictEqual(monthDateRange("2026-04"), { from: "2026-04-01", to: "2026-04-30" });

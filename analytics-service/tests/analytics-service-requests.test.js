@@ -3,6 +3,7 @@ const axios = require("axios");
 
 process.env.ORDER_SERVICE_URL = "http://orders.test";
 process.env.CUSTOMER_SERVICE_URL = "http://customers.test";
+process.env.AUTH_SERVICE_URL = "http://auth.test";
 
 const service = require("../services/analytics.service");
 const originalGet = axios.get;
@@ -18,6 +19,24 @@ axios.get = async (url, config) => {
           { customer_id: 22, completed_orders: 1, total_spent: 350 },
         ],
       },
+    };
+  }
+  if (url.endsWith("/orders/aggregate/employee-approvals")) {
+    return {
+      data: {
+        approvals: [{ employee_id: 17, approved_orders: 3 }],
+      },
+    };
+  }
+  if (url.endsWith("/auth/stores/5/order-creators")) {
+    return {
+      data: [{
+        id: 17,
+        username: "staff-one-login",
+        full_name: "Staff One",
+        role: "staff",
+        employee_code: "staff_5_17",
+      }],
     };
   }
   const customerId = Number(url.split("/").pop());
@@ -43,6 +62,25 @@ async function run() {
       from: "2026-03-01",
       to: "2026-03-31",
     });
+
+    const employeePerformance = await service.getEmployeePerformance(
+      5,
+      { from: "2026-03-01", to: "2026-03-31" },
+      "test-token",
+    );
+    assert.deepStrictEqual(employeePerformance.employees, [
+      {
+        employee_id: 17,
+        employee_code: "staff_5_17",
+        name: "Staff One",
+        role: "staff",
+        approved_orders: 3,
+      },
+    ]);
+    assert.deepStrictEqual(
+      calls.find(({ url }) => url.endsWith("/orders/aggregate/employee-approvals")).config.params,
+      { store_id: 5, from: "2026-03-01", to: "2026-03-31" },
+    );
     console.log("analytics service request tests passed");
   } finally {
     axios.get = originalGet;

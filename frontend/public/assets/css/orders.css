@@ -308,6 +308,29 @@
   flex-wrap: wrap;
 }
 
+.order-actions .complete-order,
+.order-actions .approve-order {
+  display: inline-flex;
+  width: 104px;
+  height: 36px;
+  flex: 0 0 104px;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-approve-order {
+  border-color: #dfd1f6;
+  background: #f0e9ff;
+  color: #7041a6;
+}
+
+.btn-approve-order:hover,
+.btn-approve-order:focus-visible {
+  border-color: #cbb3ed;
+  background: #e8dcfb;
+  color: #593486;
+}
+
 .order-creator-role {
   display: block;
   color: var(--muted);

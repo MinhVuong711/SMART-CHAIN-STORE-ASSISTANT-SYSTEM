@@ -5,12 +5,14 @@ process.env.JWT_SECRET = "gateway-authorize-tests-secret";
 const jwt = require("jsonwebtoken");
 const authorize = require("../middleware/authorize");
 
-function invokeAuthGuard(role, service = "auth", method = "GET", path = "/stores/1/managers") {
-  const token = jwt.sign({ role }, process.env.JWT_SECRET);
+function invokeAuthGuard(role, service = "auth", method = "GET", path = "/stores/1/managers", withToken = true) {
+  const headers = withToken
+    ? { authorization: `Bearer ${jwt.sign({ role }, process.env.JWT_SECRET)}` }
+    : {};
   const req = {
     method,
     path,
-    headers: { authorization: `Bearer ${token}` },
+    headers,
   };
   const res = {
     statusCode: 200,
@@ -36,6 +38,14 @@ assert.deepStrictEqual(invokeAuthGuard("staff"), { nextCalled: true, statusCode:
 assert.deepStrictEqual(invokeAuthGuard("manager"), { nextCalled: true, statusCode: 200 });
 assert.deepStrictEqual(invokeAuthGuard("admin"), { nextCalled: true, statusCode: 200 });
 assert.deepStrictEqual(invokeAuthGuard("customer"), { nextCalled: false, statusCode: 403 });
+assert.deepStrictEqual(
+  invokeAuthGuard(null, "auth", "GET", "/support-contact", false),
+  { nextCalled: true, statusCode: 200 },
+);
+assert.deepStrictEqual(
+  invokeAuthGuard("admin", "auth", "POST", "/support-contact"),
+  { nextCalled: false, statusCode: 403 },
+);
 assert.deepStrictEqual(
   invokeAuthGuard("staff", "analytics", "GET", "/top-products"),
   { nextCalled: true, statusCode: 200 },

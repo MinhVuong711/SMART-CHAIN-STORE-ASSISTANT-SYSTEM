@@ -5,6 +5,23 @@ process.env.EMPLOYEE_PII_ENCRYPTION_KEY = "11".repeat(32);
 
 const employeePii = require("../services/employee-pii.service");
 const nationalIdCiphertext = employeePii.encryptNationalId("012345678901");
+const adminUser = {
+  id: 1,
+  username: "admin",
+  role: "admin",
+  store_id: null,
+  employee_code: "admin_global_1",
+  is_active: 1,
+  is_deleted: 0,
+  full_name: "Quản trị viên",
+  date_of_birth: null,
+  hometown: null,
+  gender: null,
+  phone: null,
+  email: null,
+  national_id_encrypted: null,
+  created_at: "2024-01-01T08:00:00.000Z",
+};
 const users = [
   {
     id: 21,
@@ -94,6 +111,11 @@ const queries = [];
 const database = {
   async query(sql, params = []) {
     queries.push({ sql, params });
+    if (sql.startsWith("SELECT email FROM users")) {
+      return [adminUser.is_active === 1 && adminUser.is_deleted === 0 && adminUser.email
+        ? [{ email: adminUser.email }]
+        : []];
+    }
     if (sql.startsWith("SELECT username, full_name FROM users WHERE id = ?")) {
       const user = users.find((item) => item.id === params[0] && item.is_active === 1 && item.is_deleted !== 1);
       if (user) return [[{ username: user.username, full_name: user.full_name }]];
@@ -116,7 +138,8 @@ const database = {
           store_id: null,
           employee_code: "admin_global_1",
         },
-        ...users.filter((user) => user.store_id === storeId),
+        ...users.filter((user) => user.store_id === storeId
+          && (!sql.includes("is_deleted = 0") || user.is_deleted !== 1)),
       ]];
     }
     if (sql.includes("FROM users WHERE role = ? AND store_id = ? AND is_deleted = 0")) {
@@ -139,7 +162,10 @@ const database = {
       return [user ? [{ ...user }] : []];
     }
     if (sql.includes("FROM users WHERE id = ? AND is_active = 1 AND is_deleted = 0")) {
-      const user = users.find((item) => item.id === params[0] && item.is_active !== 0 && item.is_deleted !== 1);
+      const user = users.find((item) => item.id === params[0] && item.is_active !== 0 && item.is_deleted !== 1)
+        || (adminUser.id === params[0] && adminUser.is_active === 1 && adminUser.is_deleted === 0
+          ? adminUser
+          : null);
       return [user ? [{ ...user }] : []];
     }
     if (sql.includes("FROM users WHERE (role = 'staff' OR (role = 'manager' AND id = ?))")) {
@@ -170,7 +196,7 @@ const database = {
     if (sql.startsWith("INSERT INTO audit_logs")) return [{ affectedRows: 1 }];
     if (sql.startsWith("UPDATE users SET")) {
       const id = params[params.length - 1];
-      const user = users.find((item) => item.id === id);
+      const user = users.find((item) => item.id === id) || (adminUser.id === id ? adminUser : null);
       if (!user) return [{ affectedRows: 0 }];
       const assignments = sql
         .slice("UPDATE users SET ".length, sql.indexOf(" WHERE"))
@@ -245,6 +271,21 @@ async function run() {
   const staffTwo = { id: 22, role: "staff", store_id: 5 };
 
   try {
+    const missingSupportContactResponse = await fetch(`${baseUrl}/auth/support-contact`);
+    const missingSupportContact = await missingSupportContactResponse.json();
+    assert.strictEqual(missingSupportContactResponse.status, 200);
+    assert.deepStrictEqual(missingSupportContact, { email: null });
+
+    const updateAdminEmail = await request(baseUrl, "PATCH", "/auth/profile", admin, {
+      email: "admin@example.test",
+    });
+    assert.strictEqual(updateAdminEmail.status, 200);
+    assert.strictEqual(adminUser.email, "admin@example.test");
+    const supportContactResponse = await fetch(`${baseUrl}/auth/support-contact`);
+    const supportContact = await supportContactResponse.json();
+    assert.strictEqual(supportContactResponse.status, 200);
+    assert.deepStrictEqual(supportContact, { email: "admin@example.test" });
+
     const staffIdentity = await request(baseUrl, "GET", "/auth/me", staffOne);
     assert.strictEqual(staffIdentity.status, 200);
     assert.strictEqual(staffIdentity.body.user.full_name, "Nhân viên Một");
@@ -299,10 +340,10 @@ async function run() {
     assert.strictEqual(forbiddenFilter.status, 403);
     const managerOrderCreators = await request(baseUrl, "GET", "/auth/stores/5/order-creators", manager);
     assert.deepStrictEqual(managerOrderCreators.body.map((creator) => creator.id).sort((a, b) => a - b), [
-      1, 21, 22, 23, 41, 42,
+      1, 21, 22, 41, 42,
     ]);
     assert.strictEqual(managerOrderCreators.body[0].full_name, "Quản trị viên");
-    assert.strictEqual(managerOrderCreators.body.find((creator) => creator.id === 23).full_name, "Nhân viên đã nghỉ");
+    assert.strictEqual(managerOrderCreators.body.some((creator) => creator.id === 23), false);
     const staffOrderCreators = await request(baseUrl, "GET", "/auth/stores/5/order-creators", staffOne);
     assert.deepStrictEqual(staffOrderCreators.body.map((creator) => creator.id), [21]);
     const staffStoreManagers = await request(baseUrl, "GET", "/auth/stores/5/managers", staffOne);

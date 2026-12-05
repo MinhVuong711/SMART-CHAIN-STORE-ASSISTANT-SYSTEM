@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS orders (
   total_price DECIMAL(15,2) NOT NULL DEFAULT 0.00,
   status VARCHAR(50) NOT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  approved_at DATETIME NULL,
   completed_by INT NULL,
   completed_at DATETIME NULL,
   is_deleted TINYINT(1) NOT NULL DEFAULT 0,
@@ -16,6 +17,7 @@ CREATE TABLE IF NOT EXISTS orders (
   deleted_by INT NULL,
   PRIMARY KEY (id),
   KEY idx_orders_store_deleted_created (store_id, is_deleted, created_at),
+  KEY idx_orders_employee_approval (store_id, status, is_deleted, approved_at, created_by),
   KEY idx_orders_employee_completion (store_id, status, completed_at, completed_by),
   KEY idx_orders_store_deleted_status_customer (store_id, is_deleted, status, customer_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
