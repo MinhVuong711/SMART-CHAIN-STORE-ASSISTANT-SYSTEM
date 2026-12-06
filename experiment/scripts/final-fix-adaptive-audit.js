@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
-const v1 = require('../../ai-service/services/router.service');
-const v2 = require('../../ai-service/services/router-v2.service');
+const v1 = require('../../ai-service/services/pareto-router.service');
+const v2 = require('../../ai-service/services/pareto-router.service');
 
 const ROOT = path.resolve(__dirname, '..');
 const DATASET = require(path.join(ROOT, 'retailqa', 'retailqa.json'));

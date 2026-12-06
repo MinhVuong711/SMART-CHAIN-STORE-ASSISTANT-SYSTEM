@@ -1,6 +1,6 @@
 const assert = require("assert");
-const router = require("../ai-service/services/router.service");
-const v2 = require("../ai-service/services/router-v2.service");
+const router = require("../ai-service/services/pareto-router.service");
+const v2 = require("../ai-service/services/pareto-router.service");
 const { LATENCIES, FAILURES, stateFor, decisionMargin, evaluateCell, firstSwitch } = require("./scripts/adaptive-router-v2-sensitivity");
 
 assert.strictEqual(LATENCIES.length * FAILURES.length, 36);

@@ -1,5 +1,5 @@
 const assert = require("assert");
-const { mask } = require("../ai-service/services/masking.service");
+const { mask } = require("../ai-service/services/differential-masking.service");
 const { loadFixture, buildEvidence, sensitiveCanaries, analyze, scanCanaries } = require("./scripts/privacy-canary-analysis");
 
 const fixture = loadFixture();

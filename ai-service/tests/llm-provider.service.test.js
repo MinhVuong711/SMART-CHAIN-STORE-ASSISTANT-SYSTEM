@@ -1,7 +1,7 @@
 const assert = require("assert");
-const { normalizeStructured, schemaFor } = require("../services/llm-provider.service");
+const { normalizeStructured, schemaFor } = require("../services/grounded-generation.service");
 const { buildGeminiProviderMeta } = require("../services/ai.service");
-const { TREND_DIRECTIONS, schemaFor: claimSchemaFor } = require("../services/claim-contract.service");
+const { TREND_DIRECTIONS, schemaFor: claimSchemaFor } = require("../services/differential-masking.service");
 
 const result = normalizeStructured({ answer: "10 orders", claims: [{ type: "numeric", metric: "total_orders", value: "10" }] }, ["total_orders"], { promptTokenCount: 2, candidatesTokenCount: 3 });
 assert.strictEqual(result.claims[0].value, 10);

@@ -1,6 +1,7 @@
 const assert = require("assert");
-const rule = require("../services/rule.service");
-const data = require("../services/data.service");
+const evidenceService = require("../services/evidence-orchestration.service");
+const rule = evidenceService;
+const data = evidenceService;
 
 // Rule engine is synchronous and has no axios/LLM dependency.
 assert.match(rule.answer("revenue", { total_revenue: 10, total_orders: 1 }), /10/);

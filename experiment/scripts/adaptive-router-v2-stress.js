@@ -1,8 +1,8 @@
 /* Router V2 controlled stress comparison; no benchmark/LLM execution. */
 const fs = require("fs");
 const path = require("path");
-const v1 = require("../../ai-service/services/router.service");
-const v2 = require("../../ai-service/services/router-v2.service");
+const v1 = require("../../ai-service/services/pareto-router.service");
+const v2 = require("../../ai-service/services/pareto-router.service");
 const dataset = require(path.join(__dirname, "..", "retailqa", "retailqa.json"));
 
 const ROOT = path.resolve(__dirname, "..");

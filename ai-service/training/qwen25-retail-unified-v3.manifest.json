@@ -1,0 +1,10 @@
+{
+  "adapterName": "qwen25-retail-unified-v3",
+  "relativePath": "ai-service/training/artifacts/qwen25-retail-unified-v3",
+  "baseModel": "Qwen/Qwen2.5-3B-Instruct",
+  "gitPolicy": "Adapter weights are intentionally excluded from normal Git commits; obtain them from the internal artifact/release channel.",
+  "requiredFiles": ["adapter_config.json", "adapter_model.safetensors", "tokenizer.json", "tokenizer_config.json", "chat_template.jinja"],
+  "adapterModelBytes": 323895153,
+  "adapterModelSha256": "6C167845723448B189F04E43F4BFC47536E7C6860947DA1B84E98B6A0A8AF753",
+  "baseModelPolicy": "Do not place the multi-gigabyte base model in this repository. Configure BASE_MODEL_PATH locally."
+}

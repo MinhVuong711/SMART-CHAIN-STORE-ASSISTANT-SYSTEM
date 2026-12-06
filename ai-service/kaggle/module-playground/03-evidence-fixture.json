@@ -1,0 +1,1 @@
+{"source":"synthetic-fixture","status":"AVAILABLE","period":"this_month","metrics":{"total_revenue":29900000,"total_orders":460,"customer_count":120},"records":[],"limitations":[],"evidenceCoverage":{"availableMetrics":["total_revenue","total_orders","customer_count"],"missingMetrics":[]}}

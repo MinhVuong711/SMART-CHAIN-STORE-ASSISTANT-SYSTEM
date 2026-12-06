@@ -1,0 +1,1 @@
+{"message":"Doanh thu Store 2 tháng này là bao nhiêu?","trustedAccess":{"role":"MANAGER","scope":"ASSIGNED_STORE_ONLY","allowedStoreIds":[1],"allowAI":true,"allowCrossStore":false},"fixtureMode":true,"storeId":2,"evidenceInput":{"metrics":{"total_revenue":0},"records":[]}}

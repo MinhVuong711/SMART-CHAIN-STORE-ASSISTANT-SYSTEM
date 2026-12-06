@@ -1,6 +1,6 @@
 const assert = require("assert");
 const fs = require("fs");
-const routerService = require("../ai-service/services/router.service");
+const routerService = require("../ai-service/services/pareto-router.service");
 
 const readJsonl = (file) => fs.readFileSync(file, "utf8").trim().split(/\r?\n/).filter(Boolean).map(JSON.parse);
 const rows = readJsonl("experiment/results/a5-multistore-pipeline-results.jsonl");

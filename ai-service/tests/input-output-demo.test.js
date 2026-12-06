@@ -1,0 +1,7 @@
+const assert=require("assert"),fs=require("fs"),os=require("os"),path=require("path"),cp=require("child_process");
+const root=path.resolve(__dirname,".."); const runner=path.join(root,"kaggle/scripts/run_input_output.js"); const examples=path.join(root,"kaggle/examples"); const temp=fs.mkdtempSync(path.join(os.tmpdir(),"ai-input-output-"));
+function run(file,name){const out=path.join(temp,name);const r=cp.spawnSync(process.execPath,[runner,"--input",path.join(examples,file),"--out",out],{encoding:"utf8"});assert.strictEqual(r.status,0,r.stderr);return out;}
+const top=run("query-01-top-products-admin.json","top");assert(fs.existsSync(path.join(top,"01-query-profile.json")));assert(fs.existsSync(path.join(top,"06-verified-response.json")));const answer=fs.readFileSync(path.join(top,"final-answer.txt"),"utf8");assert(answer.includes("P001")&&answer.includes("12.500.000")&&answer.includes("P002")&&answer.includes("9.800.000")&&answer.includes("P003")&&answer.includes("7.600.000"));
+const denied=run("query-02-manager-cross-store.json","denied");assert(!fs.existsSync(path.join(denied,"03-evidence-bundle.json")));assert(fs.readFileSync(path.join(denied,"final-answer.txt"),"utf8").includes("quyền"));
+const clarification=run("query-03-clarification.json","clarification");assert(!fs.existsSync(path.join(clarification,"03-evidence-bundle.json")));
+const staff=run("query-04-staff-denied.json","staff");assert(!fs.existsSync(path.join(staff,"03-evidence-bundle.json")));console.log("input/output demo tests passed");

@@ -1,5 +1,5 @@
 const assert = require("assert");
-const { reanchor } = require("../services/reanchoring.service");
+const { reanchor } = require("../services/semantic-reanchoring.service");
 
 const evidence = { metrics: { total_revenue: 100 }, records: [
   { name: "A", total_quantity: 10 }, { name: "B", total_quantity: 5 },

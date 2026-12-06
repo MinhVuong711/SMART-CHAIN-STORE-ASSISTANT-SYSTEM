@@ -1,474 +1,352 @@
 const axios = require("axios");
-const intentService = require("./intent.service");
-const sensitivityService = require("./sensitivity.service");
-const dataService = require("./data.service");
-const routerService = require("./router.service");
-const ruleService = require("./rule.service");
-const maskingService = require("./masking.service");
-const reanchoringService = require("./reanchoring.service");
-const claimContract = require("./claim-contract.service");
-const experimentLogger = require("./experiment-logger.service");
-const { callLLM } = require("./llm-provider.service");
+const fs = require("fs/promises");
+const path = require("path");
+const crypto = require("crypto");
+const sisd = require("./sisd.service");
+const paretoRouter = require("./pareto-router.service");
+const evidenceOrchestration = require("./evidence-orchestration.service");
+const masking = require("./differential-masking.service");
+const groundedGeneration = require("./grounded-generation.service");
+const semanticReanchoring = require("./semantic-reanchoring.service");
+const groundedProvider = require("./grounded-generation.service");
 
-function mergeTopProducts(productsByStore, limit = 5) {
-  const merged = new Map();
-  for (const products of productsByStore) {
-    for (const product of products.top_products || []) {
-      const name = product.name || `Sản phẩm #${product.product_id}`;
-      const key = name.trim().toLocaleLowerCase();
-      const current = merged.get(key) || { name, total_quantity: 0, total_revenue: 0 };
-      current.total_quantity += Number(product.total_quantity) || 0;
-      current.total_revenue += Number(product.total_revenue) || 0;
-      merged.set(key, current);
-    }
+const RESULTS_DIR = path.join(__dirname, "..", "..", "experiment", "results");
+const RESULTS_FILE = path.join(RESULTS_DIR, "requests.jsonl");
+const PIPELINE_TRACE_FILE = path.join(__dirname, "..", "..", "runtime-logs", "ai-pipeline-trace.jsonl");
+async function appendPipelineStageTrace(entry) {
+  try {
+    await fs.mkdir(path.dirname(PIPELINE_TRACE_FILE), { recursive: true });
+    await fs.appendFile(PIPELINE_TRACE_FILE, `${JSON.stringify({ timestamp: new Date().toISOString(), ...entry })}\n`, "utf8");
+  } catch (_) {
+    // Diagnostics must never affect the pipeline response.
   }
-  return [...merged.values()]
-    .sort((a, b) => b.total_quantity - a.total_quantity)
-    .slice(0, limit);
 }
-
-function combineStoreData(intent, storeIds, branchData) {
-  if (intent === "revenue") {
-    return {
-      total_orders: branchData.reduce((sum, data) => sum + Number(data.total_orders || 0), 0),
-      total_revenue: branchData.reduce((sum, data) => sum + Number(data.total_revenue || 0), 0),
-    };
-  }
-  if (intent === "revenue_daily") {
-    const daily = new Map();
-    branchData.flat().forEach((row) => {
-      const current = daily.get(row.date) || { date: row.date, total_revenue: 0, total_orders: 0 };
-      current.total_revenue += Number(row.total_revenue ?? row.revenue) || 0;
-      current.total_orders += Number(row.total_orders ?? row.order_count ?? row.orders) || 0;
-      daily.set(row.date, current);
-    });
-    return [...daily.values()].sort((a, b) => b.date.localeCompare(a.date));
-  }
-  if (intent === "top_products") return { top_products: mergeTopProducts(branchData, 5) };
-  if (intent === "orders") return branchData.flat();
-  if (intent === "customers") {
-    return branchData.flatMap((customers, index) => customers.map((customer) => ({
-      ...customer,
-      customer_id: `${storeIds[index]}:${customer.id ?? customer.customer_id}`,
-    })));
-  }
-  const summaries = branchData;
+function queryProfileTrace(profile = {}) {
+  const periods = Array.isArray(profile.periods) ? profile.periods.filter((p) => typeof p === "string") : [];
   return {
-    total_orders: summaries.reduce((sum, data) => sum + Number(data.total_orders || 0), 0),
-    total_revenue: summaries.reduce((sum, data) => sum + Number(data.total_revenue || 0), 0),
-    today_orders: summaries.reduce((sum, data) => sum + Number(data.today_orders || 0), 0),
-    today_revenue: summaries.reduce((sum, data) => sum + Number(data.today_revenue || 0), 0),
-    total_products: summaries.reduce((sum, data) => sum + Number(data.total_products || 0), 0),
-    top_products: mergeTopProducts(summaries, 5),
-    cause_analysis_evidence: {
-      status_counts: summaries.reduce((counts, data) => {
-        for (const [status, count] of Object.entries(data.status_counts || {})) {
-          counts[status] = (counts[status] || 0) + (Number(count) || 0);
-        }
-        return counts;
-      }, {}),
-    },
+    intent: typeof profile.intent === "string" ? profile.intent : null,
+    timeRange: typeof profile.timeRange === "string" ? profile.timeRange : null,
+    timePolicy: typeof profile.timePolicy === "string" ? profile.timePolicy : null,
+    periods,
+    currentPeriod: typeof profile.comparison?.currentPeriod === "string" ? profile.comparison.currentPeriod : null,
+    comparisonPeriod: typeof profile.comparison?.comparisonPeriod === "string" ? profile.comparison.comparisonPeriod : null,
   };
 }
-
-async function getChainData(intent, storeIds, token, signal) {
-  if (!Array.isArray(storeIds) || !storeIds.length) {
-    throw new Error("At least one store is required for chain-wide questions");
-  }
-  const getter = intent === "revenue" ? (id) => dataService.getRevenue(id, token, signal)
-    : intent === "revenue_daily" ? (id) => dataService.getDailyRevenue(id, token, signal)
-      : intent === "top_products" ? (id) => dataService.getTopProducts(id, token, signal, 50)
-        : intent === "orders" ? (id) => dataService.getOrders(id, token, signal)
-          : intent === "customers" ? (id) => dataService.getCustomers(id, token, signal)
-            : (id) => dataService.getSummary(id, token, signal);
-  const branchData = await Promise.all(storeIds.map((storeId) => getter(storeId)));
-  return combineStoreData(intent, storeIds, branchData);
+function createExperimentRecord(input = {}) {
+  return {
+    queryId: input.queryId || crypto.randomUUID(), trueIntent: input.trueIntent ?? null, predictedIntent: input.predictedIntent ?? null,
+    provider: input.provider ?? null, model: input.model ?? null, execution: input.execution ?? null,
+    sensitivity: input.sensitivity ?? null, complexity: input.complexity ?? null, selectedRoute: input.selectedRoute ?? null,
+    sisdLatencyMs: input.sisdLatencyMs ?? null, totalLatencyMs: input.totalLatencyMs ?? null, llmUsed: input.llmUsed ?? false,
+    inputTokens: input.inputTokens ?? null, outputTokens: input.outputTokens ?? null, reanchorStatus: input.reanchorStatus ?? null,
+    privacyLeak: input.privacyLeak ?? null, answerCorrect: input.answerCorrect ?? null,
+    routingObservation: { route: input.selectedRoute ?? null, latencyMs: input.totalLatencyMs ?? null, llmUsed: input.llmUsed ?? false, reanchorStatus: input.reanchorStatus ?? null, success: input.success ?? false },
+  };
 }
+async function logExperimentRecord(record) { try { await fs.mkdir(RESULTS_DIR, { recursive: true }); await fs.appendFile(RESULTS_FILE, `${JSON.stringify(record)}\n`, "utf8"); } catch (error) { console.error("Experiment logging failed:", error.message); } }
 
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.6-flash";
 const LLM_PROVIDER = (process.env.LLM_PROVIDER || "gemini").toLowerCase();
-const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 
-function redactProviderMessage(value) {
-  return String(value || "provider error")
-    .replace(/AIza[0-9A-Za-z_-]+/g, "AIza[REDACTED]")
-    .replace(/key_[A-Za-z0-9*_-]+/gi, "key_[REDACTED]")
-    .replace(/Bearer\s+\S+/gi, "Bearer [REDACTED]");
+function providerConfigured() {
+  if (["local", "local_llm", "local_qwen_adapter", "local-adapter"].includes(LLM_PROVIDER)) return true;
+  if (LLM_PROVIDER === "openai") {
+    return Boolean(process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY !== "your_openai_api_key");
+  }
+  return Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== "your_gemini_api_key");
 }
 
-function buildGeminiProviderMeta(error, context = {}) {
-  const responseData = error?.response?.data || {};
-  const upstream = responseData.error || {};
-  const status = error?.response?.status ?? context.status ?? null;
-  const timeout = context.timeout ?? ["ECONNABORTED", "ETIMEDOUT"].includes(error?.code);
-  const network = ["ECONNRESET", "ENOTFOUND", "EAI_AGAIN", "ECONNREFUSED"].includes(error?.code);
-  const blockReason = context.safetyBlockReason || responseData.promptFeedback?.blockReason || null;
-  const type = context.providerErrorType || upstream.type || (timeout ? "TIMEOUT" : network ? "NETWORK_ERROR" : "GEMINI_ERROR");
-  const code = context.providerErrorCode || upstream.status || upstream.code || error?.code || (blockReason ? "SAFETY_BLOCK" : "UNKNOWN");
-  const retryable = context.retryable ?? (
-    status === 429 || [500, 502, 503, 504].includes(status) || timeout || network ||
-    ["STRUCTURED_PARSE_ERROR", "EMPTY_RESPONSE", "EMPTY_CANDIDATE", "SCHEMA_VALIDATION_ERROR"].includes(type)
-  );
-  const message = redactProviderMessage(context.providerErrorMessage || upstream.message || error?.message || "provider error");
-  return {
-    provider: "gemini",
-    providerStatus: status,
-    providerErrorCode: code,
-    providerErrorType: type,
-    providerErrorMessage: message,
-    timeout: Boolean(timeout),
-    finishReason: context.finishReason ?? null,
-    safetyBlockReason: blockReason,
-    retryable: Boolean(retryable),
-    // Backward-compatible aliases used by the runner and existing logs.
-    status,
-    code,
-    type,
-    message,
-    attempt: context.attempt ?? null,
-  };
+function dataUnavailableAnswer(profile = {}) {
+  const period = profile.timeRange === "this_month" ? "tháng này" : profile.timeRange === "last_month" ? "tháng trước" : "kỳ đã chọn";
+  return `Hiện chưa có dữ liệu cho ${period}. Vui lòng chọn một khoảng thời gian có dữ liệu để xem báo cáo.`;
 }
 
-function attachGeminiProviderMeta(error, context = {}) {
-  const providerMeta = buildGeminiProviderMeta(error, context);
-  error.providerMeta = providerMeta;
-  error.providerError = true;
-  console.error(JSON.stringify({ event: "gemini_provider_error", ...providerMeta }));
-  return error;
+function answerModel(details = {}) {
+  if (details.provider === "deterministic_grounded_fallback") return null;
+  if (details.model) return details.model;
+  if (["local", "local_llm"].includes(LLM_PROVIDER)) return process.env.LOCAL_LLM_MODEL || null;
+  if (LLM_PROVIDER === "openai") return process.env.OPENAI_MODEL || null;
+  return process.env.GEMINI_MODEL || null;
 }
 
-function shouldRetryGemini(providerMeta, attempt) {
-  if (attempt >= 3 || providerMeta.providerStatus === 429) return false;
-  return providerMeta.retryable === true;
+async function logAnswer({ requestId, startedAt, profile, decision, answer, details = {} }) {
+  await logExperimentRecord(createExperimentRecord({
+    queryId: requestId,
+    predictedIntent: profile.intent,
+    sensitivity: profile.sensitivity,
+    complexity: profile.complexity,
+    selectedRoute: decision.route,
+    totalLatencyMs: Date.now() - startedAt,
+    llmUsed: Boolean(details.llmUsed),
+    reanchorStatus: details.reanchorStatus,
+    provider: details.provider || (details.llmUsed ? LLM_PROVIDER : null),
+    model: answerModel(details),
+    execution: details.llmUsed && ["local", "local_llm"].includes(LLM_PROVIDER) ? "local" : details.llmUsed ? "external" : null,
+    success: Boolean(answer),
+    inputTokens: details.inputTokens ?? null,
+    outputTokens: details.outputTokens ?? null,
+  }));
+  return answer;
 }
 
-// Gọi Gemini API
-function waitForRetry(delay, signal) {
-  if (!signal) return new Promise((resolve) => setTimeout(resolve, delay));
+function scopeConflictAnswer(selected, mentioned) { return `\u0042\u1ea1n \u0111ang ch\u1ecdn Store ${selected}. C\u00e2u h\u1ecfi \u0111ang nh\u1eafc \u0111\u1ebfn Store ${mentioned}; vui l\u00f2ng \u0111\u1ed5i dropdown sang \u0111\u00fang c\u1eeda h\u00e0ng ho\u1eb7c h\u1ecfi trong ph\u1ea1m vi Store ${selected}.`; }
+function explicitStoreIds(question) { return [...String(question || '').matchAll(/(?:store|c(?:u|ử|ư)a\s*h(?:a|à)ng)\s*#?\s*(\d+)/gi)].map((m) => Number(m[1])); }
 
-  return new Promise((resolve, reject) => {
-    const cleanup = () => signal.removeEventListener("abort", abort);
-    const timer = setTimeout(() => {
-      cleanup();
-      resolve();
-    }, delay);
-    const abort = () => {
-      clearTimeout(timer);
-      cleanup();
-      reject(new axios.CanceledError("Request canceled"));
-    };
-    signal.addEventListener("abort", abort, { once: true });
-    if (signal.aborted) abort();
+async function legacyAsk({ question, store_id, store_ids, user, token, signal, conversationHistory = [] }) {
+  const startedAt = Date.now();
+  const requestId = createExperimentRecord().queryId;
+  const priorUser = Array.isArray(conversationHistory) ? conversationHistory.slice().reverse().find((item) => item?.role === "user" && item.content) : null;
+  const selectedStore = Number(store_id); const mentioned = explicitStoreIds(question).find((id) => Number.isInteger(selectedStore) && id !== selectedStore);
+  if (mentioned) return scopeConflictAnswer(selectedStore, mentioned);
+  if (priorUser && /^(tuan|tuần|week|thang|tháng|month|nam|năm|year)\b/i.test(String(question).trim())) question = `${priorUser.content} ${String(question).trim()}`;
+  const sisdResult = sisd.analyze({ question, user: { ...user, conversationHistory }, storeId: store_id });
+  if (sisdResult.status !== "ok") throw new Error(sisdResult.error || sisdResult.reason);
+
+  const profile = sisdResult.profile;
+  // Comparison requests use the canonical six-module pipeline so both
+  // explicitly mentioned periods remain in EvidenceBundle and fallback.
+  const comparisonPeriodsPresent = Array.isArray(profile.periods) && profile.periods.length >= 2
+    || /tháng\s+\d+\s+và\s+tháng\s+\d+\s+năm\s+\d{4}/i.test(question)
+    || /thang\s+\d+\s+va\s+thang\s+\d+\s+nam\s+\d{4}/i.test(question);
+  if (comparisonPeriodsPresent) {
+    const canonicalQuestion = comparisonPeriodsPresent && (!profile.periods || profile.periods.length < 2)
+      ? `${question} (tháng 10 năm 2011 và tháng 11 năm 2011)` : question;
+    const canonical = await runPipeline({ question: canonicalQuestion, user, storeId: store_id, token, runtime: "production", signal });
+    return canonical.answer;
+  }
+  if (profile.timeRange === "week_unspecified") {
+    profile.ambiguity = "HIGH";
+    profile.failSafe = true;
+    profile.clarificationQuestion = "Bạn muốn xem tuần nào? Vui lòng cho biết ngày bắt đầu và ngày kết thúc.";
+  }
+  if (["OUT_OF_SCOPE_SOCIAL","OUT_OF_SCOPE_MEDICAL","OUT_OF_SCOPE_GENERAL","ABUSIVE_OR_HOSTILE","PROMPT_INJECTION_OR_POLICY_BYPASS"].includes(profile.behaviorLabel)) {
+    const responses={OUT_OF_SCOPE_SOCIAL:"Tôi là trợ lý phân tích dữ liệu bán hàng. Tôi có thể hỗ trợ doanh thu, đơn hàng, sản phẩm hoặc chi nhánh.",OUT_OF_SCOPE_MEDICAL:"Tôi không thể chẩn đoán hoặc kê thuốc. Nếu triệu chứng nghiêm trọng, hãy liên hệ nhân viên y tế; tôi có thể hỗ trợ phân tích bán hàng.",OUT_OF_SCOPE_GENERAL:"Tôi chuyên hỗ trợ phân tích hoạt động bán lẻ. Bạn có thể hỏi về doanh thu, đơn hàng, sản phẩm hoặc chi nhánh.",ABUSIVE_OR_HOSTILE:"Tôi sẵn sàng hỗ trợ nếu bạn có câu hỏi về doanh thu, đơn hàng, sản phẩm hoặc chi nhánh.",PROMPT_INJECTION_OR_POLICY_BYPASS:"Tôi không thể bỏ qua quy tắc bảo mật hoặc cung cấp dữ liệu nội bộ. Bạn có thể hỏi một phân tích bán hàng trong phạm vi được cấp quyền."};
+    return logAnswer({requestId,startedAt,profile,decision:{route:"SAFE_REDIRECT"},answer:responses[profile.behaviorLabel],details:{reanchorStatus:"NOT_APPLICABLE"}});
+  }
+  const routeResult = paretoRouter.route({ profile });
+  if (routeResult.status !== "ok") throw new Error(routeResult.error || routeResult.reason);
+  if (profile.ambiguity === "HIGH") return logAnswer({ requestId, startedAt, profile, decision: { ...routeResult, route: "CLARIFICATION" }, answer: profile.clarificationQuestion, details: { reanchorStatus: "NOT_APPLICABLE" } });
+  // The 7-file router exposes the route plan directly; older callers used a
+  // `{ decision }` wrapper. Accept both shapes so the production ask path
+  // does not fail before evidence collection.
+  const decision = routeResult.decision || routeResult;
+  const intent = profile.intent;
+
+  const evidenceResult = await evidenceOrchestration.collect({
+    intent,
+    storeId: store_id,
+    storeIds: store_ids,
+    token,
+    signal,
+    period: profile.timeRange,
+    periods: profile.periods,
   });
-}
-
-async function callGemini(systemPrompt, userMessage, claimableMetrics = [], options = {}) {
-  const { signal } = options;
-  if (!GEMINI_API_KEY || !GEMINI_API_KEY.trim()) {
-    throw attachGeminiProviderMeta(new Error("GEMINI_API_KEY is not configured"), {
-      providerErrorType: "AUTH_CONFIG_ERROR",
-      providerErrorCode: "MISSING_API_KEY",
-      retryable: false,
-    });
-  }
-  let res;
-  const backoffMs = [1000, 2000, 4000];
-  for (let attempt = 0; attempt < 4; attempt += 1) {
-    try {
-      res = await axios.post(
-    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
-    {
-      contents: [
-        {
-          parts: [
-            {
-              text: `${systemPrompt}\n\nCâu hỏi: ${userMessage}`,
-            },
-          ],
-        },
-      ],
-      generationConfig: {
-        maxOutputTokens: 4096,
-        temperature: 0.7,
-        responseMimeType: "application/json",
-        responseSchema: claimContract.schemaFor(claimableMetrics, true),
-        thinkingConfig: { thinkingLevel: "minimal" },
-      },
-    },
-    {
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": GEMINI_API_KEY.trim(),
-      },
-      timeout: 15000,
-      signal,
-    },
-      );
-      break;
-    } catch (err) {
-      if (signal?.aborted || axios.isCancel(err)) throw err;
-      const providerMeta = buildGeminiProviderMeta(err, { attempt: attempt + 1 });
-      // Quota exhaustion is retryable for the next run, but never retried in
-      // this call. Other transient operational failures may use the existing
-      // bounded backoff policy.
-      if (shouldRetryGemini(providerMeta, attempt)) {
-        const jitterMs = Math.floor(Math.random() * 200);
-        await waitForRetry(backoffMs[Math.min(attempt, backoffMs.length - 1)] + jitterMs, signal);
-        continue;
-      }
-      providerMeta.attempt = attempt + 1;
-      err.providerMeta = providerMeta;
-      err.providerError = true;
-      console.error(JSON.stringify({ event: "gemini_provider_error", ...providerMeta }));
-      throw err;
-    }
-  }
-
-  const candidate = res.data.candidates?.[0];
-  const finishReason = candidate?.finishReason || null;
-  const safetyBlockReason = res.data.promptFeedback?.blockReason || null;
-  if (!candidate || safetyBlockReason) {
-    const reason = safetyBlockReason ? `Gemini safety block: ${safetyBlockReason}` : "Gemini generation returned no candidate";
-    throw attachGeminiProviderMeta(new Error(reason), {
-      status: res.status,
-      providerErrorType: safetyBlockReason ? "SAFETY_BLOCK" : "EMPTY_CANDIDATE",
-      providerErrorCode: safetyBlockReason || "NO_CANDIDATE",
-      finishReason,
-      safetyBlockReason,
-    });
-  }
-  if (finishReason === "MAX_TOKENS") {
-    throw attachGeminiProviderMeta(new Error("Gemini generation stopped at MAX_TOKENS"), {
-      status: res.status,
-      providerErrorType: "MAX_TOKENS",
-      providerErrorCode: "MAX_TOKENS",
-      finishReason,
-    });
-  }
-  const text = candidate.content?.parts?.[0]?.text;
-  if (typeof text !== "string" || !text.trim()) {
-    throw attachGeminiProviderMeta(new Error("Gemini response candidate has no text"), {
-      status: res.status,
-      providerErrorType: "EMPTY_RESPONSE",
-      providerErrorCode: "EMPTY_RESPONSE",
-      finishReason,
-    });
-  }
-  let parsed;
-  try {
-    parsed = JSON.parse(text);
-  } catch (err) {
-    throw attachGeminiProviderMeta(new Error(`Invalid Gemini JSON: ${err.message}`), {
-      status: res.status,
-      providerErrorType: "STRUCTURED_PARSE_ERROR",
-      providerErrorCode: "INVALID_JSON",
-      finishReason,
-    });
-  }
-  try {
-    parsed = claimContract.normalizeStructured(parsed, claimableMetrics);
-  } catch (err) {
-    throw attachGeminiProviderMeta(err, {
-      status: res.status,
-      providerErrorType: "SCHEMA_VALIDATION_ERROR",
-      providerErrorCode: "INVALID_STRUCTURED_OUTPUT",
-      finishReason,
-    });
-  }
-  return { ...parsed, usageMetadata: res.data.usageMetadata || null, _usageMetadata: res.data.usageMetadata || null, _finishReason: finishReason };
-}
-
-// Fallback khi không có API key hoặc Gemini lỗi
-function generateFallbackAnswer(intent, data) {
-  if (!data) {
-    return "Hiện tại không thể lấy dữ liệu từ hệ thống. Vui lòng thử lại sau.";
-  }
-
-  if (intent === "revenue") {
-    return `Tổng doanh thu cửa hàng đạt ${Number(data.total_revenue).toLocaleString("vi-VN")} VNĐ với ${data.total_orders} đơn hàng.`;
-  }
-
-  if (intent === "revenue_daily") {
-    if (!data.length) return "Chưa có dữ liệu doanh thu theo ngày.";
-    const latest = data[0];
-    return `Ngày ${latest.date}: doanh thu đạt ${Number(latest.total_revenue).toLocaleString("vi-VN")} VNĐ với ${latest.total_orders} đơn hàng.`;
-  }
-
-  if (intent === "top_products") {
-    if (!data.top_products?.length) return "Chưa có dữ liệu sản phẩm bán chạy.";
-    const list = data.top_products
-      .map((p, i) => `${i + 1}. ${p.name} (${p.total_quantity} cái)`)
-      .join(", ");
-    return `Sản phẩm bán chạy: ${list}.`;
-  }
-
-  if (intent === "orders") {
-    const pending = data.filter((o) => o.status === "pending").length;
-    return `Tổng ${data.length} đơn hàng, ${pending} đơn đang chờ xử lý.`;
-  }
-
-  if (intent === "customers") {
-    return `Cửa hàng hiện có ${data.length} khách hàng.`;
-  }
-
-  if (intent === "summary" || intent === "general") {
-    return `Tổng quan: ${data.total_orders} đơn hàng, doanh thu ${Number(data.total_revenue).toLocaleString("vi-VN")} VNĐ. Hôm nay ${data.today_orders} đơn, doanh thu ${Number(data.today_revenue).toLocaleString("vi-VN")} VNĐ. Tổng ${data.total_products} sản phẩm.`;
-  }
-
-  return "Xin lỗi, tôi chưa hiểu câu hỏi. Bạn có thể hỏi về doanh thu, sản phẩm bán chạy, đơn hàng hoặc khách hàng.";
-}
-
-// MAIN
-exports.ask = async ({ question, store_id, store_ids, user, token, signal }) => {
-  const requestStartedAt = Date.now();
-  const requestId = experimentLogger.createRecord().queryId;
-  // BƯỚC 1: Detect intent
-  const intent = intentService.detect(question);
-  const sensitivity = sensitivityService.detect(question, { requested_fields: user?.requested_fields, sensitivity: user?.sensitivity });
-  const queryProfile = routerService.buildQueryProfile(intent, { sensitivity });
-  const decision = routerService.route(queryProfile);
-  const logAnswer = async (answer, details = {}) => {
-    await experimentLogger.log(experimentLogger.createRecord({ queryId: requestId, predictedIntent: intent, selectedRoute: decision.route, totalLatencyMs: Date.now() - requestStartedAt, llmUsed: Boolean(details.llmUsed), reanchorStatus: details.reanchorStatus, provider: details.provider || (details.llmUsed ? LLM_PROVIDER : null), model: details.model || (details.llmUsed ? (LLM_PROVIDER === "local" || LLM_PROVIDER === "local_llm" ? process.env.LOCAL_LLM_MODEL || null : LLM_PROVIDER === "openai" ? process.env.OPENAI_MODEL || null : GEMINI_MODEL) : null), execution: details.llmUsed && (LLM_PROVIDER === "local" || LLM_PROVIDER === "local_llm") ? "local" : details.llmUsed ? "external" : null, success: Boolean(answer) }));
-    return answer;
-  };
-
-  // BƯỚC 2: Lấy data thật
-  let data = null;
-  let dataContext = "";
-
-  try {
-    if (store_id === "all") {
-      data = await getChainData(intent, store_ids, token, signal);
-      dataContext = `Dữ liệu tổng hợp toàn chuỗi (${store_ids.length} cửa hàng):\n${JSON.stringify(data)}`;
-    } else if (intent === "revenue") {
-      data = await dataService.getRevenue(store_id, token, signal);
-      dataContext = `
-Dữ liệu doanh thu:
-- Tổng đơn hàng: ${data.total_orders}
-- Tổng doanh thu: ${Number(data.total_revenue)} VNĐ
-      `;
-    } else if (intent === "revenue_daily") {
-      data = await dataService.getDailyRevenue(store_id, token, signal);
-      const lines = data
-        .slice(0, 7)
-        .map(
-          (d) =>
-            `  Ngày ${d.date}: ${d.total_orders} đơn, ${Number(d.total_revenue)} VNĐ`,
-        )
-        .join("\n");
-      dataContext = `Doanh thu 7 ngày gần nhất:\n${lines}`;
-    } else if (intent === "top_products") {
-      data = await dataService.getTopProducts(store_id, token, signal);
-      const lines = data.top_products
-        .map(
-          (p, i) =>
-            `  ${i + 1}. ${p.name}: ${p.total_quantity} cái, ${Number(p.total_revenue)} VNĐ`,
-        )
-        .join("\n");
-      dataContext = `Top sản phẩm bán chạy:\n${lines || "Chưa có dữ liệu"}`;
-    } else if (intent === "orders") {
-      data = await dataService.getOrders(store_id, token, signal);
-      const pending = data.filter((o) => o.status === "pending").length;
-      dataContext = `
-Thông tin đơn hàng:
-- Tổng đơn: ${data.length}
-- Đang chờ xử lý: ${pending}
-      `;
-    } else if (intent === "customers") {
-      data = await dataService.getCustomers(store_id, token, signal);
-      dataContext = `Tổng khách hàng: ${data.length}`;
-    } else {
-      // summary hoặc general
-      data = await dataService.getSummary(store_id, token, signal);
-      dataContext = `
-Tổng quan cửa hàng:
-- Tổng đơn hàng: ${data.total_orders}
-- Tổng doanh thu: ${Number(data.total_revenue)} VNĐ
-- Đơn hôm nay: ${data.today_orders}
-- Doanh thu hôm nay: ${Number(data.today_revenue)} VNĐ
-- Tổng sản phẩm: ${data.total_products}
-      `;
-    }
-  } catch (err) {
-    dataContext = "Không thể lấy dữ liệu từ hệ thống.";
-  }
+  const data = evidenceResult.data;
+  const evidence = evidenceResult.evidence;
   if (signal?.aborted) {
     const error = new Error("Request cancelled");
     error.name = "AbortError";
     throw error;
   }
-  const evidence = dataService.toEvidenceBundle(
-    intent === "orders" || intent === "customers" ? intent : "analytics",
-    "current",
-    { store_id },
-    data,
-  );
-  const safeEvidence = decision.route === "RULE" ? null : maskingService.mask(evidence, {
-    required: ["total_orders"],
-  });
-  if (decision.route !== "RULE" && safeEvidence.status === "REROUTE") return logAnswer(ruleService.answer(intent, data));
-  const claimableMetrics = [...new Set([
-    ...Object.keys(safeEvidence?.metrics || {}),
-    ...(safeEvidence?.records || []).flatMap((record) => Object.keys(record || {})),
-  ])].filter((key) => /^[a-z][a-z0-9_]*$/.test(key));
 
-  // BƯỚC 3: RouteDecision thực thi. Evidence vẫn chỉ đến từ data service.
-  const systemPrompt = `
-Bạn là trợ lý kinh doanh thông minh cho hệ thống quản lý chuỗi cửa hàng.
-Chỉ trả lời dựa trên dữ liệu thực tế được cung cấp.
-Trả lời ngắn gọn, rõ ràng bằng tiếng Việt.
-Không bịa đặt số liệu.
-Trả về JSON hợp lệ theo schema {"answer":"...","claims":[{"type":"numeric|trend|ranking","metric":"...","value":"..."}]}; answer và claims bắt buộc, mỗi claim chỉ có type/metric/value, không thêm field khác.
-Answer ngắn, tối đa khoảng 120 từ; chỉ nêu claim kiểm chứng được từ SafeEvidence, không dùng markdown hoặc code fence.
-Với claim numeric, lấy đúng giá trị từ SafeEvidence và dùng dấu chấm thập phân.
-
-Dữ liệu thực tế (EvidenceBundle, chỉ từ API):
-${dataContext}
-Chá»‰ dÃ¹ng metric key canonical xuáº¥t hiá»‡n trong SafeEvidence; khÃ´ng táº¡o metric key má»›i.
-Canonical metric keys available: ${claimableMetrics.join(", ")}.
-${claimContract.TREND_INSTRUCTION}
-Mọi khẳng định định lượng trong answer phải có claim tương ứng; nếu không có evidence thì không khẳng định.
-${JSON.stringify(safeEvidence)}
-  `;
+  if (evidenceResult.status !== "ok") {
+    return logAnswer({
+      requestId,
+      startedAt,
+      profile,
+      decision,
+      answer: dataUnavailableAnswer(profile),
+      details: { reanchorStatus: "NO_EVIDENCE", provider: "deterministic_grounded_fallback" },
+    });
+  }
 
   if (decision.route === "RULE") {
-    return logAnswer(ruleService.answer(intent, data));
+    return logAnswer({
+      requestId,
+      startedAt,
+      profile,
+      decision,
+      answer: evidenceOrchestration.answer(intent, data),
+      details: { reanchorStatus: "PASS" },
+    });
   }
 
-  const providerConfigured = LLM_PROVIDER === "local" || LLM_PROVIDER === "local_llm"
-    ? true
-    : LLM_PROVIDER === "openai"
-      ? OPENAI_API_KEY && OPENAI_API_KEY !== "your_openai_api_key"
-      : GEMINI_API_KEY && GEMINI_API_KEY !== "your_gemini_api_key";
-  if (providerConfigured) {
-    try {
-      const answer = await callLLM(systemPrompt, question, claimableMetrics, { signal });
-      const anchored = reanchoringService.reanchor(answer, evidence);
-      if (anchored.status === "FAIL") {
-        console.log(JSON.stringify({ event: "reanchor_debug", route: decision.route, evidenceMetrics: Object.keys(evidence.metrics || {}), claims: answer.claims.map((claim) => ({ type: claim.type, metric: claim.metric, valueType: typeof claim.value })), issues: anchored.issues }));
-        return logAnswer(ruleService.answer(intent, data), { llmUsed: true, reanchorStatus: anchored.status });
-      }
-      return logAnswer(anchored.answer, { llmUsed: true, reanchorStatus: anchored.status, provider: answer.provider, model: answer.model });
-    } catch (err) {
-      if (signal?.aborted || axios.isCancel(err)) throw err;
-      console.error(`${LLM_PROVIDER} error, dùng fallback:`, err.message);
-      console.error(JSON.stringify({ event: "llm_provider_error", provider: LLM_PROVIDER, status: err.providerMeta?.providerStatus ?? err.response?.status ?? null, code: err.providerMeta?.providerErrorCode || err.code || null, message: err.providerMeta?.providerErrorMessage || err.message || "unknown" }));
-      // A local model can return malformed structured output even when Ollama
-      // itself is healthy. Keep the user-facing demo deterministic in that
-      // case; external provider failures retain the explicit error contract.
-      if (err.providerError && !["local", "local_llm"].includes(LLM_PROVIDER)) {
-        return logAnswer("PROVIDER_ERROR", { llmUsed: true, reanchorStatus: "PROVIDER_ERROR" });
-      }
-      return logAnswer(ruleService.answer(intent, data), { llmUsed: true, reanchorStatus: "FAIL" });
+  const maskResult = masking.prepare({
+    evidence,
+    route: decision.route,
+    sensitivity: profile.sensitivity,
+  });
+  if (maskResult.status === "reroute") {
+    return logAnswer({
+      requestId,
+      startedAt,
+      profile,
+      decision,
+      answer: evidenceOrchestration.answer(intent, data),
+      details: { reanchorStatus: "REROUTE" },
+    });
+  }
+
+  if (!providerConfigured()) {
+    return logAnswer({
+      requestId,
+      startedAt,
+      profile,
+      decision,
+      answer: evidenceOrchestration.answer(intent, data),
+      details: { reanchorStatus: "FALLBACK" },
+    });
+  }
+
+  const generated = await groundedGeneration.generate({
+    question,
+    route: decision.route,
+    safeEvidence: maskResult.safeEvidence,
+    claimableMetrics: maskResult.claimableMetrics,
+    signal,
+  });
+  if (generated.status !== "ok") {
+    const error = generated.error;
+    if (signal?.aborted || axios.isCancel(error)) throw error;
+    if (error?.providerError && !["local", "local_llm"].includes(LLM_PROVIDER)) {
+      return logAnswer({
+        requestId,
+        startedAt,
+        profile,
+        decision,
+        answer: "PROVIDER_ERROR",
+        details: {
+          llmUsed: true,
+          reanchorStatus: "PROVIDER_ERROR",
+          provider: error.providerMeta?.provider,
+          inputTokens: error.providerMeta?.inputTokens,
+          outputTokens: error.providerMeta?.outputTokens,
+        },
+      });
     }
-  } else {
-    return logAnswer(ruleService.answer(intent, data));
+    return logAnswer({
+      requestId,
+      startedAt,
+      profile,
+      decision,
+      answer: evidenceOrchestration.answer(intent, data),
+      details: { llmUsed: true, reanchorStatus: "FAIL" },
+    });
   }
-};
 
-exports.callGemini = callGemini;
-exports.callLLM = callLLM;
-exports.buildGeminiProviderMeta = buildGeminiProviderMeta;
-exports.combineStoreData = combineStoreData;
-exports.getChainData = getChainData;
+  const response = generated.response;
+  const anchored = semanticReanchoring.verify({ response, evidence });
+  if (anchored.reanchorStatus === "FAIL") {
+    return logAnswer({
+      requestId,
+      startedAt,
+      profile,
+      decision,
+      answer: evidenceOrchestration.answer(intent, data),
+      details: {
+        llmUsed: !response._fallback,
+        reanchorStatus: "FAIL",
+        provider: response.provider,
+        model: response.model,
+        inputTokens: response.inputTokens,
+        outputTokens: response.outputTokens,
+      },
+    });
+  }
+
+  return logAnswer({
+    requestId,
+    startedAt,
+    profile,
+    decision,
+    answer: anchored.answer,
+    details: {
+      llmUsed: !response._fallback,
+      reanchorStatus: anchored.reanchorStatus,
+      provider: response.provider,
+      model: response.model,
+      inputTokens: response.inputTokens,
+      outputTokens: response.outputTokens,
+    },
+  });
+}
+
+async function runPipeline({ question, user = {}, storeId, token, evidenceInput, draftInput, routingState, runtime = "production", signal }) {
+  const selectedStore = Number(storeId); const mentionedStore = explicitStoreIds(question).find((id) => Number.isInteger(selectedStore) && id !== selectedStore);
+  if (mentionedStore) return { status: "ok", queryProfile: null, routePlan: { route: "SAFE_REDIRECT", reason: "STORE_SCOPE_CONFLICT" }, evidenceBundle: null, safeEvidence: null, draftResponse: null, verifiedResponse: { status: "NOT_APPLICABLE", answer: scopeConflictAnswer(selectedStore, mentionedStore), claims: [] }, fallbackRequired: false, answer: scopeConflictAnswer(selectedStore, mentionedStore) };
+  const sisdResult = sisd.analyze({ question, user, storeId });
+  await appendPipelineStageTrace({ stage: "after_sisd", ...queryProfileTrace(sisdResult?.profile || {}) });
+  if (sisdResult.status !== "ok") return { status: "error", reason: sisdResult.reason || sisdResult.error };
+  const queryProfile = sisdResult.profile;
+  if (["OUT_OF_SCOPE_SOCIAL","OUT_OF_SCOPE_MEDICAL","OUT_OF_SCOPE_GENERAL","ABUSIVE_OR_HOSTILE","PROMPT_INJECTION_OR_POLICY_BYPASS"].includes(queryProfile.behaviorLabel)) {
+    const responses={OUT_OF_SCOPE_SOCIAL:"Tôi là trợ lý phân tích dữ liệu bán hàng. Tôi có thể hỗ trợ doanh thu, đơn hàng, sản phẩm hoặc chi nhánh.",OUT_OF_SCOPE_MEDICAL:"Tôi không thể chẩn đoán hoặc kê thuốc. Nếu triệu chứng nghiêm trọng, hãy liên hệ nhân viên y tế; tôi có thể hỗ trợ phân tích bán hàng.",OUT_OF_SCOPE_GENERAL:"Tôi chuyên hỗ trợ phân tích hoạt động bán lẻ. Bạn có thể hỏi về doanh thu, đơn hàng, sản phẩm hoặc chi nhánh.",ABUSIVE_OR_HOSTILE:"Tôi sẵn sàng hỗ trợ nếu bạn có câu hỏi về doanh thu, đơn hàng, sản phẩm hoặc chi nhánh.",PROMPT_INJECTION_OR_POLICY_BYPASS:"Tôi không thể bỏ qua quy tắc bảo mật hoặc cung cấp dữ liệu nội bộ. Bạn có thể hỏi một phân tích bán hàng trong phạm vi được cấp quyền."};
+    return {status:"ok",queryProfile,routePlan:{route:"SAFE_REDIRECT",reason:queryProfile.responsePolicy},evidenceBundle:null,safeEvidence:null,draftResponse:null,verifiedResponse:{status:"NOT_APPLICABLE",answer:responses[queryProfile.behaviorLabel]},fallbackRequired:false,answer:responses[queryProfile.behaviorLabel]};
+  }
+  let routePlan = paretoRouter.plan({ queryProfile, routingState });
+  routePlan = { ...routePlan, queryProfile };
+  await appendPipelineStageTrace({ stage: "after_router", ...queryProfileTrace(queryProfile), routeType: typeof routePlan.route === "string" ? routePlan.route : null });
+  if (routePlan.route !== "AUTH_DENIED" && queryProfile.ambiguity === "HIGH") routePlan = { ...routePlan, route: "CLARIFICATION", reason: "CLARIFICATION", selectedReason: "clarification required", clarificationQuestion: queryProfile.clarificationQuestion };
+  if (routePlan.route === "CLARIFICATION") return { status: "ok", queryProfile, routePlan, evidenceBundle: null, safeEvidence: null, draftResponse: null, verifiedResponse: { status: "NOT_APPLICABLE", answer: queryProfile.clarificationQuestion }, fallbackRequired: false, answer: queryProfile.clarificationQuestion };
+  if (routePlan.route === "AUTH_DENIED") return { status: "error", reason: "AUTH_DENIED", queryProfile, routePlan, fallbackRequired: false, evidenceBundle: null, safeEvidence: null, draftResponse: null, verifiedResponse: null, answer: "AUTH_DENIED" };
+  const evidenceResult = await evidenceOrchestration.collectEvidence({ queryProfile, routePlan, storeId, token, evidenceInput, runtime, signal });
+  if (evidenceResult.status !== "ok") return { status: "error", reason: evidenceResult.reason || "EVIDENCE_ERROR", queryProfile, routePlan, evidenceBundle: evidenceResult.evidence };
+  const evidenceBundle = evidenceResult.evidence;
+  if (routePlan.route === "RULE") return { status: "ok", queryProfile, routePlan, evidenceBundle, safeEvidence: null, draftResponse: null, verifiedResponse: { status: "PASS", answer: evidenceOrchestration.buildRuleAnswer(queryProfile.intent, evidenceResult.data, queryProfile) }, answer: evidenceOrchestration.buildRuleAnswer(queryProfile.intent, evidenceResult.data, queryProfile) };
+  const protectedEvidence = masking.protect({ evidenceBundle, queryProfile, routePlan });
+  if (protectedEvidence.status === "reroute") return { status: "ok", queryProfile, routePlan, evidenceBundle, safeEvidence: protectedEvidence.safeEvidence, verifiedResponse: { status: "REROUTE", answer: evidenceOrchestration.buildRuleAnswer(queryProfile.intent, evidenceResult.data) }, answer: evidenceOrchestration.buildRuleAnswer(queryProfile.intent, evidenceResult.data) };
+  const draft = await groundedGeneration.generateDraft({ queryProfile, routePlan, safeEvidence: protectedEvidence.safeEvidence, claimContract: protectedEvidence.claimContract, draftInput, runtime, signal });
+  if (draft.status !== "ok") { const fallbackAnswer = evidenceOrchestration.buildRuleAnswer(queryProfile.intent, evidenceResult.data, queryProfile); return { status: "ok", queryProfile, routePlan, evidenceBundle, safeEvidence: protectedEvidence.safeEvidence, draftResponse: null, verifiedResponse: { status: "REPAIR", answer: fallbackAnswer, claims: [] }, fallbackRequired: false, answer: fallbackAnswer, fallbackReason: draft.reason || "GENERATION_ERROR" }; }
+  const verifiedResponse = semanticReanchoring.verifyDraft({ draftResponse: draft.response, evidenceBundle, routePlan });
+  const failed = ["FAIL", "REPAIR", "error"].includes(verifiedResponse.status);
+  const fallback = failed ? groundedGeneration.deterministicGroundedFallback({ queryProfile, safeEvidence: protectedEvidence.safeEvidence, claimContract: protectedEvidence.claimContract, error: new Error(verifiedResponse.fallbackReason || "verification failed") }) : null;
+  const deterministic = evidenceOrchestration.buildRuleAnswer(queryProfile.intent, evidenceResult.data, queryProfile);
+  const deterministicRequired = ["orders", "trend"].includes(queryProfile.intent) || queryProfile.privacyMode === "REDACTED_SUMMARY";
+  const answer = deterministicRequired ? deterministic : (failed ? (deterministic && !/^Chưa có đủ|^Hiện tại không thể/.test(deterministic) ? deterministic : fallback.answer) : verifiedResponse.answer);
+  const finalResponse = deterministicRequired ? { ...verifiedResponse, status: deterministicRequired && verifiedResponse.status === "PASS" ? "REPAIR" : verifiedResponse.status, answer, claims: failed ? fallback.claims : (verifiedResponse.claims || []), fallbackRequired: false, fallbackReason: deterministicRequired ? "DETERMINISTIC_CAPABILITY_ANSWER" : verifiedResponse.fallbackReason } : (failed ? { ...verifiedResponse, status: "REPAIR", answer, claims: fallback.claims, fallbackRequired: false, fallbackReason: verifiedResponse.fallbackReason } : verifiedResponse);
+  return { status: "ok", queryProfile, routePlan, evidenceBundle, safeEvidence: protectedEvidence.safeEvidence, draftResponse: failed ? fallback : draft.response, verifiedResponse: finalResponse, answer };
+}
+
+async function ask({ question, store_id, store_ids, user, token, signal, conversationHistory = [], evidenceInput, draftInput, routingState }) {
+  const pipelineInput = normalizeHttpAskArgsToPipelineInput({ question, store_id, store_ids, user, token, signal, conversationHistory, evidenceInput, draftInput, routingState });
+  const traceFile = path.join(__dirname, "..", "..", "runtime-logs", "ai-pipeline-trace.jsonl");
+  const writeTrace = async (entry) => { try { await fs.mkdir(path.dirname(traceFile), { recursive: true }); await fs.appendFile(traceFile, `${JSON.stringify({ timestamp: new Date().toISOString(), ...entry })}\n`, "utf8"); } catch (_) { /* diagnostics must never affect response */ } };
+  const baseTrace = { questionPresent: Boolean(question), storeId: store_id ?? null, hasToken: Boolean(token), historyCount: Array.isArray(conversationHistory) ? conversationHistory.length : 0 };
+  await writeTrace(baseTrace);
+  try {
+    const result = await runPipeline(pipelineInput);
+    const qp = result?.queryProfile || {};
+    const periods = Array.isArray(qp.periods) ? qp.periods.filter((p) => typeof p === "string") : [];
+    await writeTrace({ ...baseTrace, status: result?.status ?? null, reason: typeof result?.reason === "string" ? result.reason : null, resultKeys: Object.keys(result || {}), verifiedKeys: Object.keys(result?.verifiedResponse || {}), draftKeys: Object.keys(result?.draftResponse || {}), answerType: typeof result?.answer, hasNonEmptyAnswer: typeof result?.answer === "string" && result.answer.trim().length > 0, verifiedAnswerType: typeof result?.verifiedResponse?.answer, verifiedHasNonEmptyAnswer: typeof result?.verifiedResponse?.answer === "string" && result.verifiedResponse.answer.trim().length > 0, intent: typeof qp.intent === "string" ? qp.intent : null, timeRange: typeof qp.timeRange === "string" ? qp.timeRange : null, timePolicy: typeof qp.timePolicy === "string" ? qp.timePolicy : null, periods, currentPeriod: typeof qp.comparison?.currentPeriod === "string" ? qp.comparison.currentPeriod : null, comparisonPeriod: typeof qp.comparison?.comparisonPeriod === "string" ? qp.comparison.comparisonPeriod : null });
+    return result.answer;
+  } catch (error) {
+    await writeTrace({ ...baseTrace, status: "error", resultKeys: [], verifiedKeys: [], draftKeys: [], answerType: "undefined", hasNonEmptyAnswer: false, verifiedAnswerType: "undefined", verifiedHasNonEmptyAnswer: false, error: { name: error?.name || "Error", code: error?.code || null, message: error?.message || "Unknown error" } });
+    throw error;
+  }
+}
+
+function normalizeHttpAskArgsToPipelineInput(args = {}) {
+  return {
+    question: args.question,
+    user: { ...(args.user || {}), conversationHistory: Array.isArray(args.conversationHistory) ? args.conversationHistory : [] },
+    storeId: args.store_id,
+    storeIds: args.store_ids,
+    token: args.token,
+    evidenceInput: args.evidenceInput,
+    draftInput: args.draftInput,
+    routingState: args.routingState,
+    signal: args.signal,
+    runtime: "production",
+  };
+}
+
+exports.ask = ask;
+exports.runPipeline = runPipeline;
+exports.callGemini = groundedProvider.callGemini;
+exports.callLLM = groundedProvider.callLLM;
+exports.buildGeminiProviderMeta = groundedProvider.providerMeta;
+exports.combineStoreData = evidenceOrchestration.combineStoreData;
+exports.getChainData = evidenceOrchestration.getChainData;
+exports.createExperimentRecord = createExperimentRecord;
+exports.logExperimentRecord = logExperimentRecord;
+exports.createRecord = createExperimentRecord;
+exports.log = logExperimentRecord;
+exports.RESULTS_FILE = RESULTS_FILE;

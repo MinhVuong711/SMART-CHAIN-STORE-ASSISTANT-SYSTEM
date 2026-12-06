@@ -138,3 +138,27 @@ dist
 # Vite logs files
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# Local LoRA adapter artifacts (never commit or bundle)
+ai-service/training/artifacts/
+training/artifacts/
+.venv-inference/
+ai-service/.venv-inference/
+
+# Local runtime logs, process snapshots and generated diagnostics
+runtime-logs/
+**/runtime-logs/
+
+# Python environments and local model/cache directories
+.venv*/
+**/.venv*/
+.cache/huggingface/
+**/.cache/huggingface/
+models/
+**/models/
+**/__pycache__/
+*.pyc
+
+# Local LoRA adapter artifacts (never commit or bundle)
+ai-service/training/artifacts/
+training/artifacts/

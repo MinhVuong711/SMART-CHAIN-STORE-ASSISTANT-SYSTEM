@@ -1,5 +1,5 @@
 const service = require("../services/ai.service");
-const { TREND_INSTRUCTION } = require("../services/claim-contract.service");
+const { TREND_INSTRUCTION } = require("../services/differential-masking.service");
 
 exports.getExperimentReadiness = () => {
   const provider = String(process.env.LLM_PROVIDER || "gemini").toLowerCase();
@@ -32,17 +32,24 @@ exports.ask = async (req, res) => {
       return res.status(401).json({ error: "Unauthorized" });
     }
 
-    const { question, store_id, store_ids: requestedStoreIds } = req.body;
+    const { question, store_id, store_ids: requestedStoreIds, conversationHistory = [] } = req.body;
 
     // validate
     if (typeof question !== "string" || question.trim() === "") {
       return res.status(400).json({ error: "Question is required" });
     }
 
+    const role = String(req.user.role || "").toLowerCase();
+    if (role === "staff") return res.status(403).json({ error: "Tài khoản Staff không có quyền sử dụng Trợ lý AI." });
+    const assignedStoreId = Number(req.user.store_id);
+    const access = role === "admin"
+      ? { role: "admin", allowAI: true, scope: "ALL_STORES", allowedStoreIds: [], allowCrossStore: true }
+      : { role: "manager", allowAI: true, scope: "ASSIGNED_STORE_ONLY", allowedStoreIds: Number.isInteger(assignedStoreId) && assignedStoreId > 0 ? [assignedStoreId] : [], allowCrossStore: false };
+    const effectiveStoreId = role === "manager" && (store_id === undefined || store_id === null || store_id === "") ? req.user.store_id : store_id;
     let parsedStoreId;
     let storeIds;
-    if (store_id === "all") {
-      if (req.user.role !== "admin") return res.status(403).json({ error: "Forbidden" });
+    if (effectiveStoreId === "all") {
+      if (role !== "admin") return res.status(403).json({ error: "Manager chỉ được truy cập chi nhánh được phân công." });
       if (!Array.isArray(requestedStoreIds) || !requestedStoreIds.length || requestedStoreIds.length > 100) {
         return res.status(400).json({ error: "store_ids are required for chain-wide questions" });
       }
@@ -52,23 +59,47 @@ exports.ask = async (req, res) => {
       }
       parsedStoreId = "all";
     } else {
-      parsedStoreId = Number(store_id);
+      parsedStoreId = Number(effectiveStoreId);
       if (!Number.isInteger(parsedStoreId) || parsedStoreId <= 0) {
         return res.status(400).json({ error: "Invalid store_id" });
       }
-      if (req.user.role !== "admin" && Number(req.user.store_id) !== parsedStoreId) {
+      if (role !== "admin" && assignedStoreId !== parsedStoreId) {
         return res.status(403).json({ error: "Forbidden" });
       }
     }
 
+    if (role === "manager") {
+      if (!access.allowedStoreIds.length) return res.status(403).json({ error: "Tài khoản Manager chưa được gán chi nhánh." });
+      storeIds = [access.allowedStoreIds[0]];
+    }
+
     const token = req.headers.authorization?.split(" ")[1];
+
+    const explicitStores = [...String(question).matchAll(/(?:store|c(?:u|ử)a\s*h(?:a|à)ng)\s*#?\s*(\d+)/gi)].map((m) => Number(m[1]));
+    if (explicitStores.length && parsedStoreId !== "all" && explicitStores.some((id) => id !== parsedStoreId)) {
+      return res.json({ answer: `Bạn đang chọn Store ${parsedStoreId}. Câu hỏi đang nhắc đến Store ${explicitStores.find((id) => id !== parsedStoreId)}; vui lòng đổi dropdown sang đúng cửa hàng hoặc hỏi trong phạm vi Store ${parsedStoreId}.` });
+    }
+
+    // Explicit multi-period comparison requests must enter the canonical
+    // pipeline directly; do not let legacy ask clarification treat them as
+    // a single missing timeRange.
+    const isMultiPeriodComparison = /so s\u00e1nh.*th\u00e1ng\s+\d+.*th\u00e1ng\s+\d+.*n\u0103m\s+\d{4}/iu.test(question)
+      || /so sanh.*thang\s+\d+.*thang\s+\d+.*nam\s+\d{4}/i.test(question);
+    if (isMultiPeriodComparison) {
+      const result = await service.runPipeline({
+        question: question.trim(), storeId: parsedStoreId, user: { ...req.user, access }, token,
+        runtime: "production", signal: abortController.signal,
+      });
+      return res.json({ answer: result.answer });
+    }
 
     const answer = await service.ask({
       question: question.trim(),
       store_id: parsedStoreId,
       store_ids: storeIds,
-      user: req.user,
+      user: { ...req.user, access },
       token,
+      conversationHistory: Array.isArray(conversationHistory) ? conversationHistory.slice(-20) : [],
       signal: abortController.signal,
     });
 

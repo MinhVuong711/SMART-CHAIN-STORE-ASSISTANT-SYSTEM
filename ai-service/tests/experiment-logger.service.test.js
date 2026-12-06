@@ -1,6 +1,6 @@
 const assert = require("assert");
 const fs = require("fs");
-const logger = require("../services/experiment-logger.service");
+const logger = require("../services/ai.service");
 (async () => {
   const record = logger.createRecord({ queryId: "test-1", predictedIntent: "revenue", selectedRoute: "RULE", success: true });
   assert.strictEqual(record.trueIntent, null); assert.strictEqual(record.answerCorrect, null);

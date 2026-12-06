@@ -1,0 +1,6 @@
+{
+  "message": "Top 3 sản phẩm theo doanh thu tháng này",
+  "trustedAccess": {"role":"ADMIN","scope":"ALL_STORES","allowAI":true,"allowCrossStore":true},
+  "fixtureMode": true,
+  "evidenceInput": {"topProducts":[{"product":"P001","revenue":12500000,"quantity":250},{"product":"P002","revenue":9800000,"quantity":210},{"product":"P003","revenue":7600000,"quantity":180}]}
+}

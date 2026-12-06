@@ -2,7 +2,7 @@ const assert = require("assert");
 const fs = require("fs");
 const { MODES, dataset, runExperiment, runMode, rebuildRoutingState, applyRecordObservation, buildRoutingObservation, buildResolverRequest, minimizeEvidence, mapMaskedClaims, buildEvaluationPayload, evaluateClaims, reevaluateRecord, summarizeBenchmarkRecords, reconcileBenchmarkFiles, providerConfigFromEnv, recordMatchesProviderConfig, isBenchmarkAnswerValid, isRoutingObservationValid, liveLlmAdapter, assertExperimentReadiness } = require("./run-experiment");
 const axios = require("axios");
-const { createRoutingState } = require("../ai-service/services/router.service");
+const { createRoutingState } = require("../ai-service/services/pareto-router.service");
 
 (async () => {
   const rows = require("./retailqa/retailqa.json").slice(0, 2);

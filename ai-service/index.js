@@ -15,6 +15,7 @@ app.get("/health", (req, res) => {
   res.json({
     service: "ai-service",
     status: "ok",
+    buildMarker: "comparison-periods-http-20261206",
     timestamp: new Date().toISOString(),
   });
 });

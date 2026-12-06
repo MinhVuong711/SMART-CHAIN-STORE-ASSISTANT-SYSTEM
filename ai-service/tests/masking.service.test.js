@@ -1,5 +1,5 @@
 const assert = require("assert");
-const { mask } = require("../services/masking.service");
+const { mask } = require("../services/differential-masking.service");
 
 const safe = mask({
   source: "customers", period: "current", filters: {}, metrics: {},

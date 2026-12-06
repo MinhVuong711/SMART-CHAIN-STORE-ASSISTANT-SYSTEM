@@ -1,12 +1,12 @@
 const fs = require("fs");
 const path = require("path");
 const axios = require("axios");
-const intentService = require("../ai-service/services/intent.service");
-const routerService = require("../ai-service/services/router.service");
-const ruleService = require("../ai-service/services/rule.service");
-const maskingService = require("../ai-service/services/masking.service");
-const reanchoringService = require("../ai-service/services/reanchoring.service");
-const { SUPPORTING_METRIC_PARENTS } = require("../ai-service/services/claim-contract.service");
+const intentService = require("../ai-service/services/sisd.service");
+const routerService = require("../ai-service/services/pareto-router.service");
+const ruleService = require("../ai-service/services/evidence-orchestration.service");
+const maskingService = require("../ai-service/services/differential-masking.service");
+const reanchoringService = require("../ai-service/services/semantic-reanchoring.service");
+const { SUPPORTING_METRIC_PARENTS } = require("../ai-service/services/differential-masking.service");
 require("dotenv").config({ path: path.join(__dirname, "..", "ai-service", ".env") });
 
 const MODES = ["RULE_ONLY", "LLM_ONLY", "STATIC_HYBRID", "ADAPTIVE_RULE_LLM"];

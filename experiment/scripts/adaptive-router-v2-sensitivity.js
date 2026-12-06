@@ -1,8 +1,8 @@
 /* Frozen-grid sensitivity analysis for Router V2; operational telemetry only. */
 const fs = require("fs");
 const path = require("path");
-const v1 = require("../../ai-service/services/router.service");
-const v2 = require("../../ai-service/services/router-v2.service");
+const v1 = require("../../ai-service/services/pareto-router.service");
+const v2 = require("../../ai-service/services/pareto-router.service");
 const dataset = require(path.join(__dirname, "..", "retailqa", "retailqa.json"));
 
 const LATENCIES = Object.freeze([100, 500, 1000, 2000, 5000, 10000]);

@@ -1,6 +1,6 @@
 const assert = require("assert");
 const axios = require("axios");
-const { localConfig, callLocal } = require("../services/llm-provider.service");
+const { localConfig, callLocal } = require("../services/grounded-generation.service");
 
 const originalPost = axios.post;
 const originalEnv = { ...process.env };

@@ -1,5 +1,5 @@
 const assert = require("assert");
-const sensitivity = require("../services/sensitivity.service");
+const sensitivity = require("../services/sisd.service");
 
 assert.strictEqual(sensitivity.detect("Cho tôi email của khách hàng X"), "S3");
 assert.strictEqual(sensitivity.detect("Hiển thị số điện thoại khách hàng"), "S3");

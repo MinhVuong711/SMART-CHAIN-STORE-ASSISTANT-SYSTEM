@@ -1,10 +1,10 @@
 const fs = require('fs');
 const path = require('path');
-const routerService = require('../../ai-service/services/router.service');
-const maskingService = require('../../ai-service/services/masking.service');
-const reanchoringService = require('../../ai-service/services/reanchoring.service');
-const mallEvidence = require('../../ai-service/services/mall-evidence.service');
-const { callLLM } = require('../../ai-service/services/llm-provider.service');
+const routerService = require('../../ai-service/services/pareto-router.service');
+const maskingService = require('../../ai-service/services/differential-masking.service');
+const reanchoringService = require('../../ai-service/services/semantic-reanchoring.service');
+const mallEvidence = require('../../ai-service/services/evidence-orchestration.service');
+const { callLLM } = require('../../ai-service/services/grounded-generation.service');
 
 const INTENT_MAP = {
   mall_explanation: 'customer_comparison',

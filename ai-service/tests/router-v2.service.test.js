@@ -1,7 +1,7 @@
 const assert = require('assert');
-const v1 = require('../services/router.service');
-const v2 = require('../services/router-v2.service');
-const { routeForVersion } = require('../services/router-selector.service');
+const v1 = require('../services/pareto-router.service');
+const v2 = require('../services/pareto-router.service');
+const { routeForVersion } = require('../services/pareto-router.service');
 
 const single = { intent: 'revenue', hardConstraints: { allowedRoutes: ['RULE'] }, lookup: true, evidenceAvailable: true };
 assert.deepStrictEqual(v2.eligibleRoutes(single), ['RULE']);

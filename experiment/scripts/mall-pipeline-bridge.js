@@ -1,9 +1,9 @@
 const fs = require('fs');
-const intentService = require('../../ai-service/services/intent.service');
-const routerService = require('../../ai-service/services/router.service');
-const maskingService = require('../../ai-service/services/masking.service');
-const reanchoringService = require('../../ai-service/services/reanchoring.service');
-const mallEvidence = require('../../ai-service/services/mall-evidence.service');
+const intentService = require('../../ai-service/services/sisd.service');
+const routerService = require('../../ai-service/services/pareto-router.service');
+const maskingService = require('../../ai-service/services/differential-masking.service');
+const reanchoringService = require('../../ai-service/services/semantic-reanchoring.service');
+const mallEvidence = require('../../ai-service/services/evidence-orchestration.service');
 
 const MALL_INTENTS = new Set(['mall_statistics', 'mall_segmentation', 'mall_ranking', 'mall_comparison', 'mall_analysis', 'mall_validation', 'mall_explanation', 'mall_planning']);
 const INTENT_MAP = {

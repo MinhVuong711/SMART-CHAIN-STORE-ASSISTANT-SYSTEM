@@ -1,6 +1,6 @@
 const assert = require("assert");
-const router = require("../ai-service/services/router.service");
-const v2 = require("../ai-service/services/router-v2.service");
+const router = require("../ai-service/services/pareto-router.service");
+const v2 = require("../ai-service/services/pareto-router.service");
 const { SEED, PHASE_SIZE, profileFor, buildSequence, observationFor, readStaticRoutes, run } = require("./scripts/adaptive-router-v2-drift");
 const dataset = require("./retailqa/retailqa.json");
 

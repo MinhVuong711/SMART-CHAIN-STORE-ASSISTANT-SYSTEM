@@ -1,6 +1,6 @@
 const assert = require("assert");
-const { routeForVersion } = require("../services/router-selector.service");
-const router = require("../services/router.service");
+const { routeForVersion } = require("../services/pareto-router.service");
+const router = require("../services/pareto-router.service");
 
 const profile = { intent: "comparison", lookup: false, evidenceAvailable: true, requiresPlanning: false };
 assert.strictEqual(routeForVersion(profile, router.createRoutingState(), "v1").version, "v1");

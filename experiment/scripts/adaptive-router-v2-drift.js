@@ -1,8 +1,8 @@
 /* Controlled sequential workload for Router V2. No services, network or LLM calls. */
 const fs = require("fs");
 const path = require("path");
-const routerV1 = require("../../ai-service/services/router.service");
-const routerV2 = require("../../ai-service/services/router-v2.service");
+const routerV1 = require("../../ai-service/services/pareto-router.service");
+const routerV2 = require("../../ai-service/services/pareto-router.service");
 
 const ROOT = path.resolve(__dirname, "..");
 const DATASET_FILE = path.join(ROOT, "retailqa", "retailqa.json");

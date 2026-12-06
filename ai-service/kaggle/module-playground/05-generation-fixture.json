@@ -1,0 +1,1 @@
+{"answer":"Tháng này doanh thu đạt 29.900.000đ với 460 đơn hàng và 120 khách hàng.","claims":[{"type":"numeric","metric":"total_revenue","value":29900000},{"type":"numeric","metric":"total_orders","value":460},{"type":"numeric","metric":"customer_count","value":120}]}

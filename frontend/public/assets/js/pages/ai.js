@@ -206,6 +206,7 @@ async function send() {
     const response = await askQuestion(question, requestStoreId, {
       timeout: 90000,
       signal: request.controller.signal,
+      conversationHistory: messages.slice(0, -1).slice(-20),
       ...(requestStoreId === ALL_STORES ? { storeIds: stores.map((store) => Number(store.id)) } : {}),
     });
     if (activeRequest !== request || historyKey() !== request.historyKey) return;

@@ -1,0 +1,12 @@
+const fs=require("fs");
+const p="experiment/results/retailqa-paraphrase-holdout-results.json";
+const out="experiment/results/retailqa-paraphrase-holdout-summary.md";
+const a=JSON.parse(fs.readFileSync(p,"utf8"));
+let md=`# RetailQA paraphrase holdout\n\n- Total: ${a.total}\n- PASS: ${a.pass}\n- FAIL: ${a.fail}\n- Pass rate: ${(a.passRate*100).toFixed(2)}%\n- Normalized overlap with unified-v3: ${a.trainOverlapCount}\n\n## By parent\n\n| Parent | PASS | Total | Rate |\n|---|---:|---:|---:|\n`;
+for(const [k,v] of Object.entries(a.byParent))md+=`| ${k} | ${v.pass} | ${v.total} | ${(v.rate*100).toFixed(2)}% |\n`;
+md+="\n## By variant\n\n| Variant | PASS | Total | Rate |\n|---|---:|---:|---:|\n";
+for(const [k,v] of Object.entries(a.byVariant))md+=`| ${k} | ${v.pass} | ${v.total} | ${(v.rate*100).toFixed(2)}% |\n`;
+const causes={SISD:0,"time resolver":0,evidence:0,privacy:0,generation:0}; for(const x of a.results.filter(r=>!r.pass))if(causes[x.rootCause]!==undefined)causes[x.rootCause]++;
+md+="\n## Root-cause counts\n\n"; for(const [k,v] of Object.entries(causes))md+=`- ${k}: ${v}\n`;
+md+="\n## Failures\n\n"; for(const x of a.results.filter(r=>!r.pass))md+=`- ${x.id} (${x.parentId}, ${x.variantType}) — ${x.rootCause || "generation"} — ${x.reasons.join(", ")} — ${x.answer}\n`;
+fs.writeFileSync(out,md,"utf8"); console.log(out);

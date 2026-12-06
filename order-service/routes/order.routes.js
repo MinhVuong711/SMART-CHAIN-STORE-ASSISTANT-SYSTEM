@@ -12,6 +12,7 @@ router.get("/aggregate/customer-purchases", verifyToken, checkRole(["admin", "ma
 router.get("/aggregate/product-sales", verifyToken, checkRole(["admin", "manager", "staff"]), controller.getProductSalesAggregate);
 router.get("/aggregate/summary", verifyToken, checkRole(["admin", "manager"]), controller.getSummaryAggregate);
 router.get("/aggregate/top-customers", verifyToken, checkRole(["admin", "manager"]), controller.getTopCustomersAggregate);
+router.get("/aggregate/new-customers", verifyToken, checkRole(["admin", "manager"]), controller.getNewCustomerAggregate);
 router.get("/aggregate/employee-completions", verifyToken, checkRole(["admin", "manager"]), controller.getEmployeeCompletions);
 router.patch("/:order_id/complete", verifyToken, checkRole(["admin", "manager"]), controller.completeOrder);
 router.put("/:order_id", verifyToken, checkRole(["admin", "manager"]), controller.updateOrder);

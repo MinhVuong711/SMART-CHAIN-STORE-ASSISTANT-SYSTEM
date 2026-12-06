@@ -1,5 +1,5 @@
 const assert = require("assert");
-const mallEvidence = require("../services/mall-evidence.service");
+const mallEvidence = require("../services/evidence-orchestration.service");
 const evidence = mallEvidence.getEvidence("customer_comparison");
 assert.ok(evidence.metrics.cluster_1_avg_age !== undefined);
 assert.ok(evidence.metrics.cluster_1_customer_count !== undefined);

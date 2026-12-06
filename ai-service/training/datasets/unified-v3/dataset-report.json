@@ -1,0 +1,18 @@
+{
+  "dataset": "unified-v3",
+  "total": 1500,
+  "splits": {
+    "train": 1050,
+    "validation": 150,
+    "test": 300
+  },
+  "distribution": {
+    "grounded_business": 900,
+    "multi_turn": 225,
+    "no_evidence": 150,
+    "security_refusal": 150,
+    "comparison_trend_ranking": 75
+  },
+  "productionDataUsed": false,
+  "baseAdapter": "planner-v1"
+}

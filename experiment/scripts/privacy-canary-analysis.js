@@ -1,6 +1,6 @@
 const fs = require("fs");
 const path = require("path");
-const { mask } = require("../../ai-service/services/masking.service");
+const { mask } = require("../../ai-service/services/differential-masking.service");
 
 const DEFAULT_FIXTURE = path.join(__dirname, "..", "privacy", "canary-customers.json");
 const DEFAULT_JSON = path.join(__dirname, "..", "results", "privacy-canary-analysis.json");

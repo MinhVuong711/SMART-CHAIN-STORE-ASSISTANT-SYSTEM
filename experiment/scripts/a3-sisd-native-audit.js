@@ -1,9 +1,9 @@
 const fs = require("fs");
 const path = require("path");
 const dataset = require("../retailqa/retailqa.json");
-const intentService = require("../../ai-service/services/intent.service");
-const sensitivityService = require("../../ai-service/services/sensitivity.service");
-const router = require("../../ai-service/services/router.service");
+const intentService = require("../../ai-service/services/sisd.service");
+const sensitivityService = require("../../ai-service/services/sisd.service");
+const router = require("../../ai-service/services/pareto-router.service");
 const runner = require("../run-experiment");
 
 const OUT = path.join(__dirname, "..", "results");

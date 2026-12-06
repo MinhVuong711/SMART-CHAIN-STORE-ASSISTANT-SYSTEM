@@ -1,0 +1,124 @@
+﻿#!/usr/bin/env python3
+"""Local Qwen+LoRA inference service for Module 5 (no cloud/API calls)."""
+import json, os, re, sys, time, threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+sys.path.insert(0, os.path.dirname(__file__))
+from prompt_contract import build_messages
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
+MODEL_NAME=os.getenv("BASE_MODEL_PATH") or os.getenv("MODEL_NAME","Qwen/Qwen2.5-3B-Instruct")
+MODEL_IS_LOCAL=os.path.isdir(MODEL_NAME)
+ADAPTER_PATH=os.getenv("ADAPTER_PATH",os.path.join(os.path.dirname(__file__),"artifacts","qwen25-retail-adapter"))
+PORT=int(os.getenv("LOCAL_ADAPTER_PORT","8011")); MAX_NEW_TOKENS=int(os.getenv("LOCAL_ADAPTER_MAX_NEW_TOKENS","160")); MAX_GENERATE_SECONDS=float(os.getenv("LOCAL_ADAPTER_MAX_GENERATE_SECONDS","30")); GENERATE_LOCK=threading.Lock()
+MODEL=None; TOKENIZER=None; LOAD_ERROR=None
+def _redacted_debug(text):
+    value=str(text).replace("\n"," ")
+    value=re.sub(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}","[EMAIL]",value)
+    value=re.sub(r"(?:\+?84|0)(?:3|5|7|8|9)\d{8,9}","[PHONE]",value)
+    return value[:2000]
+def parse_json(text):
+    """Extract the first valid JSON object using a string-aware brace scan."""
+    source=str(text or "").strip()
+    for start,ch in enumerate(source):
+        if ch != "{": continue
+        depth=0; quoted=False; escaped=False
+        for index in range(start,len(source)):
+            current=source[index]
+            if quoted:
+                if escaped: escaped=False
+                elif current=="\\": escaped=True
+                elif current=='"': quoted=False
+                continue
+            if current=='"': quoted=True
+            elif current=="{": depth+=1
+            elif current=="}":
+                depth-=1
+                if depth==0:
+                    candidate=source[start:index+1]
+                    try: return json.loads(candidate)
+                    except json.JSONDecodeError: break
+    raise ValueError("INVALID_MODEL_JSON")
+def decode_generated_tokens(output_ids, prompt_length):
+    """Decode token IDs only; never decode raw model storage bytes as UTF-8."""
+    generated=output_ids[0][prompt_length:]
+    if hasattr(generated, "detach"):
+        generated=generated.detach().cpu().tolist()
+    return TOKENIZER.decode(generated, skip_special_tokens=True)
+def load_model():
+    global MODEL,TOKENIZER,LOAD_ERROR
+    try:
+        import torch
+        from transformers import AutoModelForCausalLM,AutoTokenizer,BitsAndBytesConfig
+        from peft import PeftModel
+        if not os.path.isdir(ADAPTER_PATH): raise RuntimeError(f"Adapter not found: {ADAPTER_PATH}")
+        TOKENIZER=AutoTokenizer.from_pretrained(ADAPTER_PATH, local_files_only=MODEL_IS_LOCAL, use_fast=True, extra_special_tokens={})
+        kwargs={"device_map":"auto"}
+        if torch.cuda.is_available():
+            kwargs["quantization_config"]=BitsAndBytesConfig(load_in_4bit=True,bnb_4bit_quant_type="nf4",bnb_4bit_use_double_quant=True,bnb_4bit_compute_dtype=torch.float16)
+            kwargs["torch_dtype"]=torch.float16
+        else:
+            kwargs["torch_dtype"]=torch.float32
+        if MODEL_IS_LOCAL:
+            kwargs["local_files_only"] = True
+        base=AutoModelForCausalLM.from_pretrained(MODEL_NAME,**kwargs); MODEL=PeftModel.from_pretrained(base,ADAPTER_PATH,local_files_only=MODEL_IS_LOCAL); MODEL.eval()
+    except Exception as exc: LOAD_ERROR=f"{type(exc).__name__}: {exc}"
+def sanitize(draft, safe, contract):
+    draft=draft.get("draftResponse") if isinstance(draft,dict) and isinstance(draft.get("draftResponse"),dict) else draft
+    draft=draft if isinstance(draft,dict) else {}; allowed=set((contract or {}).get("claimableMetrics") or []); supported=(safe or {}).get("metrics",{}) or {}; claims=[]
+    for claim in draft.get("claims") or []:
+        if not isinstance(claim,dict): raise RuntimeError("CLAIM_CONTRACT_REJECTION")
+        if allowed and claim.get("metric") not in allowed: raise RuntimeError("CLAIM_CONTRACT_REJECTION")
+        metric=claim.get("metric"); value=claim.get("value")
+        if metric in supported and str(value) != str(supported[metric]): raise RuntimeError("CLAIM_CONTRACT_REJECTION")
+        claims.append({k:claim[k] for k in ("type","metric","value") if k in claim})
+    answer=str(draft.get("answer", ""))
+    if not answer.strip(): raise RuntimeError("UNSUPPORTED_OR_EMPTY_DRAFT_RESPONSE")
+    return {"answer":answer,"claims":claims}
+def generate(body):
+    started=time.time()
+    if LOAD_ERROR: raise RuntimeError(LOAD_ERROR)
+    query=body.get("queryProfile") or {}; safe=body.get("safeEvidence") or {}; contract=body.get("claimContract") or {}; route=body.get("routePlan") or {}
+    messages=build_messages(query, route, safe, contract, body.get("conversationHistory"))
+    text=TOKENIZER.apply_chat_template(messages,tokenize=False,add_generation_prompt=True); inputs=TOKENIZER(text,return_tensors="pt",truncation=True,max_length=2048).to(MODEL.device)
+    def infer(current_messages):
+        current_text=TOKENIZER.apply_chat_template(current_messages,tokenize=False,add_generation_prompt=True); current_inputs=TOKENIZER(current_text,return_tensors="pt",truncation=True,max_length=2048).to(MODEL.device)
+        current_output=MODEL.generate(**current_inputs,max_new_tokens=MAX_NEW_TOKENS,do_sample=False,max_time=MAX_GENERATE_SECONDS)
+        prompt_len=current_inputs["input_ids"].shape[1]; generated_len=max(0,int(current_output.shape[1])-int(prompt_len))
+        return decode_generated_tokens(current_output,prompt_len), generated_len
+    raw, generated_tokens=infer(messages)
+    try: parsed=parse_json(raw)
+    except ValueError:
+        print(json.dumps({"event":"invalid_model_json","length":len(raw),"preview":_redacted_debug(raw)},ensure_ascii=False),flush=True)
+        retry_messages=messages[:-1]+[{"role":"user","content":messages[-1]["content"]+"\nReturn exactly one valid JSON object and nothing else. Do not use markdown fences or prose."}]
+        retry_raw, generated_tokens=infer(retry_messages)
+        try: parsed=parse_json(retry_raw)
+        except ValueError:
+            print(json.dumps({"event":"invalid_model_json_retry","length":len(retry_raw),"preview":_redacted_debug(retry_raw)},ensure_ascii=False),flush=True)
+            raise RuntimeError("INVALID_MODEL_JSON")
+    elapsed=round((time.time()-started)*1000,2)
+    if elapsed > MAX_GENERATE_SECONDS*1000: raise RuntimeError("LOCAL_GENERATION_TIMEOUT")
+    result=sanitize(parsed,safe,contract); result["_adapterMeta"]={"promptTokenCount":int(inputs["input_ids"].shape[1]),"generatedTokenCount":generated_tokens,"rawOutputLength":len(raw),"elapsedMs":elapsed,"outcome":"success"}; return result
+class Handler(BaseHTTPRequestHandler):
+    def _json(self,code,payload):
+        data=json.dumps(payload,ensure_ascii=False).encode(); self.send_response(code); self.send_header("Content-Type","application/json"); self.send_header("Content-Length",str(len(data))); self.end_headers(); self.wfile.write(data)
+    def do_GET(self):
+        if self.path=="/health": self._json(200,{"status":"ok" if not LOAD_ERROR else "error","adapterPath":ADAPTER_PATH,"error":LOAD_ERROR,"contractVersion":"unified-v3","maxInputTokens":2048,"maxNewTokens":MAX_NEW_TOKENS,"maxGenerateSeconds":MAX_GENERATE_SECONDS}); return
+        self._json(404,{"error":"not found"})
+    def do_POST(self):
+        if self.path!="/generate": self._json(404,{"error":"not found"}); return
+        try:
+            length=int(self.headers.get("Content-Length","0")); body=self.rfile.read(length).decode("utf-8")
+            with GENERATE_LOCK:
+                result=generate(json.loads(body)); self._json(200,result)
+        except Exception as exc:
+            text=str(exc)
+            known={"LOCAL_GENERATION_TIMEOUT","INVALID_MODEL_JSON","UNSUPPORTED_OR_EMPTY_DRAFT_RESPONSE","CLAIM_CONTRACT_REJECTION","INTERNAL_INFERENCE_ERROR"}
+            code=next((x for x in known if x in text),"INTERNAL_INFERENCE_ERROR")
+            print(json.dumps({"event":"generation","outcome":code,"elapsedMs":None}),flush=True)
+            self._json(503,{"error":code,"message":str(exc)})
+    def log_message(self,*args): return
+if __name__=="__main__":
+    load_model(); print(json.dumps({"status":"ready" if not LOAD_ERROR else "error","adapter":ADAPTER_PATH,"error":LOAD_ERROR})); ThreadingHTTPServer(("127.0.0.1",PORT),Handler).serve_forever()

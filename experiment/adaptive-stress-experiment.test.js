@@ -1,5 +1,5 @@
 const assert = require("assert");
-const router = require("../ai-service/services/router.service");
+const router = require("../ai-service/services/pareto-router.service");
 const { profileFor, decision } = require("./scripts/adaptive-stress-experiment");
 const dataset = require("./retailqa/retailqa.json");
 

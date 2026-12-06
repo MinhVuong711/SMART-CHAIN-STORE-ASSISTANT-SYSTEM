@@ -596,6 +596,15 @@ exports.getCustomerPurchaseAggregate = async (storeId = null, from, to) => {
   }));
 };
 
+exports.getNewCustomerAggregate = async (storeId, from, to) => {
+  const conditions = [];
+  const params = [Number(storeId)];
+  if (from) { conditions.push("first_order.first_completed_at >= ?"); params.push(`${from} 00:00:00`); }
+  if (to) { conditions.push("first_order.first_completed_at < DATE_ADD(?, INTERVAL 1 DAY)"); params.push(`${to} 00:00:00`); }
+  const [rows] = await db.query(`SELECT COUNT(*) AS new_customer_count FROM (SELECT o.customer_id, MIN(o.completed_at) AS first_completed_at FROM orders o WHERE o.store_id = ? AND o.is_deleted = 0 AND o.status = 'completed' AND o.customer_id IS NOT NULL GROUP BY o.customer_id) first_order ${conditions.length ? `WHERE ${conditions.join(" AND ")}` : ""}`, params);
+  return { new_customer_count: Number(rows[0]?.new_customer_count || 0) };
+};
+
 exports.getProductSalesAggregate = async (store_id, from, to) => {
   const conditions = ["o.store_id = ?", "o.is_deleted = 0"];
   const params = [store_id];

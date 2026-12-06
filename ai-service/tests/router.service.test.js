@@ -1,5 +1,5 @@
 const assert = require("assert");
-const { route, buildQueryProfile, createRoutingState, updateRoutingState } = require("../services/router.service");
+const { route, buildQueryProfile, createRoutingState, updateRoutingState } = require("../services/pareto-router.service");
 
 const cases = [
   [{ intent: "revenue", scores: { Q: 0.9, G: 0.99 }, constraints: { allowedRoutes: ["RULE"] } }, "RULE"],

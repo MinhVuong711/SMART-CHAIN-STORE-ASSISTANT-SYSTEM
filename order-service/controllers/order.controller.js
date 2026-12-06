@@ -225,6 +225,19 @@ exports.getSummaryAggregate = async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message || "Failed to aggregate order summary" }); }
 };
 
+exports.getNewCustomerAggregate = async (req, res) => {
+  try {
+    if (!req.user) return res.status(401).json({ error: "Unauthorized" });
+    const dateRange = getDateRange(req, res);
+    if (!dateRange) return;
+    const requestedStoreId = req.query.store_id === undefined && req.user.role !== "admin" ? req.user.store_id : req.query.store_id;
+    const storeId = Number(requestedStoreId);
+    if (!Number.isInteger(storeId) || storeId <= 0) return res.status(400).json({ error: "Invalid store_id" });
+    if (req.user.role !== "admin" && Number(req.user.store_id) !== storeId) return res.status(403).json({ error: "Forbidden" });
+    return res.json({ store_id: storeId, ...(await service.getNewCustomerAggregate(storeId, dateRange.from, dateRange.to)) });
+  } catch (err) { return res.status(500).json({ error: err.message || "Failed to aggregate new customers" }); }
+};
+
 exports.getTopCustomersAggregate = async (req, res) => {
   try {
     if (!req.user) return res.status(401).json({ error: "Unauthorized" });

@@ -1,6 +1,6 @@
 const fs = require("fs");
 const path = require("path");
-const intentService = require("../../ai-service/services/intent.service");
+const intentService = require("../../ai-service/services/sisd.service");
 
 const CANONICAL = new Set(["revenue", "summary", "trend", "comparison", "top_products", "orders", "customers", "cause_analysis", "planning"]);
 function canonicalize(intent) { return intent === "revenue_daily" ? "revenue" : intent; }

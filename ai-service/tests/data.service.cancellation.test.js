@@ -6,7 +6,7 @@ process.env.PRODUCT_SERVICE_URL = "http://products.test";
 process.env.CUSTOMER_SERVICE_URL = "http://customers.test";
 process.env.ANALYTICS_SERVICE_URL = "http://analytics.test";
 
-const dataService = require("../services/data.service");
+const dataService = require("../services/evidence-orchestration.service");
 
 async function run() {
   const originalGet = axios.get;

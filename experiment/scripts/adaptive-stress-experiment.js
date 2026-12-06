@@ -4,7 +4,7 @@
  */
 const fs = require("fs");
 const path = require("path");
-const router = require("../../ai-service/services/router.service");
+const router = require("../../ai-service/services/pareto-router.service");
 
 const ROOT = path.resolve(__dirname, "..");
 const OUT_JSON = path.join(ROOT, "results", "adaptive-stress-test.json");
