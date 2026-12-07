@@ -8,6 +8,7 @@ const { verifyToken, checkRole } = require("../../shared/auth.middleware");
 router.post("/", verifyToken, checkRole(["admin", "manager", "staff"]), controller.create);
 
 router.get("/", verifyToken, checkRole(["admin", "manager", "staff"]), controller.getAll);
+router.get("/aggregate/counts", verifyToken, checkRole(["admin", "manager", "staff"]), controller.getAggregateCounts);
 
 // GET BY ID -> admin + staff
 router.get(

@@ -53,9 +53,16 @@ foreach ($d in $defs) {
     $env:AUTH_SERVICE_URL = 'http://127.0.0.1:3001'
   }
   if ($d.name -eq 'ai') {
-    # Explicitly pin the Analytics target in the detached AI child process.
-    # Other inherited runtime variables (JWT/DB/local adapter) remain intact.
+    # Pin the local-only provider and every backend URL consumed directly by
+    # Evidence Orchestration. These values belong to the AI child process.
+    $env:LLM_PROVIDER = 'LOCAL_QWEN_ADAPTER'
+    $env:ORDER_SERVICE_URL = 'http://127.0.0.1:3003'
+    $env:CUSTOMER_SERVICE_URL = 'http://127.0.0.1:3004'
+    $env:PRODUCT_SERVICE_URL = 'http://127.0.0.1:3002'
+    $env:STORE_SERVICE_URL = 'http://127.0.0.1:3005'
     $env:ANALYTICS_SERVICE_URL = 'http://127.0.0.1:3006'
+    $env:LOCAL_ADAPTER_URL = 'http://127.0.0.1:8012'
+    $env:LOCAL_ADAPTER_TIMEOUT_MS = '35000'
   }
   $stdout = Join-Path $logDir "$($d.name).log"
   $stderr = Join-Path $logDir "$($d.name).err.log"

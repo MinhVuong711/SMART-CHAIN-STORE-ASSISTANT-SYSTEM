@@ -22,12 +22,13 @@ function adapterConfig(env = process.env) {
   const timeoutMs = Number(env.LOCAL_ADAPTER_TIMEOUT_MS || 30000);
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw localError("LOCAL_ADAPTER_INVALID_TIMEOUT", "LOCAL_ADAPTER_TIMEOUT_MS must be positive");
   try { const parsed = new URL(baseUrl); if (!['http:','https:'].includes(parsed.protocol)) throw new Error(); } catch { throw localError("LOCAL_ADAPTER_INVALID_URL", "LOCAL_ADAPTER_URL is not a valid URL"); }
-  return { baseUrl, timeoutMs, model: env.LOCAL_ADAPTER_MODEL || "qwen25-retail-adapter", signature: `local-adapter:${env.LOCAL_ADAPTER_MODEL || "qwen25-retail-adapter"}` };
+  const model = String(env.LOCAL_ADAPTER_MODEL || "").trim() || null;
+  return { baseUrl, timeoutMs, model, signature: `local-adapter:${model || "unknown-model"}` };
 }
 async function callLocalAdapter({ queryProfile, routePlan, safeEvidence, claimContract: claimContractInput, signal }) {
   const config = adapterConfig(); const started = Date.now();
   try {
-    const response = await axios.post(`${config.baseUrl}/generate`, { queryProfile, routePlan, safeEvidence, claimContract }, { timeout: config.timeoutMs, signal, headers: { "Content-Type": "application/json" } });
+    const response = await axios.post(`${config.baseUrl}/generate`, { queryProfile, routePlan, safeEvidence, claimContract: claimContractInput }, { timeout: config.timeoutMs, signal, headers: { "Content-Type": "application/json" } });
     const normalized = claimContract.normalizeStructured(response.data, claimContractInput?.claimableMetrics || []);
     return { ...normalized, provider: "local_qwen_adapter", model: config.model, experimentConfigSignature: config.signature, latencyMs: Date.now() - started, usageMetadata: response.data.usageMetadata || null, _usageMetadata: response.data.usageMetadata || null };
   } catch (error) {
@@ -240,10 +241,14 @@ function deterministicGroundedFallback({ queryProfile = {}, safeEvidence = {}, c
     const periods = Object.entries(metrics.comparison);
     if (periods.length >= 2) {
       const rendered = periods.slice(0, 2).map(([p, row]) => {
-        const value = Number(row?.total_revenue ?? row?.revenue);
+        const metric = queryProfile.metrics?.some((name) => ["orders", "order_count", "total_orders"].includes(name)) ? "total_orders" : "total_revenue";
+        const periodKey = String(p).replace(/[^0-9a-z]+/gi, "_").replace(/^_+|_+$/g, "").toLowerCase();
+        const claimMetric = `${metric}_${periodKey}`;
+        const value = Number(metrics[claimMetric] ?? row?.[metric] ?? (metric === "total_revenue" ? row?.revenue : row?.order_count));
+        if (!allowed.has(claimMetric) || metrics[claimMetric] === undefined) return null;
         if (!Number.isFinite(value)) return null;
-        claims.push({ type: "numeric", metric: "total_revenue", period: p, value });
-        return { period: p, value };
+        claims.push({ type: "numeric", metric: claimMetric, value });
+        return { period: p, value, metric };
       }).filter(Boolean);
       if (rendered.length >= 2) {
         const delta = rendered[1].value - rendered[0].value;
@@ -287,7 +292,7 @@ async function generate({ question, route, routePlan, queryProfile, safeEvidence
   if (route === "RULE") return { status: "bypass", reason: "RULE_ROUTE_NO_LLM" };
   try { const options = { signal, queryProfile, routePlan, safeEvidence, claimContract: claimContractInput || { claimableMetrics } }; const response = await callLLM(buildPrompt({ safeEvidence, claimableMetrics, route, question }), question, claimableMetrics, options); response.answer = normalizePresentation(response.answer, response.claims); return { status: "ok", response, metadata: { provider: response.provider, model: response.model, usageMetadata: response._usageMetadata || response.usageMetadata || null } }; } catch (error) {
     const fallback = deterministicGroundedFallback({ queryProfile, safeEvidence, claimContract: claimContractInput || { claimableMetrics }, error });
-    return { status: "ok", response: fallback, metadata: { provider: "deterministic_grounded_fallback", status: "fallback", fallback: true, adapterError: redactProviderMessage(error?.providerMeta?.message || error?.message || "provider unavailable") } };
+    return { status: "ok", response: fallback, metadata: { provider: "deterministic_grounded_fallback", status: "fallback", fallback: true, providerFailureCode: typeof (error?.providerMeta?.providerErrorCode || error?.providerMeta?.code || error?.code) === "string" ? (error.providerMeta?.providerErrorCode || error.providerMeta?.code || error.code) : null, providerFailureType: typeof (error?.providerMeta?.providerErrorType || error?.providerMeta?.type) === "string" ? (error.providerMeta?.providerErrorType || error.providerMeta?.type) : null, adapterError: redactProviderMessage(error?.providerMeta?.providerErrorMessage || error?.providerMeta?.message || error?.message || "provider unavailable") } };
   }
 }
 

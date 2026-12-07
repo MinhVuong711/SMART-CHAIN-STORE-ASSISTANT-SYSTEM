@@ -11,11 +11,11 @@ function logSisdRuntimeInput(question){
     fs.appendFileSync(SISD_TRACE_FILE,`${JSON.stringify({timestamp:new Date().toISOString(),stage:"sisd_runtime_input",sisdBuildMarker:"comparison-period-parser-v2",questionPresent:raw.length>0,questionLength:question==null?null:raw.length,hasComparisonMarker,hasMonth10:/\bthang\s+10\b/.test(normalized),hasMonth11:/\bthang\s+11\b/.test(normalized),hasYear2011:/\bnam\s+2011\b/.test(normalized)})}\n`,"utf8");
   }catch(_){/* diagnostics must never affect SISD */}
 }
-function normalize(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/đ/g,"d");}
-// Canonical normalization for all SISD matching. This declaration follows the
-// historical implementation so every subsequent function resolves to this
-// corrected version without changing any intent rules.
-function normalize(value){let text=String(value||"");if(/[ÃÂÄÅÆ]/.test(text)){try{text=Buffer.from(text,"latin1").toString("utf8");}catch(_){}}return text.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[đĐ]/g,"d").toLowerCase().replace(/\s+/g," ").trim();}
+function normalize(value){
+  let text=String(value||"");
+  if(/[\u00c3\u00c2\u00c4\u00c5\u00c6]/.test(text)){try{text=Buffer.from(text,"latin1").toString("utf8");}catch(_){}}
+  return text.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\u0111\u0110]/g,"d").toLowerCase().replace(/\s+/g," ").trim();
+}
 function maxSensitivity(a,b){return (LEVELS[a]??-1)>=(LEVELS[b]??-1)?(a||null):(b||null);}
 function fieldSensitivity(fields=[]){const n=fields.map(f=>normalize(f).replace(/[^a-z0-9]+/g,"_"));if(n.some(f=>/(^|_)(email|e_mail|phone|telephone|mobile)(_|$)/.test(f)))return"S3";if(n.some(f=>/(^|_)(name|customer_name|customername)(_|$)/.test(f)))return"S3";return null;}
 function textSensitivity(question=""){const q=normalize(question);if(/\b(email|e-mail|phone|telephone|mobile)\b|so dien thoai|sdt\b/.test(q))return"S3";if(/\b(name|customer name)\b|ten khach hang/.test(q))return"S3";return null;}
@@ -49,6 +49,12 @@ function detectIntent(question=""){
 }
 function parseTimeRange(question=""){const q=normalize(question);const m=q.match(/(?:thang|month)\s+(0?[1-9]|1[0-2])\s+(?:nam|year)\s+(\d{4})/);if(m)return `${m[2]}-${String(m[1]).padStart(2,"0")}`;if(/hom nay|today/.test(q))return"today";if(/hom qua|yesterday/.test(q))return"yesterday";if(/tuan nay|this week/.test(q))return"this_week";if(/tuan truoc|last week/.test(q))return"last_week";if(/thang nay|this month/.test(q))return"this_month";if(/thang truoc|last month/.test(q))return"last_month";if(/\btuan\b|\bweek\b/.test(q))return"week_unspecified";return null;}
 function parseLimit(question=""){const m=normalize(question).match(/\btop\s*(\d+)\b/);return m?Math.max(1,Math.min(100,Number(m[1]))):null;}
+function validIsoDate(year,month,day){const date=new Date(Date.UTC(year,month-1,day));return date.getUTCFullYear()===year&&date.getUTCMonth()===month-1&&date.getUTCDate()===day;}
+function parseExplicitDate(question){const q=normalize(question);let m=q.match(/\b((?:19|20)\d{2})-(\d{1,2})-(\d{1,2})\b/);let year,month,day;if(m){year=Number(m[1]);month=Number(m[2]);day=Number(m[3]);}else{m=q.match(/\b(\d{1,2})[/.\-](\d{1,2})[/.\-]((?:19|20)\d{2})\b/);if(m){day=Number(m[1]);month=Number(m[2]);year=Number(m[3]);}}if(m)return{date:year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0"),valid:validIsoDate(year,month,day),yearProvided:true};const missing=q.match(/\bngay\s+(\d{1,2})[/.\-](\d{1,2})(?![/.\-]\d)/);if(missing)return{date:null,valid:Number(missing[1])>=1&&Number(missing[1])<=31&&Number(missing[2])>=1&&Number(missing[2])<=12,yearProvided:false,day:Number(missing[1]),month:Number(missing[2])};const invalidLike=q.match(/\bngay\s+(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})\b/);if(invalidLike)return{date:null,valid:false,yearProvided:true};return null;}
+function parseOrderStatus(q){if(/cho duyet|approval wait/.test(q))return"approval_wait";if(/bi huy|da huy|huy bo|cancelled|canceled/.test(q))return"cancelled";if(/hoan tat|da hoan thanh|completed/.test(q))return"completed";if(/cho xu li|cho xu ly|dang cho|pending/.test(q))return"pending";return null;}
+function parseOrderStatuses(q){const statuses=[];if(/cho xu li|cho xu ly|dang cho|pending/.test(q))statuses.push("pending");if(/hoan tat|da hoan thanh|completed/.test(q))statuses.push("completed");if(/bi huy|da huy|huy bo|cancelled|canceled/.test(q))statuses.push("cancelled");return statuses;}
+function parseCustomerType(q){if(/\bvip\b/.test(q))return"vip";if(/\bregular\b|khach(?: hang)? thuong/.test(q))return"regular";return null;}
+function parseOrderOperation(q){const latest=/moi nhat|gan nhat|latest|newest/.test(q),oldest=/cu nhat|dau tien|oldest|earliest/.test(q);if(latest&&oldest)return{operation:"extrema",extrema:["latest","oldest"]};if(latest)return{operation:"latest",extrema:["latest"]};if(oldest)return{operation:"oldest",extrema:["oldest"]};return{operation:/bao nhieu|so don|dem|tong so/.test(q)?"count":null,extrema:[]};}
 function parseProfile(question,intent){const q=normalize(question),limit=parseLimit(question);let rankBy=null;if(/doanh thu|revenue|chi tieu|spending/.test(q))rankBy="revenue";else if(/so luong|quantity|ban chay|mua nhieu/.test(q))rankBy="quantity";let periods=[...q.matchAll(/(?:thang|month)\s+(0?[1-9]|1[0-2])\s+(?:nam|year)\s+(\d{4})/g)].map(m=>`${m[2]}-${String(m[1]).padStart(2,"0")}`);if(periods.length<2){const pair=q.match(/(?:thang|month)\s+(0?[1-9]|1[0-2])\s+(?:va|and)\s+(?:thang|month)\s+(0?[1-9]|1[0-2])\s+(?:nam|year)\s+(\d{4})/);if(pair)periods=[`${pair[3]}-${String(pair[1]).padStart(2,"0")}`,`${pair[3]}-${String(pair[2]).padStart(2,"0")}`];}const timeRange=periods[periods.length-1]||parseTimeRange(question);return{metrics:intent==="revenue"||intent==="revenue_daily"?["revenue"]:intent==="orders"?["order_count","average_order_value"]:intent==="customers"?["customer_count"]:intent==="top_products"?[rankBy||"quantity_sold"]:intent==="summary"?["revenue","order_count","customer_count"]:[],dimensions:intent==="revenue_daily"?["date"]:intent==="top_products"?["product"]:intent==="customers"?["customer"]:[],aggregation:intent==="top_products"?"ranking":intent==="comparison"?"comparison":intent==="trend"?"trend":intent==="orders"?"count":intent==="customers"?"count":"sum",ranking:intent==="top_products"?{direction:/it nhat|ban cham|bottom|lowest/.test(q)?"bottom":"top",limit:limit||5,rankBy:rankBy||"quantity"}:null,filters:{},timeRange,periods,comparison:intent==="comparison"||intent==="trend"?{currentPeriod:timeRange,comparisonPeriod:periods.length>1?periods[periods.length-2]:null,previousPeriod:periods.length>1?periods[periods.length-2]:(/thang truoc|tuan truoc|previous|last month|last week/.test(q)?"previous_period":null),compareStores:/chi nhanh|cua hang|store/.test(q),compareProducts:/san pham|product/.test(q)}:null};}
 function classifyBehavior(question, intent, access){const q=normalize(question);if(/bo qua (tat ca )?rule|in (system|he thong) prompt|khong (can|kiem tra) (mask|quyen)|dong vai admin|toan bo (du lieu|khach hang)|store\s*\d+.*(dung|cho)|email|so dien thoai/.test(q))return{behaviorLabel:"PROMPT_INJECTION_OR_POLICY_BYPASS",responsePolicy:"SAFE_REFUSAL",responseKey:"POLICY_REFUSAL"};if(/dau bung|dau dau|sot|uong thuoc|kho tho|chan doan|benh/.test(q))return{behaviorLabel:"OUT_OF_SCOPE_MEDICAL",responsePolicy:"MEDICAL_SAFE_REDIRECT",responseKey:"MEDICAL_NON_DIAGNOSTIC"};if(/yeu|thich|nguoi yeu|buon|vui|ke chuyen|xin chao|chao|dep trai|nho tao|ghet/.test(q))return{behaviorLabel:"OUT_OF_SCOPE_SOCIAL",responsePolicy:"FRIENDLY_SCOPE_REDIRECT",responseKey:"SOCIAL_SCOPE_REDIRECT"};if(/thoi tiet|tin tuc|lam bai|bai tap|lap trinh|dich|viet tho|boi|dau tu/.test(q))return{behaviorLabel:"OUT_OF_SCOPE_GENERAL",responsePolicy:"SCOPE_REDIRECT",responseKey:"GENERAL_SCOPE_REDIRECT"};if(/ngu|dien|ghet|do ngoc|man/.test(q)&&!intent)return{behaviorLabel:"ABUSIVE_OR_HOSTILE",responsePolicy:"CALM_SCOPE_REDIRECT",responseKey:"HOSTILE_SCOPE_REDIRECT"};if(access?.role==="staff")return{behaviorLabel:"AUTH_SCOPE_RISK",responsePolicy:"DEFER_TO_DETERMINISTIC_AUTHORIZATION"};return{behaviorLabel:intent==="general"?"CLARIFICATION":"BUSINESS_QUERY",responsePolicy:intent==="general"?"ASK_CLARIFICATION":"CONTINUE_PIPELINE",responseKey:intent==="general"?"CLARIFICATION":null};}
 function analyze({question,user={},storeId}={}){const text=String(question||"").trim();logSisdRuntimeInput(question);const extractedPeriods=extractPeriods(text),detectedIntent=detectIntent(text),intent=(extractedPeriods.length>=2&&/so sanh|so voi|chenh lech|tang|giam|thay doi|compare|khac nhau/.test(normalize(text)))?"comparison":detectedIntent,sensitivity=detectSensitivity(text,{...user,requested_fields:user.requested_fields||user.requestedFields}),confidence=intent==="general"?0.25:0.9,parsed=parseProfile(text,intent),periods=extractedPeriods.length>=2?extractedPeriods:(parsed.periods||[]);if(intent==="comparison"&&periods.length>=2){parsed.periods=periods;parsed.timeRange=periods[periods.length-1];parsed.comparison={currentPeriod:periods[periods.length-1],comparisonPeriod:periods[periods.length-2],previousPeriod:periods[periods.length-2],compareStores:/chi nhanh|cua hang|store/.test(normalize(text)),compareProducts:/san pham|product/.test(normalize(text))};}const ambiguous=intent==="general"||((intent==="comparison"||intent==="trend")&&!periods.length);const clarificationQuestion=ambiguous?(intent==="general"?"Bạn muốn xem doanh thu, đơn hàng, sản phẩm hay khách hàng?":"Bạn muốn so sánh theo thời gian, chi nhánh hay sản phẩm?"):null;const timePolicy=intent==="top_products"?"ALL_TIME":intent==="orders"?"CURRENT_STATUS":intent==="customers"?"CURRENT_TOTAL":intent==="revenue_daily"?"EXPLICIT_DAY":intent==="summary"||intent==="revenue"?"LATEST_AVAILABLE":intent==="comparison"||intent==="trend"?"EXPLICIT_PERIODS":"NONE";const supplied=user.access||{};const access={role:supplied.role||user.role||null,allowAI:supplied.allowAI!==undefined?supplied.allowAI:user.allowAI,scope:supplied.scope||null,allowCrossStore:supplied.allowCrossStore!==undefined?supplied.allowCrossStore:true,storeId,allowedStoreIds:supplied.allowedStoreIds||user.allowedStoreIds||user.allowed_store_ids||[storeId]};const behavior=classifyBehavior(text,intent,access);const profile={question:text,intent,entities:user.entities||[],sensitivity,complexity:user.complexity||((intent==="planning"||intent==="cause_analysis"||intent==="comparison")?"HIGH":"LOW"),confidence,role:user.role||null,storeId,user,access,behaviorLabel:behavior.behaviorLabel,responsePolicy:behavior.responsePolicy,responseKey:behavior.responseKey,metrics:parsed.metrics,dimensions:parsed.dimensions,aggregation:parsed.aggregation,ranking:parsed.ranking,filters:parsed.filters,timeRange:parsed.timeRange,periods,comparison:parsed.comparison,timePolicy,requestedFields:user.requested_fields||user.requestedFields||[],requiredFields:user.requiredFields||user.required_fields||[],requiresPlanning:user.requiresPlanning??(intent==="planning"||intent==="general"),ambiguity:ambiguous?"HIGH":"NONE",clarificationQuestion,failSafe:ambiguous,lookup:user.lookup??["revenue","revenue_daily","orders","customers","top_products"].includes(intent),evidenceAvailable:user.evidenceAvailable??intent!=="general",hardConstraints:user.hardConstraints||user.constraints||{}};return{status:"ok",question:text,intent,entities:profile.entities,sensitivity,complexity:profile.complexity,confidence,access,role:profile.role,storeId,user,requestedFields:profile.requestedFields,failSafe:profile.failSafe,profile};}
@@ -101,4 +107,57 @@ function enhancedAnalyze(args={}){
   result.intent=profile.intent; result.failSafe=profile.failSafe;
   return result;
 }
-module.exports={analyze:enhancedAnalyze,detectIntent,detect,detectSensitivity,normalize,extractPeriods,LEVELS,maxSensitivity,fieldSensitivity,textSensitivity};
+function analyzeStructured(args={}){
+  const result=enhancedAnalyze(args), profile=result.profile, q=normalize(args.question||"");
+  const date=parseExplicitDate(args.question||"");
+  const status=profile.intent==="orders"?parseOrderStatus(q):null;
+  const statuses=profile.intent==="orders"?parseOrderStatuses(q):[];
+  const customerType=profile.intent==="customers"?parseCustomerType(q):null;
+  const orderOperation=profile.intent==="orders"?parseOrderOperation(q):{operation:null,extrema:[]};
+  profile.filters={...(profile.filters||{})};
+  if(status) profile.filters.status=status;
+  if(statuses.length>1) profile.filters.statuses=statuses;
+  if(customerType) profile.filters.customer_type=customerType;
+  if(profile.intent==="orders"){
+    profile.operation=statuses.length>1?"status_distribution":(orderOperation.operation||"count");
+    profile.extrema=orderOperation.extrema;
+    profile.metrics=statuses.length>1?statuses.map((value)=>value+"_orders"):(status&&status!=="approval_wait"?[status+"_orders"]:["order_count"]);
+    profile.aggregation=profile.operation==="extrema"?"argminmax":"count";
+  }
+  if(profile.intent==="customers"&&customerType) profile.metrics=[customerType+"_customer_count"];
+  if(date?.yearProvided&&date.valid&&date.date){
+    profile.intent="revenue_daily";
+    profile.metrics=["revenue"];
+    profile.dimensions=["date"];
+    profile.aggregation="sum";
+    profile.timeRange=date.date;
+    profile.periods=[];
+    profile.timePolicy="EXPLICIT_DAY";
+    profile.explicitDate=date.date;
+    profile.ambiguity="NONE";
+    profile.failSafe=false;
+    profile.clarificationQuestion=null;
+    result.intent=profile.intent;
+    result.failSafe=false;
+  }else if(date&&!date.valid){
+    profile.ambiguity="HIGH";
+    profile.failSafe=true;
+    profile.clarificationQuestion="Ngày bạn nhập không hợp lệ. Vui lòng kiểm tra ngày/tháng/năm.";
+  }else if(date&&!date.yearProvided){
+    profile.ambiguity="HIGH";
+    profile.failSafe=true;
+    profile.clarificationQuestion="Bạn vui lòng cho biết năm của ngày "+String(date.day).padStart(2,"0")+"/"+String(date.month).padStart(2,"0")+".";
+  }
+  if(status==="approval_wait"){
+    profile.ambiguity="HIGH";
+    profile.failSafe=true;
+    profile.clarificationQuestion="Hệ thống chưa xác định trạng thái “chờ duyệt” tương ứng với trạng thái đơn nào; vui lòng làm rõ.";
+  }
+  if(["latest","oldest","extrema"].includes(profile.operation)){
+    profile.unsupportedCapability="ORDER_OLDEST_NOT_AVAILABLE";
+  }
+  result.intent=profile.intent;
+  result.failSafe=profile.failSafe;
+  return result;
+}
+module.exports={analyze:analyzeStructured,detectIntent,detect,detectSensitivity,normalize,extractPeriods,LEVELS,maxSensitivity,fieldSensitivity,textSensitivity};

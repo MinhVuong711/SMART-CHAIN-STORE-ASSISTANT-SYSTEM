@@ -32,6 +32,39 @@ function queryProfileTrace(profile = {}) {
     comparisonPeriod: typeof profile.comparison?.comparisonPeriod === "string" ? profile.comparison.comparisonPeriod : null,
   };
 }
+function safeMetricKeys(value) {
+  return Array.isArray(value) ? value.filter((key) => typeof key === "string" && /^[a-z][a-z0-9_]*$/.test(key)) : [];
+}
+function safePeriodLabels(evidence = {}) {
+  const labels = [];
+  const add = (value) => {
+    if (typeof value === "string" && /^(?:\d{4}-\d{2}(?:-\d{2})?|\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2})$/.test(value)) labels.push(value);
+    else if (value && typeof value === "object" && !Array.isArray(value)) {
+      const from = typeof value.from === "string" ? value.from : null;
+      const to = typeof value.to === "string" ? value.to : null;
+      if (from && to) add(`${from}_${to}`);
+    }
+  };
+  if (Array.isArray(evidence.periods)) evidence.periods.forEach(add);
+  add(evidence.period);
+  Object.keys(evidence.metrics?.comparison || {}).forEach(add);
+  return [...new Set(labels)];
+}
+function verificationIssueCodes(issues = []) {
+  return issues.map((issue) => {
+    const text = String(issue).toLowerCase();
+    if (text.includes("missing required metrics")) return "REQUIRED_METRIC_COVERAGE";
+    if (text.includes("numeric evidence missing")) return "EVIDENCE_METRIC_MISSING";
+    if (text.includes("numeric claim conflicts")) return "CLAIM_VALUE_MISMATCH";
+    if (text.includes("trend evidence missing")) return "TREND_EVIDENCE_MISSING";
+    if (text.includes("trend direction")) return "TREND_DIRECTION_INVALID_OR_MISMATCH";
+    if (text.includes("ranking evidence missing")) return "RANKING_EVIDENCE_MISSING";
+    if (text.includes("ranking claim conflicts")) return "RANKING_CLAIM_MISMATCH";
+    if (text.includes("structured claims are required")) return "CLAIMS_MISSING";
+    if (text.includes("unsupported claim type")) return "CLAIM_TYPE_UNSUPPORTED";
+    return "VERIFICATION_FAILURE";
+  });
+}
 function createExperimentRecord(input = {}) {
   return {
     queryId: input.queryId || crypto.randomUUID(), trueIntent: input.trueIntent ?? null, predictedIntent: input.predictedIntent ?? null,
@@ -271,6 +304,7 @@ async function legacyAsk({ question, store_id, store_ids, user, token, signal, c
 }
 
 async function runPipeline({ question, user = {}, storeId, token, evidenceInput, draftInput, routingState, runtime = "production", signal }) {
+  const traceId = crypto.randomUUID();
   const selectedStore = Number(storeId); const mentionedStore = explicitStoreIds(question).find((id) => Number.isInteger(selectedStore) && id !== selectedStore);
   if (mentionedStore) return { status: "ok", queryProfile: null, routePlan: { route: "SAFE_REDIRECT", reason: "STORE_SCOPE_CONFLICT" }, evidenceBundle: null, safeEvidence: null, draftResponse: null, verifiedResponse: { status: "NOT_APPLICABLE", answer: scopeConflictAnswer(selectedStore, mentionedStore), claims: [] }, fallbackRequired: false, answer: scopeConflictAnswer(selectedStore, mentionedStore) };
   const sisdResult = sisd.analyze({ question, user, storeId });
@@ -288,12 +322,38 @@ async function runPipeline({ question, user = {}, storeId, token, evidenceInput,
   if (routePlan.route === "CLARIFICATION") return { status: "ok", queryProfile, routePlan, evidenceBundle: null, safeEvidence: null, draftResponse: null, verifiedResponse: { status: "NOT_APPLICABLE", answer: queryProfile.clarificationQuestion }, fallbackRequired: false, answer: queryProfile.clarificationQuestion };
   if (routePlan.route === "AUTH_DENIED") return { status: "error", reason: "AUTH_DENIED", queryProfile, routePlan, fallbackRequired: false, evidenceBundle: null, safeEvidence: null, draftResponse: null, verifiedResponse: null, answer: "AUTH_DENIED" };
   const evidenceResult = await evidenceOrchestration.collectEvidence({ queryProfile, routePlan, storeId, token, evidenceInput, runtime, signal });
+  if (evidenceResult.status === "unsupported") {
+    const answer = queryProfile.unsupportedCapability === "ORDER_OLDEST_NOT_AVAILABLE"
+      ? "Hiện API chưa cung cấp phép truy vấn an toàn cho đơn hàng mới nhất/cũ nhất; hệ thống không thay bằng tổng số đơn."
+      : "Capability này chưa được hỗ trợ bởi API evidence hiện tại.";
+    return { status: "ok", queryProfile, routePlan, evidenceBundle: null, safeEvidence: null, draftResponse: null, verifiedResponse: { status: "NOT_APPLICABLE", answer, claims: [] }, fallbackRequired: false, answer, reason: evidenceResult.reason };
+  }
   if (evidenceResult.status !== "ok") return { status: "error", reason: evidenceResult.reason || "EVIDENCE_ERROR", queryProfile, routePlan, evidenceBundle: evidenceResult.evidence };
   const evidenceBundle = evidenceResult.evidence;
-  if (routePlan.route === "RULE") return { status: "ok", queryProfile, routePlan, evidenceBundle, safeEvidence: null, draftResponse: null, verifiedResponse: { status: "PASS", answer: evidenceOrchestration.buildRuleAnswer(queryProfile.intent, evidenceResult.data, queryProfile) }, answer: evidenceOrchestration.buildRuleAnswer(queryProfile.intent, evidenceResult.data, queryProfile) };
+  if (routePlan.route === "RULE") return { status: "ok", queryProfile, routePlan, evidenceBundle, safeEvidence: null, draftResponse: null, verifiedResponse: { status: "NOT_APPLICABLE", answer: evidenceOrchestration.buildRuleAnswer(queryProfile.intent, evidenceResult.data, queryProfile), claims: [] }, answer: evidenceOrchestration.buildRuleAnswer(queryProfile.intent, evidenceResult.data, queryProfile) };
   const protectedEvidence = masking.protect({ evidenceBundle, queryProfile, routePlan });
-  if (protectedEvidence.status === "reroute") return { status: "ok", queryProfile, routePlan, evidenceBundle, safeEvidence: protectedEvidence.safeEvidence, verifiedResponse: { status: "REROUTE", answer: evidenceOrchestration.buildRuleAnswer(queryProfile.intent, evidenceResult.data) }, answer: evidenceOrchestration.buildRuleAnswer(queryProfile.intent, evidenceResult.data) };
+  if (protectedEvidence.status === "reroute") return { status: "ok", queryProfile, routePlan, evidenceBundle, safeEvidence: protectedEvidence.safeEvidence, verifiedResponse: { status: "REROUTE", answer: evidenceOrchestration.buildRuleAnswer(queryProfile.intent, evidenceResult.data, queryProfile), claims: [] }, answer: evidenceOrchestration.buildRuleAnswer(queryProfile.intent, evidenceResult.data, queryProfile) };
+  const generationStartedAt = Date.now();
   const draft = await groundedGeneration.generateDraft({ queryProfile, routePlan, safeEvidence: protectedEvidence.safeEvidence, claimContract: protectedEvidence.claimContract, draftInput, runtime, signal });
+  const draftClaims = Array.isArray(draft.response?.claims) ? draft.response.claims : [];
+  await appendPipelineStageTrace({
+    stage: "generation_result",
+    traceId,
+    routeType: routePlan.route,
+    configuredProvider: String(process.env.LLM_PROVIDER || "gemini").trim().toLowerCase(),
+    provider: typeof draft.response?.provider === "string" ? draft.response.provider : (typeof draft.metadata?.provider === "string" ? draft.metadata.provider : null),
+    model: typeof draft.response?.model === "string" ? draft.response.model : (typeof draft.metadata?.model === "string" ? draft.metadata.model : null),
+    generationStatus: typeof draft.status === "string" ? draft.status : null,
+    draftFallback: Boolean(draft.response?._fallback || draft.metadata?.fallback),
+    providerFailureCode: typeof draft.metadata?.providerFailureCode === "string" ? draft.metadata.providerFailureCode : null,
+    providerFailureType: typeof draft.metadata?.providerFailureType === "string" ? draft.metadata.providerFailureType : null,
+    evidenceMetricKeys: safeMetricKeys(Object.keys(evidenceBundle?.metrics || {})),
+    evidencePeriodLabels: safePeriodLabels(evidenceBundle || {}),
+    contractClaimableMetrics: safeMetricKeys(protectedEvidence.claimContract?.claimableMetrics),
+    contractRequiredMetrics: safeMetricKeys(protectedEvidence.claimContract?.requiredMetrics),
+    draftClaims: draftClaims.map((claim) => ({ type: typeof claim.type === "string" && /^[a-z_]+$/.test(claim.type) ? claim.type : "unknown", metric: typeof claim.metric === "string" && /^[a-z][a-z0-9_]*$/.test(claim.metric) ? claim.metric : "unknown", period: typeof claim.period === "string" && /^(?:\d{4}-\d{2}(?:-\d{2})?)$/.test(claim.period) ? claim.period : null })),
+    elapsedMs: Date.now() - generationStartedAt,
+  });
   if (draft.status !== "ok") { const fallbackAnswer = evidenceOrchestration.buildRuleAnswer(queryProfile.intent, evidenceResult.data, queryProfile); return { status: "ok", queryProfile, routePlan, evidenceBundle, safeEvidence: protectedEvidence.safeEvidence, draftResponse: null, verifiedResponse: { status: "REPAIR", answer: fallbackAnswer, claims: [] }, fallbackRequired: false, answer: fallbackAnswer, fallbackReason: draft.reason || "GENERATION_ERROR" }; }
   const verifiedResponse = semanticReanchoring.verifyDraft({ draftResponse: draft.response, evidenceBundle, routePlan });
   const failed = ["FAIL", "REPAIR", "error"].includes(verifiedResponse.status);
@@ -302,6 +362,9 @@ async function runPipeline({ question, user = {}, storeId, token, evidenceInput,
   const deterministicRequired = ["orders", "trend"].includes(queryProfile.intent) || queryProfile.privacyMode === "REDACTED_SUMMARY";
   const answer = deterministicRequired ? deterministic : (failed ? (deterministic && !/^Chưa có đủ|^Hiện tại không thể/.test(deterministic) ? deterministic : fallback.answer) : verifiedResponse.answer);
   const finalResponse = deterministicRequired ? { ...verifiedResponse, status: deterministicRequired && verifiedResponse.status === "PASS" ? "REPAIR" : verifiedResponse.status, answer, claims: failed ? fallback.claims : (verifiedResponse.claims || []), fallbackRequired: false, fallbackReason: deterministicRequired ? "DETERMINISTIC_CAPABILITY_ANSWER" : verifiedResponse.fallbackReason } : (failed ? { ...verifiedResponse, status: "REPAIR", answer, claims: fallback.claims, fallbackRequired: false, fallbackReason: verifiedResponse.fallbackReason } : verifiedResponse);
+  const verificationIssues = Array.isArray(verifiedResponse.issues) ? verifiedResponse.issues : Array.isArray(verifiedResponse.verification) ? verifiedResponse.verification : [];
+  const providerFallback = Boolean(draft.response?._fallback || draft.metadata?.fallback);
+  await appendPipelineStageTrace({ stage: "pipeline_complete", traceId, routeType: routePlan.route, configuredProvider: String(process.env.LLM_PROVIDER || "gemini").trim().toLowerCase(), provider: typeof draft.response?.provider === "string" ? draft.response.provider : null, module6Status: typeof verifiedResponse.status === "string" ? verifiedResponse.status : null, verificationIssueCodes: verificationIssueCodes(verificationIssues), verificationReason: typeof verifiedResponse.fallbackReason === "string" ? verifiedResponse.fallbackReason : null, fallbackReason: typeof finalResponse.fallbackReason === "string" ? finalResponse.fallbackReason : (providerFallback ? (typeof draft.metadata?.providerFailureCode === "string" ? draft.metadata.providerFailureCode : "PROVIDER_FALLBACK") : failed ? "DETERMINISTIC_FALLBACK_AFTER_VERIFICATION" : null), module6RequiredMetrics: safeMetricKeys(semanticReanchoring.requiredMetricsForQuery(routePlan, evidenceBundle)), module6ClaimMetrics: safeMetricKeys((verifiedResponse.claims || []).map((claim) => claim.metric)), finalStatus: typeof finalResponse.status === "string" ? finalResponse.status : null, fallbackUsed: Boolean(failed || deterministicRequired || providerFallback), elapsedMs: Date.now() - generationStartedAt });
   return { status: "ok", queryProfile, routePlan, evidenceBundle, safeEvidence: protectedEvidence.safeEvidence, draftResponse: failed ? fallback : draft.response, verifiedResponse: finalResponse, answer };
 }
 
@@ -315,7 +378,7 @@ async function ask({ question, store_id, store_ids, user, token, signal, convers
     const result = await runPipeline(pipelineInput);
     const qp = result?.queryProfile || {};
     const periods = Array.isArray(qp.periods) ? qp.periods.filter((p) => typeof p === "string") : [];
-    await writeTrace({ ...baseTrace, status: result?.status ?? null, reason: typeof result?.reason === "string" ? result.reason : null, resultKeys: Object.keys(result || {}), verifiedKeys: Object.keys(result?.verifiedResponse || {}), draftKeys: Object.keys(result?.draftResponse || {}), answerType: typeof result?.answer, hasNonEmptyAnswer: typeof result?.answer === "string" && result.answer.trim().length > 0, verifiedAnswerType: typeof result?.verifiedResponse?.answer, verifiedHasNonEmptyAnswer: typeof result?.verifiedResponse?.answer === "string" && result.verifiedResponse.answer.trim().length > 0, intent: typeof qp.intent === "string" ? qp.intent : null, timeRange: typeof qp.timeRange === "string" ? qp.timeRange : null, timePolicy: typeof qp.timePolicy === "string" ? qp.timePolicy : null, periods, currentPeriod: typeof qp.comparison?.currentPeriod === "string" ? qp.comparison.currentPeriod : null, comparisonPeriod: typeof qp.comparison?.comparisonPeriod === "string" ? qp.comparison.comparisonPeriod : null });
+    await writeTrace({ ...baseTrace, status: result?.status ?? null, reason: typeof result?.reason === "string" ? result.reason : null, resultKeys: Object.keys(result || {}), verifiedKeys: Object.keys(result?.verifiedResponse || {}), draftKeys: Object.keys(result?.draftResponse || {}), answerType: typeof result?.answer, hasNonEmptyAnswer: typeof result?.answer === "string" && result.answer.trim().length > 0, verifiedAnswerType: typeof result?.verifiedResponse?.answer, verifiedHasNonEmptyAnswer: typeof result?.verifiedResponse?.answer === "string" && result.verifiedResponse.answer.trim().length > 0, intent: typeof qp.intent === "string" ? qp.intent : null, timeRange: typeof qp.timeRange === "string" ? qp.timeRange : null, timePolicy: typeof qp.timePolicy === "string" ? qp.timePolicy : null, periods, currentPeriod: typeof qp.comparison?.currentPeriod === "string" ? qp.comparison.currentPeriod : null, comparisonPeriod: typeof qp.comparison?.comparisonPeriod === "string" ? qp.comparison.comparisonPeriod : null, routeType: typeof result?.routePlan?.route === "string" ? result.routePlan.route : null, provider: typeof result?.draftResponse?.provider === "string" ? result.draftResponse.provider : (typeof result?.provider === "string" ? result.provider : null), module6Status: result?.draftResponse && typeof result?.verifiedResponse?.status === "string" ? result.verifiedResponse.status : (["RULE", "AUTH_DENIED", "SAFE_REDIRECT", "CLARIFICATION"].includes(result?.routePlan?.route) ? "NOT_APPLICABLE" : null) });
     return result.answer;
   } catch (error) {
     await writeTrace({ ...baseTrace, status: "error", resultKeys: [], verifiedKeys: [], draftKeys: [], answerType: "undefined", hasNonEmptyAnswer: false, verifiedAnswerType: "undefined", verifiedHasNonEmptyAnswer: false, error: { name: error?.name || "Error", code: error?.code || null, message: error?.message || "Unknown error" } });

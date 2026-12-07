@@ -1,8 +1,34 @@
 const service = require("../services/ai.service");
 const { TREND_INSTRUCTION } = require("../services/differential-masking.service");
+const axios = require("axios");
 
-exports.getExperimentReadiness = () => {
-  const provider = String(process.env.LLM_PROVIDER || "gemini").toLowerCase();
+function isLoopback(hostname) {
+  return ["localhost", "127.0.0.1", "::1", "[::1]"].includes(String(hostname || "").toLowerCase());
+}
+
+exports.getExperimentReadiness = ({ adapterReachable = null, adapterStatus = null } = {}) => {
+  const provider = String(process.env.LLM_PROVIDER || "gemini").trim().toLowerCase();
+  if (["local_qwen_adapter", "local-adapter"].includes(provider)) {
+    let endpoint = null;
+    try { endpoint = new URL(process.env.LOCAL_ADAPTER_URL || "http://127.0.0.1:8011"); } catch (_) {}
+    const localEndpoint = Boolean(endpoint && isLoopback(endpoint.hostname));
+    const ready = localEndpoint && adapterReachable === true && adapterStatus === "ok";
+    return {
+      status: ready ? "ok" : "not_ready",
+      ready,
+      experimentMode: process.env.EXPERIMENT_MODE === "true",
+      provider: "local_qwen_adapter",
+      model: process.env.LOCAL_ADAPTER_MODEL || null,
+      modelStatus: process.env.LOCAL_ADAPTER_MODEL ? "configured_not_independently_verified" : "unknown_not_reported_by_adapter",
+      execution: localEndpoint ? "local" : "unverified",
+      endpointHost: endpoint?.hostname || null,
+      endpointPort: endpoint?.port || (endpoint?.protocol === "https:" ? "443" : "80"),
+      adapterReachable,
+      adapterStatus,
+      maxAttempts: 1,
+    };
+  }
+
   const model = provider === "local" || provider === "local_llm"
     ? (process.env.LOCAL_LLM_MODEL || null)
     : provider === "openai"
@@ -17,6 +43,24 @@ exports.getExperimentReadiness = () => {
 };
 
 exports.experimentHealth = (req, res) => {
+  const provider = String(process.env.LLM_PROVIDER || "gemini").trim().toLowerCase();
+  if (["local_qwen_adapter", "local-adapter"].includes(provider)) {
+    let endpoint;
+    try { endpoint = new URL(process.env.LOCAL_ADAPTER_URL || "http://127.0.0.1:8011"); } catch (_) {}
+    if (!endpoint || !isLoopback(endpoint.hostname)) {
+      const readiness = exports.getExperimentReadiness();
+      return res.status(503).json(readiness);
+    }
+    const baseUrl = `${endpoint.protocol}//${endpoint.host}${endpoint.pathname.replace(/\/$/, "")}`;
+    return axios.get(`${baseUrl}/health`, { timeout: 1500 }).then((response) => {
+      const adapterStatus = response.data?.status === "ok" ? "ok" : "not_ok";
+      const readiness = exports.getExperimentReadiness({ adapterReachable: response.status === 200 && adapterStatus === "ok", adapterStatus });
+      return res.status(readiness.ready ? 200 : 503).json(readiness);
+    }).catch(() => {
+      const readiness = exports.getExperimentReadiness({ adapterReachable: false, adapterStatus: "unreachable" });
+      return res.status(503).json(readiness);
+    });
+  }
   const readiness = exports.getExperimentReadiness();
   return res.status(readiness.ready ? 200 : 503).json(readiness);
 };

@@ -97,6 +97,22 @@ exports.getAll = async (req, res) => {
   }
 };
 
+exports.getAggregateCounts = async (req, res) => {
+  try {
+    const user = req.user;
+    if (!user) return res.status(401).json({ error: "Unauthorized" });
+    const requestedStoreId = req.query.store_id === undefined && user.role !== "admin"
+      ? user.store_id
+      : req.query.store_id;
+    const storeId = Number(requestedStoreId);
+    if (!Number.isInteger(storeId) || storeId <= 0) return res.status(400).json({ error: "Invalid store_id" });
+    if (user.role !== "admin" && Number(user.store_id) !== storeId) return res.status(403).json({ error: "Forbidden" });
+    return res.json({ store_id: storeId, ...(await service.getAggregateCounts(storeId)) });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to aggregate customer counts" });
+  }
+};
+
 // GET BY ID
 exports.getById = async (req, res) => {
   try {

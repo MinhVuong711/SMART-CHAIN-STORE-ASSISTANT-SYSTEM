@@ -3,6 +3,10 @@ const { EventEmitter } = require("events");
 const aiService = require("../services/ai.service");
 const controller = require("../controllers/ai.controller");
 const service = require("../services/ai.service");
+const evidenceOrchestration = require("../services/evidence-orchestration.service");
+const masking = require("../services/differential-masking.service");
+const semanticReanchoring = require("../services/semantic-reanchoring.service");
+const groundedGeneration = require("../services/grounded-generation.service");
 
 async function run() {
   const revenue = aiService.combineStoreData("revenue", [1, 2], [
@@ -19,6 +23,41 @@ async function run() {
     { date: "2026-04-01", total_revenue: 30, total_orders: 3 },
     { date: "2026-03-31", total_revenue: 5, total_orders: 1 },
   ]);
+
+  const comparisonEvidence = evidenceOrchestration.addPeriodScopedClaimMetrics({
+    periods: ["2011-10", "2011-11"],
+    metrics: { comparison: { "2011-10": { total_revenue: 100, total_orders: 5 }, "2011-11": { total_revenue: 120, total_orders: 6 } } },
+  });
+  assert.strictEqual(comparisonEvidence.metrics.total_revenue_2011_10, 100);
+  assert.strictEqual(comparisonEvidence.metrics.total_revenue_2011_11, 120);
+  const maskedComparison = masking.protect({ evidenceBundle: comparisonEvidence, queryProfile: {}, routePlan: { route: "HYBRID" } });
+  assert.ok(maskedComparison.claimContract.claimableMetrics.includes("total_revenue_2011_10"));
+  const verifiedComparison = semanticReanchoring.verifyDraft({
+    draftResponse: { answer: "Revenue changed.", claims: [{ type: "numeric", metric: "total_revenue_2011_10", value: 100 }, { type: "numeric", metric: "total_revenue_2011_11", value: 120 }] },
+    evidenceBundle: comparisonEvidence,
+    routePlan: { route: "HYBRID", queryProfile: { intent: "comparison", metrics: ["revenue"] } },
+  });
+  assert.strictEqual(verifiedComparison.status, "PASS");
+
+  const comparisonFallback = groundedGeneration.deterministicGroundedFallback({
+    queryProfile: { intent: "comparison", metrics: ["revenue"], periods: ["2011-10", "2011-11"] },
+    safeEvidence: maskedComparison.safeEvidence,
+    claimContract: maskedComparison.claimContract,
+    error: new Error("CLAIM_CONTRACT_REJECTION"),
+  });
+  assert.deepStrictEqual(comparisonFallback.claims.map((claim) => claim.metric), ["total_revenue_2011_10", "total_revenue_2011_11"]);
+  assert.strictEqual(semanticReanchoring.verifyDraft({
+    draftResponse: comparisonFallback,
+    evidenceBundle: comparisonEvidence,
+    routePlan: { route: "HYBRID", queryProfile: { intent: "comparison", metrics: ["revenue"] } },
+  }).status, "PASS");
+  const tamperedFallback = { ...comparisonFallback, claims: comparisonFallback.claims.map((claim, index) => index ? claim : { ...claim, value: 101 }) };
+  const tamperedVerification = semanticReanchoring.verifyDraft({
+    draftResponse: tamperedFallback,
+    evidenceBundle: comparisonEvidence,
+    routePlan: { route: "HYBRID", queryProfile: { intent: "comparison", metrics: ["revenue"] } },
+  });
+  assert.notStrictEqual(tamperedVerification.status, "PASS");
 
   const previousAsk = service.ask;
   let received;

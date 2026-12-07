@@ -56,6 +56,21 @@ exports.getAll = async (store_id) => {
   }
 };
 
+exports.getAggregateCounts = async (store_id) => {
+  const [rows] = await db.query(
+    "SELECT customer_type, COUNT(*) AS customer_count FROM customers WHERE store_id = ? AND is_deleted = 0 GROUP BY customer_type",
+    [store_id],
+  );
+  const customer_type_counts = Object.fromEntries(rows.map((row) => [
+    row.customer_type || "unknown",
+    Number(row.customer_count) || 0,
+  ]));
+  return {
+    customer_count: Object.values(customer_type_counts).reduce((total, count) => total + count, 0),
+    customer_type_counts,
+  };
+};
+
 // GET BY ID
 exports.getById = async (id, store_id) => {
   if (store_id) {

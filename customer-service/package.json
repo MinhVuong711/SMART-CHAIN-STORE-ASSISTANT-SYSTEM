@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node tests/customer-create.test.js"
+    "test": "node tests/customer-create.test.js && node tests/customer-aggregate-counts.test.js"
   },
   "keywords": [],
   "author": "",

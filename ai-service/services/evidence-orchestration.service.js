@@ -29,8 +29,20 @@ function toEvidenceBundle(source, period, filters, payload) {
     if (payload.every((row) => row && row.total_revenue !== undefined)) { metrics.total_revenue = payload.reduce((s, r) => s + Number(r.total_revenue || 0), 0); metrics.total_orders = payload.reduce((s, r) => s + Number(r.total_orders || r.order_count || 0), 0); }
     else if (payload.every((row) => row && row.customer_id !== undefined)) metrics.customer_count = new Set(payload.map((r) => r.customer_id)).size;
     else { metrics.total_orders = payload.length; metrics.status_counts = payload.reduce((c, r) => { const status = r.status || "unknown"; c[status] = (c[status] || 0) + 1; return c; }, {}); }
-  } else if (payload && typeof payload === "object") { for (const key of ["total_revenue", "total_orders", "total_products", "customer_count"]) if (payload[key] !== undefined) metrics[key] = Number(payload[key]); if (payload.status_counts) metrics.status_counts = payload.status_counts; if (payload.top_products !== undefined) metrics.top_products = payload.top_products; if (payload.top_customers !== undefined) metrics.top_customers = payload.top_customers; if (payload.cause_analysis_evidence) metrics.cause_analysis_evidence = payload.cause_analysis_evidence; }
+  } else if (payload && typeof payload === "object") { for (const key of ["total_revenue", "total_orders", "total_products", "customer_count", "pending_orders", "completed_orders", "cancelled_orders", "vip_customer_count", "regular_customer_count"]) if (payload[key] !== undefined) metrics[key] = Number(payload[key]); if (payload.status_counts) { metrics.status_counts = payload.status_counts; for (const status of ["pending", "completed", "cancelled"]) if (payload.status_counts[status] !== undefined) metrics[status + "_orders"] = Number(payload.status_counts[status]) || 0; } if (payload.customer_type_counts) { metrics.customer_type_counts = payload.customer_type_counts; for (const [type, count] of Object.entries(payload.customer_type_counts)) metrics[type + "_customer_count"] = Number(count) || 0; } if (payload.top_products !== undefined) metrics.top_products = payload.top_products; if (payload.top_customers !== undefined) metrics.top_customers = payload.top_customers; if (payload.cause_analysis_evidence) metrics.cause_analysis_evidence = payload.cause_analysis_evidence; }
   return { source, period, filters, metrics, records };
+}
+function addPeriodScopedClaimMetrics(evidence) {
+  const comparison = evidence?.metrics?.comparison;
+  if (!comparison || typeof comparison !== "object" || Array.isArray(comparison)) return evidence;
+  for (const [periodLabel, values] of Object.entries(comparison)) {
+    const periodKey = String(periodLabel).replace(/[^0-9a-z]+/gi, "_").replace(/^_+|_+$/g, "").toLowerCase();
+    if (!periodKey) continue;
+    for (const metric of ["total_revenue", "total_orders"]) {
+      if (Number.isFinite(Number(values?.[metric]))) evidence.metrics[`${metric}_${periodKey}`] = Number(values[metric]);
+    }
+  }
+  return evidence;
 }
 function addPeriodParams(params, period) { if (typeof period === "string" && /^\d{4}-\d{2}$/.test(period)) params.set("month", period); else if (period && typeof period === "object") { if (period.from) params.set("from", period.from); if (period.to) params.set("to", period.to); } return params; }
 async function getSummary(store_id, token, signal, period) { const params = addPeriodParams(new URLSearchParams({ store_id: String(store_id) }), period); return (await axios.get(`${ANALYTICS_SERVICE_URL}/analytics/summary?${params}`, { headers: { Authorization: `Bearer ${token}` }, timeout: 15000, signal })).data; }
@@ -39,6 +51,7 @@ async function getDailyRevenue(store_id, token, signal, period) { const params =
 async function getTopProducts(store_id, token, signal, limit = 5, period) { const params = addPeriodParams(new URLSearchParams({ store_id: String(store_id), limit: String(limit) }), period); return (await axios.get(`${ANALYTICS_SERVICE_URL}/analytics/top-products?${params}`, { headers: { Authorization: `Bearer ${token}` }, timeout: 5000, signal })).data; }
 async function getOrders(store_id, token, signal) { return (await axios.get(`${ORDER_SERVICE_URL}/orders/aggregate/summary?store_id=${store_id}`, { headers: { Authorization: `Bearer ${token}` }, timeout: 10000, signal })).data; }
 async function getCustomers(store_id, token, signal) { return (await axios.get(`${CUSTOMER_SERVICE_URL}/customers?store_id=${store_id}`, { headers: { Authorization: `Bearer ${token}` }, timeout: 5000, signal })).data; }
+async function getCustomerTypeCounts(store_id, token, signal) { return (await axios.get(`${CUSTOMER_SERVICE_URL}/customers/aggregate/counts?store_id=${encodeURIComponent(store_id)}`, { headers: { Authorization: `Bearer ${token}` }, timeout: 5000, signal })).data; }
 async function getTopCustomers(store_id, token, signal, limit = 5, period) { const params = addPeriodParams(new URLSearchParams({ store_id: String(store_id), limit: String(limit) }), period); return (await axios.get(`${ANALYTICS_SERVICE_URL}/analytics/top-customers?${params}`, { headers: { Authorization: `Bearer ${token}` }, timeout: 5000, signal })).data; }
 async function getNewCustomers(store_id, token, signal, period) { const params = addPeriodParams(new URLSearchParams({ store_id: String(store_id) }), period); return (await axios.get(`${ORDER_SERVICE_URL}/orders/aggregate/new-customers?${params}`, { headers: { Authorization: `Bearer ${token}` }, timeout: 5000, signal })).data; }
 async function getStores(token, signal) { return (await axios.get(`${STORE_SERVICE_URL}/stores?limit=100`, { headers: { Authorization: `Bearer ${token}` }, timeout: 5000, signal })).data; }
@@ -102,7 +115,7 @@ async function getChainData(intent, storeIds, token, signal, includePerStore = f
   return combineStoreData(intent, storeIds, await Promise.all(storeIds.map((storeId) => getter(storeId))), includePerStore);
 }
 
-async function collect({ intent, storeId, storeIds, token, signal, period, periods = [], rankBy, aggregation, perStoreComparison = false, customerHistory = false }) {
+async function collect({ intent, storeId, storeIds, token, signal, period, periods = [], rankBy, aggregation, customerType, perStoreComparison = false, customerHistory = false }) {
   try {
     if (["customer_statistics", "customer_segmentation", "customer_ranking", "customer_comparison", "customer_behavior", "customer_validation"].includes(intent)) { const evidence = getMallEvidence(intent); return { status: "ok", data: evidence, evidence, metadata: { mode: "mall", source: evidence.source } }; }
     let data;
@@ -125,12 +138,15 @@ async function collect({ intent, storeId, storeIds, token, signal, period, perio
     else if (intent === "cause_analysis" || intent === "planning") { const [summary, daily, products] = await Promise.all([getSummary(storeId, token, signal, period), getDailyRevenue(storeId, token, signal, period), getTopProducts(storeId, token, signal, 5, period)]); data = { ...summary, daily_revenue: Array.isArray(daily) ? daily : (daily?.daily_revenue || []), top_products: products?.top_products || products || [] }; }
     else if (intent === "customers" && rankBy === "order_count") data = await getTopCustomers(storeId, token, signal, 5, period);
     else if (intent === "customers" && rankBy === "new_customer_count") data = await getNewCustomers(storeId, token, signal, period);
-    else if (intent === "customers") data = await getCustomers(storeId, token, signal);
+    else if (intent === "customers") data = await getCustomerTypeCounts(storeId, token, signal);
     else data = await getSummary(storeId, token, signal, period);
-    const evidence = toEvidenceBundle(intent === "orders" || intent === "customers" ? intent : "analytics", periods.length >= 2 ? periods : "current", { store_id: storeId }, data);
+    const evidence = toEvidenceBundle(intent === "orders" || intent === "customers" ? intent : "analytics", periods.length >= 2 ? periods : (period || "current"), { store_id: storeId }, data);
     if (data?.comparison) {
       evidence.metrics.comparison = Object.fromEntries(Object.entries(data.comparison).map(([p, payload]) => [p, { total_revenue: Number(payload?.total_revenue ?? payload?.revenue ?? 0), total_orders: Number(payload?.total_orders ?? payload?.order_count ?? 0) }]));
       evidence.periods = periods;
+      // The local adapter claim schema carries metric/value but strips extra
+      // fields such as `period`, so encode each period in its evidence metric.
+      addPeriodScopedClaimMetrics(evidence);
     }
     return { status: "ok", data, evidence, metadata: { source: evidence.source, period: evidence.period } };
   } catch (error) {
@@ -142,6 +158,12 @@ function monthFromDate(value) { return typeof value === "string" && /^\d{4}-\d{2
 async function resolveDefaultPeriods(queryProfile = {}, storeId, token, signal) {
   if (Array.isArray(queryProfile.periods) && queryProfile.periods.length) return { period: queryProfile.periods.at(-1), periods: queryProfile.periods };
   const policy = queryProfile.timePolicy;
+  if (policy === "EXPLICIT_DAY" && /^\d{4}-\d{2}-\d{2}$/.test(String(queryProfile.timeRange || ""))) {
+    const date = queryProfile.timeRange;
+    // Analytics/Order endpoints accept inclusive calendar-date bounds and
+    // translate the upper date to the next-day exclusive SQL boundary.
+    return { period: { from: date, to: date }, periods: [] };
+  }
   if (!["LATEST_AVAILABLE", "LATEST_COMPLETE_PERIODS", "LATEST_COMPLETE_WEEKS", "LATEST_COMPLETE_DAYS", "LATEST_COMPLETE_WEEK", "EXPLICIT_DAY"].includes(policy)) return { period: queryProfile.timeRange || null, periods: [] };
   const summary = await getSummary(storeId, token, signal);
   const daily = Array.isArray(summary?.daily_revenue) ? summary.daily_revenue.map((row) => String(row.date).slice(0, 10)).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort() : [];
@@ -166,6 +188,9 @@ async function collectEvidence({ queryProfile = {}, routePlan = {}, storeId, sto
   if (evidenceInput !== undefined && evidenceInput !== null) {
     return { status: "ok", data: evidenceInput, evidence: evidenceInput, metadata: { mode: "fixture" } };
   }
+  if (queryProfile.unsupportedCapability === "ORDER_OLDEST_NOT_AVAILABLE") {
+    return { status: "unsupported", reason: "ORDER_EXTREMA_API_UNAVAILABLE", data: null, evidence: null };
+  }
   try {
     const resolved = await resolveDefaultPeriods(queryProfile, storeId, token, signal);
     let effectiveStoreIds = storeIds;
@@ -175,7 +200,7 @@ async function collectEvidence({ queryProfile = {}, routePlan = {}, storeId, sto
       effectiveStoreIds = rows.map((row) => Number(row.id ?? row.store_id)).filter(Number.isInteger);
       if (effectiveStoreIds.length) return collect({ intent: "revenue", storeId: "all", storeIds: effectiveStoreIds, token, signal, period: resolved.period, periods: [], rankBy: queryProfile.ranking?.rankBy, aggregation: queryProfile.aggregation, route: routePlan.route, perStoreComparison: true, runtime });
     }
-    return collect({ intent: queryProfile.intent, storeId, storeIds: effectiveStoreIds, token, signal, period: resolved.period, periods: resolved.periods, rankBy: queryProfile.ranking?.rankBy, aggregation: queryProfile.aggregation, customerHistory: queryProfile.customerHistory, route: routePlan.route, runtime });
+    return collect({ intent: queryProfile.intent, storeId, storeIds: effectiveStoreIds, token, signal, period: resolved.period, periods: resolved.periods, rankBy: queryProfile.ranking?.rankBy, aggregation: queryProfile.aggregation, customerType: queryProfile.filters?.customer_type, customerHistory: queryProfile.customerHistory, route: routePlan.route, runtime });
   } catch (error) {
     return { status: "error", reason: "EVIDENCE_RETRIEVAL_ERROR", error, data: null, evidence: toEvidenceBundle("analytics", "current", { store_id: storeId }, null) };
   }
@@ -208,6 +233,52 @@ function answer(intent, data, profile = {}) {
 
 const baseAnswer = answer;
 function answerWithPrivacy(intent, data, profile = {}) {
+  const metricData = data?.metrics && typeof data.metrics === "object" ? { ...data, ...data.metrics } : (data || {});
+  if (intent === "orders" && profile.operation === "extrema") {
+    return "Hiện API chỉ cung cấp aggregate đơn hàng, chưa có truy vấn an toàn để xác định đơn mới nhất/cũ nhất; không thể suy ra từ tổng số đơn.";
+  }
+  if (intent === "orders" && ["latest", "oldest"].includes(profile.operation)) {
+    return "Hiện API chỉ cung cấp aggregate đơn hàng, chưa có truy vấn an toàn cho mốc mới nhất/cũ nhất; không thể suy ra từ tổng số đơn.";
+  }
+  if (intent === "orders" && Array.isArray(profile.filters?.statuses) && profile.filters.statuses.length > 1) {
+    const counts = metricData.status_counts;
+    if (!counts || typeof counts !== "object") return "Evidence hiện không có phân bố trạng thái đơn hàng nên chưa thể trả số lượng theo trạng thái.";
+    const labels = { pending: "đang chờ xử lý", completed: "đã hoàn tất", cancelled: "đã bị hủy" };
+    const parts = profile.filters.statuses.map((status) => (Number(counts[status] ?? 0)).toLocaleString("vi-VN") + " đơn " + (labels[status] || status));
+    return "Theo phân bố trạng thái, " + parts.join(" và ") + ".";
+  }
+  if (intent === "orders" && profile.filters?.status) {
+    const status = profile.filters.status;
+    if (status === "approval_wait") return "Hệ thống chưa xác định được trạng thái “chờ duyệt”; không thể đồng nhất với “chờ xử lý”.";
+    const counts = metricData.status_counts;
+    if (!counts || typeof counts !== "object") return "Evidence hiện không có phân bố trạng thái đơn hàng nên chưa thể trả số lượng theo trạng thái.";
+    const labels = { pending: "đang chờ xử lý", completed: "đã hoàn tất", cancelled: "đã bị hủy" };
+    const count = Number(counts[status] ?? 0);
+    return Number.isFinite(count) ? "Có " + count.toLocaleString("vi-VN") + " đơn hàng " + (labels[status] || status) + "." : "Evidence trạng thái không hợp lệ; chưa thể trả số lượng.";
+  }
+  if (intent === "customers" && profile.filters?.customer_type) {
+    const type = profile.filters.customer_type;
+    const counts = metricData.customer_type_counts;
+    const scalar = metricData[type + "_customer_count"];
+    if (scalar === undefined && (!counts || counts[type] === undefined)) return "Evidence chưa có aggregate loại khách hàng trong Store được chọn.";
+    const count = Number(scalar ?? counts[type]);
+    const label = type === "vip" ? "VIP" : type === "regular" ? "thường" : type;
+    return "Cửa hàng hiện có " + count.toLocaleString("vi-VN") + " khách hàng " + label + ".";
+  }
+  if (intent === "customers" && profile.metrics?.includes("customer_count")) {
+    const count = metricData.customer_count;
+    if (count === undefined || count === null || !Number.isFinite(Number(count))) return "Evidence ch\u01b0a c\u00f3 aggregate t\u1ed5ng s\u1ed1 kh\u00e1ch h\u00e0ng trong Store \u0111\u01b0\u1ee3c ch\u1ecdn.";
+    return `C\u1eeda h\u00e0ng hi\u1ec7n c\u00f3 ${Number(count).toLocaleString("vi-VN")} kh\u00e1ch h\u00e0ng.`;
+  }
+  if (intent === "revenue_daily" && profile.explicitDate) {
+    const rows = Array.isArray(data) ? data : (Array.isArray(metricData.daily_revenue) ? metricData.daily_revenue : []);
+    const row = rows.find((item) => String(item.date).slice(0, 10) === profile.explicitDate);
+    const d = profile.explicitDate.split("-").reverse().join("/");
+    if (!row) return "Không có evidence doanh thu cho ngày " + d + "; hệ thống không thay bằng ngày khác.";
+    const value = Number(row.total_revenue ?? row.revenue);
+    if (!Number.isFinite(value)) return "Evidence ngày " + d + " không có metric doanh thu hợp lệ.";
+    return "Doanh thu ngày " + d + " là " + value.toLocaleString("vi-VN") + ".";
+  }
   if (intent === "customers" && profile.metrics?.includes("new_customer_count")) return `Trong kỳ dữ liệu đã chọn có ${Number(data?.new_customer_count || 0).toLocaleString("vi-VN")} khách hàng mới (xác định theo đơn hàng đầu tiên).`;
   if (intent === "customers" && profile.privacyMode === "REDACTED_SUMMARY") { const top = Array.isArray(data?.top_customers) ? data.top_customers : []; if (profile.customerHistory) return `Lịch sử mua hàng được cung cấp ở dạng tổng hợp: ${Number(data?.customer_count || data?.total_customers || 0).toLocaleString("vi-VN")} khách hàng, ${Number(data?.total_orders || 0).toLocaleString("vi-VN")} đơn hàng, doanh thu ${Number(data?.total_revenue || 0).toLocaleString("vi-VN")} VNĐ. Không hiển thị bản ghi định danh.`; return `Phân khúc khách hàng giá trị cao được xác định theo tổng chi tiêu và số đơn hoàn tất; số khách hàng trong aggregate: ${top.length}. ${top.length ? "Tỷ trọng được giới hạn ở nhóm dẫn đầu và không gắn định danh." : "Evidence top-customers hiện không có bản ghi phù hợp."}`; }
   if (intent === "customers" && profile.ranking?.rankBy === "order_count") {
@@ -230,4 +301,4 @@ function answerWithPrivacy(intent, data, profile = {}) {
   if (intent === "comparison" && data?.per_store) return `Doanh thu theo cửa hàng: ${data.per_store.map((s,i)=>`hạng ${i+1} Store ${s.store_id} ${Number(s.total_revenue||0).toLocaleString("vi-VN")} VNĐ`).join("; ")}.`;
   return baseAnswer(intent, data, profile);
 }
-module.exports = { collect, collectEvidence, getChainData, combineStoreData, mergeTopProducts, toEvidenceBundle, getEvidence, getSummary, getRevenue, getDailyRevenue, getTopProducts, getOrders, getCustomers, getTopCustomers, getNewCustomers, getStores, getProducts, answer: answerWithPrivacy, buildRuleAnswer: answerWithPrivacy, load: loadMall, getMallEvidence, getEvidenceMall: getMallEvidence, answerFor: mallAnswerFor };
+module.exports = { collect, collectEvidence, resolveDefaultPeriods, getChainData, combineStoreData, mergeTopProducts, toEvidenceBundle, addPeriodScopedClaimMetrics, getEvidence, getSummary, getRevenue, getDailyRevenue, getTopProducts, getOrders, getCustomers, getCustomerTypeCounts, getTopCustomers, getNewCustomers, getStores, getProducts, answer: answerWithPrivacy, buildRuleAnswer: answerWithPrivacy, load: loadMall, getMallEvidence, getEvidenceMall: getMallEvidence, answerFor: mallAnswerFor };
