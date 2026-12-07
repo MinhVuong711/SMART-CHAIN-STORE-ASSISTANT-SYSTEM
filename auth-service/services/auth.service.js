@@ -180,7 +180,7 @@ exports.getStoreOrderCreators = async (storeId, viewer) => {
     return rows;
   }
   const [rows] = await db.query(
-    "SELECT id, username, full_name, role, store_id, employee_code FROM users WHERE role = 'admin' OR (role IN ('manager', 'staff') AND store_id = ?) ORDER BY role, username",
+    "SELECT id, username, full_name, role, store_id, employee_code FROM users WHERE is_deleted = 0 AND (role = 'admin' OR (role IN ('manager', 'staff') AND store_id = ?)) ORDER BY role, username",
     [storeId],
   );
   return rows;
@@ -397,6 +397,16 @@ exports.getMyProfile = async (viewer) => {
     }
   }
   return profilePayload(row, viewer);
+};
+
+exports.getSupportContact = async () => {
+  const [rows] = await db.query(
+    `SELECT email FROM users
+     WHERE role = 'admin' AND is_active = 1 AND is_deleted = 0
+       AND email IS NOT NULL AND TRIM(email) <> ''
+     ORDER BY id ASC LIMIT 1`,
+  );
+  return rows.length ? rows[0].email.trim() : null;
 };
 
 exports.getCurrentUser = async (viewer) => {

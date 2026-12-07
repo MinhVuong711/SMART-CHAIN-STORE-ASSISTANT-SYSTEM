@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node tests/order-stock.test.js && node tests/order-completion.test.js && node tests/order-aggregates.test.js && node tests/order-recent.test.js"
+    "test": "node tests/order-stock.test.js && node tests/order-approval.test.js && node tests/order-approval-aggregate.test.js && node tests/order-completion.test.js && node tests/order-aggregates.test.js && node tests/order-recent.test.js"
   },
   "keywords": [],
   "author": "",

@@ -8,6 +8,7 @@ process.env.JWT_SECRET = process.env.JWT_SECRET || "order-stock-test-secret";
 const inventory = new Map();
 const capacity = new Map();
 const stockCalls = [];
+const insertedStatuses = [];
 let commitCount = 0;
 let rollbackCount = 0;
 let nextOrderId = 500;
@@ -22,8 +23,9 @@ const connection = {
     rollbackCount += 1;
   },
   release() {},
-  async query(sql) {
+  async query(sql, params) {
     if (sql.startsWith("INSERT INTO orders")) {
+      insertedStatuses.push(params[4]);
       nextOrderId += 1;
       return [{ insertId: nextOrderId }, undefined];
     }
@@ -79,9 +81,9 @@ axios.patch = async (url, body) => {
   return { data: { stock_quantity: nextStock } };
 };
 
-async function createOrder(items) {
+async function createOrder(items, user = { id: 4, role: "staff", store_id: 7 }) {
   return orderService.create(
-    { id: 4, role: "staff", store_id: 7 },
+    user,
     { customer_id: 8, items },
     "test-token",
   );
@@ -103,6 +105,7 @@ async function run() {
   assert.deepStrictEqual(stockCalls, [{ productId: 10, delta: -3 }]);
   assert.strictEqual(commitCount, 1);
   assert.strictEqual(rollbackCount, 0);
+  assert.strictEqual(insertedStatuses.at(-1), "pending_approval");
 
   inventory.set(10, 5);
   stockCalls.length = 0;
@@ -164,6 +167,13 @@ async function run() {
   assert.deepStrictEqual(stockCalls, []);
   assert.strictEqual(commitCount, 0);
   assert.strictEqual(rollbackCount, 1);
+
+  inventory.set(10, 5);
+  await createOrder(
+    [{ product_id: 10, store_id: 7, quantity: 1 }],
+    { id: 41, role: "manager", store_id: 7 },
+  );
+  assert.strictEqual(insertedStatuses.at(-1), "pending");
 
   console.log("order stock tests passed");
 }

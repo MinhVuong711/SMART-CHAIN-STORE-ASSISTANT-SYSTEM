@@ -2,6 +2,7 @@ import { getCurrentUser } from "../core/auth.js";
 import { getStores } from "../services/store.service.js";
 import {
   cancelOrder,
+  approveOrder,
   completeOrder,
   createOrder,
   getOrders,
@@ -150,6 +151,7 @@ function layout() {
                 <div class="order-filter-select order-status-filter">
                   <select id="status" class="form-select" aria-label="Trạng thái đơn">
                     <option value="" selected hidden>Trạng thái đơn</option>
+                    <option value="pending_approval">Chờ Duyệt</option>
                     <option value="pending">Chờ xử lý</option>
                     <option value="completed">Hoàn thành</option>
                   </select>
@@ -320,16 +322,20 @@ function render() {
       const orderStatus = String(order.status || "").toLowerCase();
       const statusLabel = orderStatusLabel(order.status);
       const canManageOrders = ["admin", "manager"].includes(user.role);
+      const approvalButton = orderStatus === "pending_approval" && canManageOrders
+        ? `<button class="btn btn-sm btn-approve-order approve-order" data-id="${order.id}">Duyệt đơn</button>`
+        : "";
       const completeButton = orderStatus === "pending" && canManageOrders
         ? `<button class="btn btn-sm btn-primary complete-order" data-id="${order.id}">Hoàn thành</button>`
         : "";
-      const editButtons = orderStatus === "pending" && canManageOrders
+      const canEditPendingOrder = ["pending", "pending_approval"].includes(orderStatus) && canManageOrders;
+      const editButtons = canEditPendingOrder
         ? `<button class="btn btn-sm btn-outline-secondary edit-order" data-id="${order.id}" aria-label="Sửa đơn"><i class="bi bi-pencil"></i></button><button class="btn btn-sm btn-outline-danger cancel-order" data-id="${order.id}" aria-label="Hủy đơn"><i class="bi bi-x-circle"></i></button>`
         : "";
       const customer = customerById.get(String(order.customer_id));
       const customerIsVip = String(customer?.customer_type).toLowerCase() === "vip";
       const customerName = customer?.name || `Khách hàng #${order.customer_id}`;
-      return `<tr><td><strong>#${order.id}</strong></td><td><div class="customer-identity"><div class="customer-identity-copy"><div class="customer-name-row"><strong>${escapeHtml(customerName)}</strong>${customerIsVip ? '<span class="customer-vip-badge">VIP</span>' : ""}</div><div class="small text-muted">CusID: #${order.customer_id}</div></div></div></td><td>${money(order.total_price)}</td><td><span class="status ${orderStatusClass(order.status)}">${escapeHtml(statusLabel)}</span></td><td><span>${escapeHtml(creator?.full_name?.trim() || creator?.username || `Người dùng #${order.created_by}`)}</span><small class="order-creator-role">${creatorRole}</small></td><td><div class="order-actions"><button class="btn btn-sm btn-outline-primary detail" data-id="${order.id}" aria-label="Xem chi tiết"><i class="bi bi-eye"></i> Xem</button>${completeButton}${editButtons}</div></td></tr>`;
+      return `<tr><td><strong>#${order.id}</strong></td><td><div class="customer-identity"><div class="customer-identity-copy"><div class="customer-name-row"><strong>${escapeHtml(customerName)}</strong>${customerIsVip ? '<span class="customer-vip-badge">VIP</span>' : ""}</div><div class="small text-muted">CusID: #${order.customer_id}</div></div></div></td><td>${money(order.total_price)}</td><td><span class="status ${orderStatusClass(order.status)}">${escapeHtml(statusLabel)}</span></td><td><span>${escapeHtml(creator?.full_name?.trim() || creator?.username || `Người dùng #${order.created_by}`)}</span><small class="order-creator-role">${creatorRole}</small></td><td><div class="order-actions"><button class="btn btn-sm btn-outline-primary detail" data-id="${order.id}" aria-label="Xem chi tiết"><i class="bi bi-eye"></i> Xem</button>${approvalButton}${completeButton}${editButtons}</div></td></tr>`;
     }).join("")}</tbody></table></div><div class="d-flex justify-content-between p-3 order-pagination"><small class="text-muted">Hiển thị ${(page - 1) * limit + 1}–${Math.min(page * limit, filtered.length)} trong ${filtered.length} đơn hàng</small><div class="pagination-actions"><button class="btn btn-sm btn-outline-secondary" id="prev" ${page === 1 ? "disabled" : ""}>Trang trước</button><button class="btn btn-sm btn-outline-secondary" id="next" ${page >= total ? "disabled" : ""}>Trang sau</button></div></div>`
     : `<div class="order-empty"><i class="bi bi-receipt fs-1 text-primary"></i><h2 class="h5 mt-3">${hasFilters ? "Không tìm thấy đơn hàng phù hợp" : "Chưa có đơn hàng"}</h2><p class="text-muted">${hasFilters ? "Hãy thử bộ lọc khác." : "Tạo đơn hàng đầu tiên cho cửa hàng."}</p></div>`;
 
@@ -391,12 +397,28 @@ function render() {
   document.querySelectorAll(".complete-order").forEach((button) => {
     button.onclick = () => markOrderComplete(button.dataset.id, button);
   });
+  document.querySelectorAll(".approve-order").forEach((button) => {
+    button.onclick = () => markOrderApproved(button.dataset.id, button);
+  });
   document.querySelectorAll(".edit-order").forEach((button) => {
     button.onclick = () => editOrder(button.dataset.id);
   });
   document.querySelectorAll(".cancel-order").forEach((button) => {
     button.onclick = () => cancelOrderFromList(button.dataset.id, button);
   });
+}
+
+async function markOrderApproved(orderId, button) {
+  if (!window.confirm(`Xác nhận duyệt đơn hàng #${orderId}?`)) return;
+  button.disabled = true;
+  try {
+    const result = await approveOrder(orderId);
+    toast(result.order?.already_approved ? "Đơn hàng đã được duyệt trước đó." : "Đã duyệt đơn hàng.", "success");
+    await load();
+  } catch (error) {
+    toast(error.response?.data?.error || "Không thể duyệt đơn hàng.", "danger");
+    button.disabled = false;
+  }
 }
 
 async function markOrderComplete(orderId, button) {
@@ -415,8 +437,8 @@ async function markOrderComplete(orderId, button) {
 async function editOrder(orderId) {
   try {
     const result = await getOrderDetails(orderId);
-    if (String(result.order?.status).toLowerCase() !== "pending") {
-      toast("Chỉ có thể sửa đơn hàng đang chờ xử lý.", "warning");
+    if (!["pending", "pending_approval"].includes(String(result.order?.status).toLowerCase())) {
+      toast("Chỉ có thể sửa đơn hàng đang chờ duyệt hoặc chờ xử lý.", "warning");
       return;
     }
     showCreateOrderModal(result.order, result.items || []);
@@ -571,7 +593,14 @@ function showCreateOrderModal(existingOrder = null, existingItems = []) {
         await createOrder({ customer_id: customerId, items });
       }
       modal.hide();
-      toast(isEditing ? "Cập nhật đơn hàng thành công." : "Tạo đơn hàng thành công.", "success");
+      toast(
+        isEditing
+          ? "Cập nhật đơn hàng thành công."
+          : user.role === "staff"
+            ? "Tạo đơn hàng thành công. Đơn đang chờ Manager/Admin duyệt."
+            : "Tạo đơn hàng thành công.",
+        "success",
+      );
       await load();
     } catch (requestError) {
       error.textContent = requestError.response?.data?.error

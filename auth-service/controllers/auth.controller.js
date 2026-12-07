@@ -182,6 +182,16 @@ exports.getMyProfile = async (req, res) => {
   }
 };
 
+exports.getSupportContact = async (req, res) => {
+  try {
+    const email = await authService.getSupportContact();
+    return res.json({ email });
+  } catch (err) {
+    console.error("getSupportContact error:", err.message);
+    return res.status(500).json({ error: "Unable to load support contact" });
+  }
+};
+
 exports.getCurrentUser = async (req, res) => {
   try {
     const user = await authService.getCurrentUser(req.user);

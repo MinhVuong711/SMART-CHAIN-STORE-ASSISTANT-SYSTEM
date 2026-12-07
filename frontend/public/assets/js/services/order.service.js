@@ -16,7 +16,7 @@ export const getOrders = (storeId, period = {}, status = "") => {
   if ((from && !validDate(from)) || (to && !validDate(to)) || (from && to && from > to)) {
     throw new Error("Khoảng ngày không hợp lệ");
   }
-  if (status && !["pending", "completed", "cancelled"].includes(status)) {
+  if (status && !["pending_approval", "pending", "completed", "cancelled"].includes(status)) {
     throw new Error("Trạng thái đơn hàng không hợp lệ");
   }
   const params = { store_id: id(storeId) };
@@ -34,5 +34,6 @@ export const getRecentOrders = (storeId, limit = 5) => {
 export const getOrderDetails = (orderId) => api.get(`/orders/${id(orderId)}/details`).then((response) => response.data);
 export const createOrder = (payload) => api.post("/orders", payload).then((response) => response.data);
 export const completeOrder = (orderId) => api.patch(`/orders/${id(orderId)}/complete`).then((response) => response.data);
+export const approveOrder = (orderId) => api.patch(`/orders/${id(orderId)}/approve`).then((response) => response.data);
 export const updateOrder = (orderId, payload) => api.put(`/orders/${id(orderId)}`, payload).then((response) => response.data);
 export const cancelOrder = (orderId) => api.delete(`/orders/${id(orderId)}`).then((response) => response.data);

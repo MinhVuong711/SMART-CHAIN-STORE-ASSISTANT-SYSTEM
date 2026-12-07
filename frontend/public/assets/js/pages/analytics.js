@@ -8,6 +8,7 @@ import { footer } from "../components/footer.js";
 import { reloadWithFeedback } from "../components/reload-feedback.js";
 import { money, integer } from "../core/formatters.js";
 import { onOrderDataChanged } from "../utils/order-data-change.js";
+import { topApprovedEmployees } from "../utils/employee-ranking.js";
 
 const app = document.querySelector("#app");
 const ALL_STORES = "all";
@@ -102,21 +103,21 @@ function aggregateChainResults(branchResults) {
 
   if (metricResults[1].status === "fulfilled") {
     const employees = new Map();
-    let unmatchedCompletions = 0;
+    let unmatchedApprovals = 0;
     for (const result of metricResults[1].value) {
-      unmatchedCompletions += Number(result.unmatched_completions) || 0;
+      unmatchedApprovals += Number(result.unmatched_approvals) || 0;
       for (const employee of result.employees || []) {
         const key = String(employee.employee_id);
-        const current = employees.get(key) || { ...employee, completed_orders: 0 };
-        current.completed_orders += Number(employee.completed_orders) || 0;
+        const current = employees.get(key) || { ...employee, approved_orders: 0 };
+        current.approved_orders += Number(employee.approved_orders) || 0;
         employees.set(key, current);
       }
     }
     metricResults[1] = {
       status: "fulfilled",
       value: {
-        employees: [...employees.values()].sort((a, b) => b.completed_orders - a.completed_orders || a.employee_id - b.employee_id),
-        unmatched_completions: unmatchedCompletions,
+        employees: [...employees.values()].sort((a, b) => b.approved_orders - a.approved_orders || a.employee_id - b.employee_id),
+        unmatched_approvals: unmatchedApprovals,
       },
     };
   }
@@ -255,8 +256,8 @@ function layout() {
   });
 }
 
-function card(label, value, metric) {
-  return `<div class="col-6 col-xl"><div class="analytics-card h-100"><div class="text-muted small">${label}</div><div class="d-flex justify-content-between align-items-end mt-2"><strong class="fs-4">${esc(value)}</strong><button type="button" class="metric-info" data-title="${esc(label)}" data-value="${esc(value)}" data-metric="${metric}" aria-label="Xem chi tiết ${esc(label)}" title="Xem chi tiết"><i class="bi bi-info-circle" aria-hidden="true"></i></button></div></div></div>`;
+function card(label, value, metric, icon) {
+  return `<div class="col-6 col-xl"><div class="analytics-card h-100"><div class="analytics-card-heading"><div class="text-muted small">${label}</div><button type="button" class="metric-info" data-title="${esc(label)}" data-value="${esc(value)}" data-metric="${metric}" aria-label="Xem chi tiết ${esc(label)}" title="Xem chi tiết"><i class="bi ${icon}" aria-hidden="true"></i></button></div><strong class="analytics-card-value">${esc(value)}</strong></div></div>`;
 }
 
 function formatDate(value) {
@@ -372,7 +373,7 @@ function renderMetricDetails(metric, title, displayValue) {
 }
 
 function shell() {
-  return `<div class="row g-3 mb-4" id="summary"></div><div id="branch-comparison" class="mb-4"></div><div class="row g-4 mb-4"><div class="col-lg-6"><section class="card employee-performance-card h-100"><div class="employee-performance-header"><div><h2 class="h5 mb-1">Nhân viên tiêu biểu</h2><p class="text-muted mb-0">Nhân viên có nhiều đơn hoàn thành nhất trong tháng đã chọn.</p></div></div><div id="employee-performance" aria-live="polite"></div></section></div><div class="col-lg-6"><section class="card customer-ranking-card h-100"><div class="customer-ranking-header"><div><h2 class="h5 mb-1">Top 3 khách hàng</h2><p class="text-muted mb-0">Xếp theo tổng giá trị đơn hoàn thành trong tháng đã chọn.</p></div></div><div id="top-customers" aria-live="polite"></div></section></div></div><div class="row g-4"><div class="col-lg-8"><div class="card p-3"><h2 class="h5">Doanh thu theo ngày</h2><div class="analytics-chart" id="revenue-box"><canvas id="revenue-chart"></canvas></div></div></div><div class="col-lg-4"><div class="card p-3"><h2 class="h5">Đơn hàng theo ngày</h2><div class="analytics-chart" id="orders-box"><canvas id="orders-chart"></canvas></div></div></div><div class="col-lg-5"><div class="card p-3"><h2 class="h5">Sản phẩm bán chạy</h2><div class="analytics-chart" id="top-box"><canvas id="top-chart"></canvas></div></div></div><div class="col-lg-7"><div class="card p-3"><h2 class="h5">Chi tiết sản phẩm bán chạy</h2><div id="top-table"></div></div></div></div>`;
+  return `<div class="row g-3 mb-4" id="summary"></div><div id="branch-comparison" class="mb-4"></div><div class="row g-4 mb-4"><div class="col-lg-6"><section class="card employee-performance-card h-100"><div class="employee-performance-header"><div><h2 class="h5 mb-1">Top 3 nhân viên xuất sắc nhất</h2><p class="text-muted mb-0">Xếp theo số đơn hàng được duyệt trong tháng đã chọn.</p></div></div><div id="employee-performance" aria-live="polite"></div></section></div><div class="col-lg-6"><section class="card customer-ranking-card h-100"><div class="customer-ranking-header"><div><h2 class="h5 mb-1">Top 3 khách hàng</h2><p class="text-muted mb-0">Xếp theo tổng giá trị đơn hoàn thành trong tháng đã chọn.</p></div></div><div id="top-customers" aria-live="polite"></div></section></div></div><div class="row g-4"><div class="col-lg-8"><div class="card p-3"><h2 class="h5">Doanh thu theo ngày</h2><div class="analytics-chart" id="revenue-box"><canvas id="revenue-chart"></canvas></div></div></div><div class="col-lg-4"><div class="card p-3"><h2 class="h5">Đơn hàng theo ngày</h2><div class="analytics-chart" id="orders-box"><canvas id="orders-chart"></canvas></div></div></div><div class="col-lg-5"><div class="card p-3"><h2 class="h5">Sản phẩm bán chạy</h2><div class="analytics-chart" id="top-box"><canvas id="top-chart"></canvas></div></div></div><div class="col-lg-7"><div class="card p-3"><h2 class="h5">Chi tiết sản phẩm bán chạy</h2><div id="top-table"></div></div></div></div>`;
 }
 
 function renderBranchComparison(branches) {
@@ -531,14 +532,13 @@ function renderEmployeePerformance(data) {
   const employees = Array.isArray(data.employees) ? data.employees : [];
   if (!employees.length) {
     const periodLabel = selectedPeriodLabel();
-    container.innerHTML = `<div class="employee-performance-empty">Chưa có đơn hoàn thành được ghi nhận cho nhân viên ${periodLabel}.</div>`;
+    container.innerHTML = `<div class="employee-performance-empty">Chưa có đơn hàng được duyệt ghi nhận cho nhân viên ${periodLabel}.</div>`;
   } else {
-    const leadingCount = Number(employees[0].completed_orders) || 0;
-    const leaders = employees.filter((employee) => Number(employee.completed_orders) === leadingCount);
-    container.innerHTML = `<div class="employee-winner-list">${leaders.map((employee) => `<article class="employee-winner"><span class="employee-winner-badge"><i class="bi bi-trophy-fill" aria-hidden="true"></i> Nhân viên dẫn đầu</span><h3>${esc(employee.name || "Chưa xác định")}</h3><code>${esc(employee.employee_code || `#${employee.employee_id}`)}</code><strong class="employee-winner-count">${integer(employee.completed_orders)} đơn hoàn thành</strong><p>Cảm ơn bạn đã nỗ lực mỗi ngày — thành tích xuất sắc, hãy tiếp tục phát huy nhé!</p></article>`).join("")}</div>`;
-  }
-  if (Number(data.unmatched_completions) > 0) {
-    container.insertAdjacentHTML("beforeend", `<p class="employee-performance-note mb-0" role="status">${integer(data.unmatched_completions)} lượt hoàn thành chưa đối chiếu được hồ sơ nhân viên.</p>`);
+    const topEmployees = topApprovedEmployees(employees);
+    container.innerHTML = `<ol class="employee-winner-list">${topEmployees.map((employee, index) => {
+      const medal = ["gold", "silver", "bronze"][index];
+      return `<li class="employee-winner employee-winner-${medal}${index === 0 ? " employee-winner-celebrate" : ""}"><span class="employee-medal employee-medal-${medal}${index === 0 ? " employee-medal-celebrate" : ""}" aria-hidden="true"><i class="bi bi-award-fill"></i></span><h3>${esc(employee.name || "Chưa xác định")}</h3><strong class="employee-winner-count">${integer(employee.approved_orders)} đơn được duyệt</strong></li>`;
+    }).join("")}</ol>`;
   }
 }
 
@@ -601,7 +601,7 @@ async function load() {
   if (toInput) toInput.value = period.to || "";
   const periodDescription = period.from || period.to ? "trong khoảng ngày đã chọn" : "trong toàn bộ thời gian";
   document.querySelector(".employee-performance-header p").textContent =
-    `Nhân viên có nhiều đơn hoàn thành nhất ${periodDescription}.`;
+    `Xếp theo số đơn hàng được duyệt ${periodDescription}.`;
   document.querySelector(".customer-ranking-header p").textContent =
     `Xếp theo tổng giá trị đơn hoàn thành ${periodDescription}.`;
   document.querySelector("#summary").innerHTML = '<div class="col-12"><div class="text-center p-4"><span class="spinner-border text-primary" role="status"><span class="visually-hidden">Đang tải thống kê</span></span></div></div>';
@@ -659,11 +659,11 @@ async function load() {
     });
     renderBranchComparison(branchComparison);
     const summaryItems = [
-      ["Doanh thu", summaryResult.status === "fulfilled" ? money(summary.total_revenue ?? summary.revenue ?? 0) : "Không tải được", "revenue"],
-      ["Đơn hàng", summaryResult.status === "fulfilled" ? integer(summary.total_orders ?? summary.orders ?? 0) : "Không tải được", "orders"],
-      ["Doanh thu hôm nay", summaryResult.status === "fulfilled" ? money(summary.today_revenue ?? 0) : "Không tải được", "today-revenue"],
-      ["Đơn hôm nay", summaryResult.status === "fulfilled" ? integer(summary.today_orders ?? 0) : "Không tải được", "today-orders"],
-      ["Sản phẩm", summaryResult.status === "fulfilled" ? integer(summary.total_products ?? 0) : "Không tải được", "products"],
+      ["Doanh thu", summaryResult.status === "fulfilled" ? money(summary.total_revenue ?? summary.revenue ?? 0) : "Không tải được", "revenue", "bi-cash-coin"],
+      ["Đơn hàng", summaryResult.status === "fulfilled" ? integer(summary.total_orders ?? summary.orders ?? 0) : "Không tải được", "orders", "bi-receipt"],
+      ["Doanh thu hôm nay", summaryResult.status === "fulfilled" ? money(summary.today_revenue ?? 0) : "Không tải được", "today-revenue", "bi-graph-up-arrow"],
+      ["Đơn hôm nay", summaryResult.status === "fulfilled" ? integer(summary.today_orders ?? 0) : "Không tải được", "today-orders", "bi-cart3"],
+      ["Sản phẩm", summaryResult.status === "fulfilled" ? integer(summary.total_products ?? 0) : "Không tải được", "products", "bi-box-seam"],
     ];
     document.querySelector("#summary").innerHTML = summaryItems.map((item) => card(...item)).join("");
     summaryResult.status === "fulfilled"

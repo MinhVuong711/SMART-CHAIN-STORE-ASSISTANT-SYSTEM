@@ -1,5 +1,6 @@
 import api from "../core/api-client.js";
 import { getToken, saveSession, clearSession } from "../core/auth.js";
+import { getLoginSupportEmail } from "../services/auth.service.js";
 
 const root = document.querySelector("#login-app");
 
@@ -7,10 +8,11 @@ root.innerHTML = `<div class="login-page">
   <section class="login-brand" aria-label="Smart Chain Store">
     <div class="login-brand-header">
       <span class="login-brand-mark" aria-hidden="true"><i class="bi bi-shop"></i></span>
+      <span class="login-brand-label">QUẢN LÝ CHUỖI BÁN LẺ</span>
     </div>
     <div class="login-brand-content">
-      <div class="login-eyebrow">QUẢN LÝ CHUỖI BÁN LẺ</div>
-      <h1>Smart Chain Store</h1>
+      <div class="login-eyebrow login-eyebrow-mobile">QUẢN LÝ CHUỖI BÁN LẺ</div>
+      <h1>Smart Chain Store <span class="login-brand-title-suffix">Assistant System</span></h1>
       <p>Hệ thống quản lý chuỗi cửa hàng bán lẻ thông minh tích hợp AI hỗ trợ quyết định.</p>
     </div>
     <div class="login-network" aria-hidden="true">
@@ -51,7 +53,7 @@ root.innerHTML = `<div class="login-page">
     </div>
   </section>
   <section class="login-form-side">
-    <a class="login-help" href="#login-help"><i class="bi bi-question-circle"></i> Trợ giúp</a>
+    <a class="login-help" href="#login-help-dialog" data-login-help aria-haspopup="dialog" aria-controls="login-help-dialog"><i class="bi bi-question-circle"></i> Trợ giúp</a>
     <div class="login-card">
       <div class="login-card-heading">
         <span class="login-card-kicker">SMART CHAIN STORE</span>
@@ -86,7 +88,7 @@ root.innerHTML = `<div class="login-page">
         <div id="form-error" class="login-error" role="alert" aria-live="polite"></div>
         <div class="login-options">
           <label class="login-remember"><input id="remember-me" type="checkbox" checked><span>Ghi nhớ đăng nhập</span></label>
-          <a href="#login-help">Quên mật khẩu?</a>
+          <a href="#login-help-dialog" data-login-help aria-haspopup="dialog" aria-controls="login-help-dialog">Quên mật khẩu?</a>
         </div>
         <button class="btn btn-primary login-submit" id="submit" type="submit">
           <span class="label">Đăng nhập</span>
@@ -96,6 +98,24 @@ root.innerHTML = `<div class="login-page">
       </form>
       <p class="login-account-note" id="login-help" tabindex="-1"><i class="bi bi-shield-check"></i><span>Tài khoản nhân viên được cấp bởi quản trị viên.</span></p>
     </div>
+    <dialog class="login-help-dialog" id="login-help-dialog" aria-labelledby="login-help-title" aria-describedby="login-help-description">
+      <div class="login-help-dialog-heading">
+        <span class="login-help-dialog-icon" aria-hidden="true"><i class="bi bi-question-circle"></i></span>
+        <h2 id="login-help-title">Trợ giúp đăng nhập</h2>
+        <button type="button" class="login-help-dialog-close" data-login-help-close aria-label="Đóng"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+      </div>
+      <div class="login-help-dialog-content">
+        <p id="login-help-description">Để đăng nhập, bạn hãy:</p>
+        <ol>
+          <li>Chọn đúng vai trò của tài khoản: Quản trị viên, Quản lý hoặc Nhân viên.</li>
+          <li>Nhập tên đăng nhập và mật khẩu do quản trị viên cấp.</li>
+        </ol>
+        <p class="login-help-dialog-note"><i class="bi bi-envelope-at" aria-hidden="true"></i><span>Có vấn đề gì? Liên hệ Quản trị viên qua email: <a class="login-support-email" id="login-support-email" aria-live="polite">Đang tải email…</a></span></p>
+      </div>
+      <div class="login-help-dialog-actions">
+        <button type="button" class="btn btn-primary" data-login-help-close>Đã hiểu</button>
+      </div>
+    </dialog>
     <footer class="login-footer">
       <span>© 2026 Smart Chain Store Assistant System</span>
       <span class="login-system-status" id="system-status" aria-live="polite"><i></i><span>Đang kiểm tra hệ thống…</span></span>
@@ -105,6 +125,55 @@ root.innerHTML = `<div class="login-page">
 
 const loginPage = document.querySelector(".login-page");
 const loginCard = document.querySelector(".login-card");
+const loginHelpDialog = document.querySelector("#login-help-dialog");
+const loginSupportEmail = document.querySelector("#login-support-email");
+
+getLoginSupportEmail()
+  .then((email) => {
+    const normalizedEmail = typeof email === "string" ? email.trim() : "";
+    const emailParts = normalizedEmail.split("@");
+    const localPart = emailParts[0] || "";
+    const domain = emailParts[1] || "";
+    const isValidEmail = emailParts.length === 2
+      && /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+$/.test(localPart)
+      && /^(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$/.test(domain);
+    if (!isValidEmail) {
+      loginSupportEmail.textContent = "chưa được cập nhật";
+      loginSupportEmail.classList.add("is-unavailable");
+      loginSupportEmail.setAttribute("aria-label", "Email quản trị viên chưa được cập nhật");
+      return;
+    }
+    loginSupportEmail.href = `mailto:${encodeURIComponent(localPart)}@${domain}`;
+    loginSupportEmail.textContent = normalizedEmail;
+  })
+  .catch((error) => {
+    console.error("Unable to load login support email:", error);
+    loginSupportEmail.textContent = "không tải được email";
+    loginSupportEmail.classList.add("is-unavailable");
+    loginSupportEmail.setAttribute("aria-label", "Không tải được email hỗ trợ");
+  });
+
+document.querySelectorAll("[data-login-help]").forEach((trigger) => {
+  trigger.addEventListener("click", (event) => {
+    event.preventDefault();
+    loginHelpDialog.showModal();
+  });
+});
+
+document.querySelectorAll("[data-login-help-close]").forEach((button) => {
+  button.addEventListener("click", () => loginHelpDialog.close());
+});
+
+loginHelpDialog.addEventListener("click", (event) => {
+  if (event.target === loginHelpDialog) loginHelpDialog.close();
+});
+
+loginHelpDialog.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    loginHelpDialog.close();
+  }
+});
 
 if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
   loginPage.addEventListener("pointermove", (event) => {

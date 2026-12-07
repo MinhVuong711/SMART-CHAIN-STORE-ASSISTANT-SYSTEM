@@ -126,13 +126,13 @@ async function fetchTopCustomers(purchases, token) {
   }));
 }
 
-async function fetchEmployeeCompletions(store_id, period, token) {
-  const res = await axios.get(`${ORDER_SERVICE_URL}/orders/aggregate/employee-completions`, {
+async function fetchEmployeeApprovals(store_id, period, token) {
+  const res = await axios.get(`${ORDER_SERVICE_URL}/orders/aggregate/employee-approvals`, {
     params: { store_id, ...periodDateRange(period) },
     headers: { Authorization: `Bearer ${token}` },
     timeout: 5000,
   });
-  return res.data.completions || [];
+  return res.data.approvals || [];
 }
 
 async function fetchStoreEmployees(store_id, token) {
@@ -143,41 +143,41 @@ async function fetchStoreEmployees(store_id, token) {
   return Array.isArray(res.data) ? res.data : [];
 }
 
-function buildEmployeePerformance(completions, identities) {
+function buildEmployeePerformance(approvals, identities) {
   const identityById = new Map(identities.map((identity) => [String(identity.id), identity]));
-  let unmatchedCompletions = 0;
+  let unmatchedApprovals = 0;
   const employees = [];
 
-  for (const completion of completions) {
-    const employee = identityById.get(String(completion.employee_id));
-    const completedOrders = Number(completion.completed_orders) || 0;
+  for (const approval of approvals) {
+    const employee = identityById.get(String(approval.employee_id));
+    const approvedOrders = Number(approval.approved_orders) || 0;
     if (!employee) {
-      unmatchedCompletions += completedOrders;
+      unmatchedApprovals += approvedOrders;
       continue;
     }
     if (String(employee.role).toLowerCase() !== "staff") continue;
     employees.push({
       employee_id: Number(employee.id),
       employee_code: employee.employee_code || null,
-      name: employee.username,
+      name: employee.full_name?.trim() || employee.username,
       role: employee.role,
-      completed_orders: completedOrders,
+      approved_orders: approvedOrders,
     });
   }
 
-  employees.sort((a, b) => b.completed_orders - a.completed_orders || a.employee_id - b.employee_id);
-  return { employees, unmatched_completions: unmatchedCompletions };
+  employees.sort((a, b) => b.approved_orders - a.approved_orders || a.employee_id - b.employee_id);
+  return { employees, unmatched_approvals: unmatchedApprovals };
 }
 
 exports.getEmployeePerformance = async (storeId, period, token) => {
-  const [completions, identities] = await Promise.all([
-    fetchEmployeeCompletions(storeId, period, token),
+  const [approvals, identities] = await Promise.all([
+    fetchEmployeeApprovals(storeId, period, token),
     fetchStoreEmployees(storeId, token),
   ]);
   return {
     store_id: storeId,
     ...(typeof period === "string" ? { month: period } : periodDateRange(period)),
-    ...buildEmployeePerformance(completions, identities),
+    ...buildEmployeePerformance(approvals, identities),
   };
 };
 

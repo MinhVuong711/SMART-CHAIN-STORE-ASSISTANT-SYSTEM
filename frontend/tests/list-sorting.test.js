@@ -58,11 +58,13 @@ test("order completer display uses the audited role when the viewer cannot resol
 });
 
 test("order statuses display consistent Vietnamese labels and completed color class", () => {
+  assert.equal(orderStatusLabel("pending_approval"), "Chờ Duyệt");
   assert.equal(orderStatusLabel("completed"), "Hoàn thành");
   assert.equal(orderStatusLabel("pending"), "Chờ xử lý");
   assert.equal(orderStatusLabel("cancelled"), "Đã hủy");
   assert.equal(orderStatusLabel("canceled"), "Đã hủy");
   assert.equal(orderStatusClass("completed"), "completed");
+  assert.equal(orderStatusClass("pending_approval"), "status-awaiting-approval");
   assert.equal(orderStatusClass("pending"), "status-pending");
   assert.equal(orderStatusClass("cancelled"), "");
 });

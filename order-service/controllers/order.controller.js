@@ -84,7 +84,7 @@ exports.getAll = async (req, res) => {
     if (!dateRange) return;
 
     const requestedStatus = String(req.query.status || "").toLowerCase();
-    if (requestedStatus && !["pending", "completed", "cancelled", "canceled"].includes(requestedStatus)) {
+    if (requestedStatus && !["pending_approval", "pending", "completed", "cancelled", "canceled"].includes(requestedStatus)) {
       return res.status(400).json({ error: "Invalid status" });
     }
     if (
@@ -272,6 +272,26 @@ exports.completeOrder = async (req, res) => {
   }
 };
 
+exports.approveOrder = async (req, res) => {
+  if (!req.user) return res.status(401).json({ error: "Unauthorized" });
+
+  const orderId = Number(req.params.order_id);
+  if (!Number.isInteger(orderId) || orderId <= 0) {
+    return res.status(400).json({ error: "Invalid order_id" });
+  }
+
+  try {
+    const order = await service.approveOrder(orderId, req.user);
+    return res.json({ order });
+  } catch (err) {
+    const statusCode = Number.isInteger(err.statusCode) ? err.statusCode : 500;
+    if (statusCode === 500) console.error("Failed to approve order:", err);
+    return res.status(statusCode).json({
+      error: err.message || "Failed to approve order",
+    });
+  }
+};
+
 exports.getEmployeeCompletions = async (req, res) => {
   if (!req.user) return res.status(401).json({ error: "Unauthorized" });
 
@@ -303,6 +323,40 @@ exports.getEmployeeCompletions = async (req, res) => {
   } catch (err) {
     console.error("Failed to aggregate employee completions:", err);
     return res.status(500).json({ error: "Failed to aggregate employee completions" });
+  }
+};
+
+exports.getEmployeeApprovals = async (req, res) => {
+  if (!req.user) return res.status(401).json({ error: "Unauthorized" });
+
+  const requestedStoreId = req.query.store_id === undefined && req.user.role !== "admin"
+    ? req.user.store_id
+    : req.query.store_id;
+  const storeId = Number(requestedStoreId);
+  if (!Number.isInteger(storeId) || storeId <= 0) {
+    return res.status(400).json({ error: "Invalid store_id" });
+  }
+  if (req.user.role !== "admin" && Number(req.user.store_id) !== storeId) {
+    return res.status(403).json({ error: "Forbidden" });
+  }
+
+  const month = String(req.query.month || "");
+  const dateRange = getDateRange(req, res);
+  if (!dateRange) return;
+  if (month && (dateRange.from || dateRange.to)) {
+    return res.status(400).json({ error: "Use either month or from/to, not both" });
+  }
+  if (month && !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
+    return res.status(400).json({ error: "month must use YYYY-MM format" });
+  }
+
+  try {
+    const period = month || dateRange;
+    const approvals = await service.getEmployeeApprovals(storeId, period);
+    return res.json({ store_id: storeId, month: month || null, approvals });
+  } catch (err) {
+    console.error("Failed to aggregate employee approvals:", err);
+    return res.status(500).json({ error: "Failed to aggregate employee approvals" });
   }
 };
 

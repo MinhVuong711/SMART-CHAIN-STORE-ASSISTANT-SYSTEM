@@ -212,6 +212,11 @@ a {
   color: #0b756c;
 }
 
+.status-awaiting-approval {
+  background: #f0e9ff;
+  color: #7041a6;
+}
+
 .empty {
   padding: 34px 12px;
   color: var(--muted);

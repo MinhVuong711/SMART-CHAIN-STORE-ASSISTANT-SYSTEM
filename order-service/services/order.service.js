@@ -115,6 +115,7 @@ exports.create = async (user, data, token) => {
   const conn = await db.getConnection();
   const inventoryToken = stockToken(user);
   const reservedStock = [];
+  const initialStatus = user.role === "staff" ? "pending_approval" : "pending";
   let transactionStarted = false;
 
   try {
@@ -124,7 +125,7 @@ exports.create = async (user, data, token) => {
     // INSERT ORDER
     const [orderResult] = await conn.query(
       "INSERT INTO orders (created_by, customer_id, store_id, total_price, status) VALUES (?, ?, ?, ?, ?)",
-      [user.id, customer_id, firstStore, total, "pending"],
+      [user.id, customer_id, firstStore, total, initialStatus],
     );
 
     const order_id = orderResult.insertId;
@@ -182,6 +183,7 @@ exports.create = async (user, data, token) => {
       message: "Order created",
       order_id,
       total,
+      status: initialStatus,
     };
   } catch (err) {
     let rollbackError = null;
@@ -225,6 +227,63 @@ exports.create = async (user, data, token) => {
     throw err;
   } finally {
     conn.release();
+  }
+};
+
+exports.approveOrder = async (orderId, user) => {
+  if (!["admin", "manager"].includes(user.role)) {
+    throw orderError("Only managers and administrators can approve orders", 403);
+  }
+
+  const connection = await db.getConnection();
+  let transactionStarted = false;
+  try {
+    await connection.beginTransaction();
+    transactionStarted = true;
+    const [orders] = await connection.query(
+      "SELECT id, store_id, status, approved_at FROM orders WHERE id = ? AND is_deleted = 0 FOR UPDATE",
+      [orderId],
+    );
+    if (!orders.length) throw orderError("Order not found", 404);
+
+    const order = orders[0];
+    if (user.role !== "admin" && Number(order.store_id) !== Number(user.store_id)) {
+      throw orderError("Forbidden", 403);
+    }
+    if (String(order.status).toLowerCase() === "pending" && order.approved_at) {
+      await connection.commit();
+      transactionStarted = false;
+      return { ...order, already_approved: true };
+    }
+    if (String(order.status).toLowerCase() !== "pending_approval") {
+      throw orderError("Only orders awaiting approval can be approved", 409);
+    }
+
+    const [updateResult] = await connection.query(
+      "UPDATE orders SET status = 'pending', approved_at = NOW() WHERE id = ? AND LOWER(status) = 'pending_approval'",
+      [orderId],
+    );
+    if (updateResult.affectedRows !== 1) {
+      throw orderError("Order is no longer awaiting approval", 409);
+    }
+    const [updatedOrders] = await connection.query(
+      "SELECT id, store_id, status, approved_at FROM orders WHERE id = ?",
+      [orderId],
+    );
+    await connection.query(
+      `INSERT INTO audit_logs
+        (actor_id, actor_role, action, entity_type, entity_id, store_id, metadata)
+       VALUES (?, ?, 'order.approve', 'order', ?, ?, ?)`,
+      [Number(user.id), user.role, String(orderId), Number(order.store_id), JSON.stringify({ status_from: order.status, status_to: "pending" })],
+    );
+    await connection.commit();
+    transactionStarted = false;
+    return updatedOrders[0];
+  } catch (error) {
+    if (transactionStarted) await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
   }
 };
 
@@ -368,7 +427,7 @@ exports.updateOrder = async (orderId, user, data, token) => {
     if (user.role !== "admin" && Number(order.store_id) !== Number(user.store_id)) {
       throw orderError("Forbidden", 403);
     }
-    if (String(order.status).toLowerCase() !== "pending") {
+    if (!["pending", "pending_approval"].includes(String(order.status).toLowerCase())) {
       throw orderError("Only pending orders can be edited", 409);
     }
     storeId = Number(order.store_id);
@@ -458,7 +517,7 @@ exports.cancelOrder = async (orderId, user, token) => {
     if (user.role !== "admin" && storeId !== Number(user.store_id)) {
       throw orderError("Forbidden", 403);
     }
-    if (String(order.status).toLowerCase() !== "pending") {
+    if (!["pending", "pending_approval"].includes(String(order.status).toLowerCase())) {
       throw orderError("Only pending orders can be cancelled", 409);
     }
     const [items] = await connection.query(
@@ -713,6 +772,35 @@ exports.getEmployeeCompletions = async (storeId, period) => {
   return rows.map((row) => ({
     employee_id: Number(row.completed_by),
     completed_orders: Number(row.completed_orders),
+  }));
+};
+
+exports.getEmployeeApprovals = async (storeId, period) => {
+  const conditions = [
+    "store_id = ?",
+    "is_deleted = 0",
+    "status IN ('pending', 'completed')",
+    "created_by IS NOT NULL",
+  ];
+  const params = [storeId];
+  const performanceDate = "COALESCE(approved_at, completed_at, created_at)";
+  if (typeof period === "string" && period) {
+    const monthStart = `${period}-01 00:00:00`;
+    conditions.push(
+      `${performanceDate} >= ?`,
+      `${performanceDate} < DATE_ADD(?, INTERVAL 1 MONTH)`,
+    );
+    params.push(monthStart, monthStart);
+  } else if (period && typeof period === "object") {
+    addDateRangeConditions(conditions, params, performanceDate, period.from, period.to);
+  }
+  const [rows] = await db.query(
+    `SELECT created_by, COUNT(*) AS approved_orders FROM orders WHERE ${conditions.join(" AND ")} GROUP BY created_by ORDER BY approved_orders DESC, created_by ASC`,
+    params,
+  );
+  return rows.map((row) => ({
+    employee_id: Number(row.created_by),
+    approved_orders: Number(row.approved_orders),
   }));
 };
 
