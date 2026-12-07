@@ -24,4 +24,10 @@ const customerHistoryEvidence = { metrics: { customer_history: [{ id: 1 }, { id:
 assert.strictEqual(reanchor({ answer: "customers", claims: [{ type: "numeric", metric: "customer_count", value: 2 }, { type: "numeric", metric: "customer_records_truncated", value: 1 }] }, customerHistoryEvidence).status, "PASS");
 assert.strictEqual(reanchor({ answer: "customers", claims: [{ type: "numeric", metric: "customer_count", value: 2 }, { type: "numeric", metric: "customer_records_truncated", value: 0 }] }, customerHistoryEvidence).status, "FAIL");
 assert.strictEqual(reanchor({ answer: "customers", claims: [{ type: "numeric", metric: "unsupported_metric", value: 2 }] }, customerHistoryEvidence).status, "FAIL");
+const periodComparisonEvidence = { periods: ["2011-10", "2011-11"], metrics: { comparison: { "2011-10": { total_revenue: 100 }, "2011-11": { total_revenue: 120 } }, total_revenue_2011_10: 100, total_revenue_2011_11: 120 } };
+const comparisonRoute = { route: "HYBRID", queryProfile: { intent: "comparison", metrics: ["revenue"] } };
+const periodClaims = { answer: "Revenue increased.", claims: [{ type: "numeric", metric: "total_revenue_2011_10", value: 100 }, { type: "numeric", metric: "total_revenue_2011_11", value: 120 }] };
+assert.strictEqual(require("../services/semantic-reanchoring.service").verifyDraft({ draftResponse: periodClaims, evidenceBundle: periodComparisonEvidence, routePlan: comparisonRoute }).status, "PASS");
+assert.strictEqual(require("../services/semantic-reanchoring.service").verifyDraft({ draftResponse: { answer: "Revenue was 120.", claims: [{ type: "numeric", metric: "total_revenue_2011_11", value: 120 }] }, evidenceBundle: periodComparisonEvidence, routePlan: comparisonRoute }).fallbackReason, "REQUIRED_METRIC_COVERAGE");
+assert.strictEqual(require("../services/semantic-reanchoring.service").verifyDraft({ draftResponse: { answer: "Revenue was 999.", claims: [{ type: "numeric", metric: "total_revenue_2011_10", value: 999 }, { type: "numeric", metric: "total_revenue_2011_11", value: 120 }] }, evidenceBundle: periodComparisonEvidence, routePlan: comparisonRoute }).status, "FAIL");
 console.log("reanchoring tests passed");

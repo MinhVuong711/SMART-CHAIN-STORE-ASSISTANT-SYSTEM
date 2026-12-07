@@ -1,6 +1,7 @@
 ﻿#!/usr/bin/env python3
 """Local Qwen+LoRA inference service for Module 5 (no cloud/API calls)."""
 import json, os, re, sys, time, threading
+from decimal import Decimal, InvalidOperation
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(__file__))
 from prompt_contract import build_messages
@@ -14,11 +15,6 @@ MODEL_IS_LOCAL=os.path.isdir(MODEL_NAME)
 ADAPTER_PATH=os.getenv("ADAPTER_PATH",os.path.join(os.path.dirname(__file__),"artifacts","qwen25-retail-adapter"))
 PORT=int(os.getenv("LOCAL_ADAPTER_PORT","8011")); MAX_NEW_TOKENS=int(os.getenv("LOCAL_ADAPTER_MAX_NEW_TOKENS","160")); MAX_GENERATE_SECONDS=float(os.getenv("LOCAL_ADAPTER_MAX_GENERATE_SECONDS","30")); GENERATE_LOCK=threading.Lock()
 MODEL=None; TOKENIZER=None; LOAD_ERROR=None
-def _redacted_debug(text):
-    value=str(text).replace("\n"," ")
-    value=re.sub(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}","[EMAIL]",value)
-    value=re.sub(r"(?:\+?84|0)(?:3|5|7|8|9)\d{8,9}","[PHONE]",value)
-    return value[:2000]
 def parse_json(text):
     """Extract the first valid JSON object using a string-aware brace scan."""
     source=str(text or "").strip()
@@ -65,14 +61,37 @@ def load_model():
             kwargs["local_files_only"] = True
         base=AutoModelForCausalLM.from_pretrained(MODEL_NAME,**kwargs); MODEL=PeftModel.from_pretrained(base,ADAPTER_PATH,local_files_only=MODEL_IS_LOCAL); MODEL.eval()
     except Exception as exc: LOAD_ERROR=f"{type(exc).__name__}: {exc}"
+class ClaimContractRejection(RuntimeError):
+    def __init__(self, category, metric=None, claim_count=0):
+        super().__init__("CLAIM_CONTRACT_REJECTION")
+        self.category = category
+        self.metric = metric if isinstance(metric, str) and re.fullmatch(r"[a-z][a-z0-9_]*", metric) else "unknown"
+        self.claim_count = claim_count
+
+def contract_value_matches(value, expected):
+    if isinstance(expected, bool):
+        return value is expected
+    if isinstance(expected, (int, float)):
+        try:
+            return Decimal(str(value)) == Decimal(str(expected))
+        except (InvalidOperation, ValueError):
+            return False
+    return str(value) == str(expected)
+
 def sanitize(draft, safe, contract):
     draft=draft.get("draftResponse") if isinstance(draft,dict) and isinstance(draft.get("draftResponse"),dict) else draft
     draft=draft if isinstance(draft,dict) else {}; allowed=set((contract or {}).get("claimableMetrics") or []); supported=(safe or {}).get("metrics",{}) or {}; claims=[]
-    for claim in draft.get("claims") or []:
-        if not isinstance(claim,dict): raise RuntimeError("CLAIM_CONTRACT_REJECTION")
-        if allowed and claim.get("metric") not in allowed: raise RuntimeError("CLAIM_CONTRACT_REJECTION")
+    draft_claims=draft.get("claims") or []
+    for claim in draft_claims:
+        if not isinstance(claim,dict): raise ClaimContractRejection("invalid_schema", claim_count=len(draft_claims))
         metric=claim.get("metric"); value=claim.get("value")
-        if metric in supported and str(value) != str(supported[metric]): raise RuntimeError("CLAIM_CONTRACT_REJECTION")
+        if not isinstance(metric, str) or metric not in allowed or metric not in supported: raise ClaimContractRejection("metric_not_allowed", metric, len(draft_claims))
+        period=claim.get("period")
+        metric_period=re.search(r"_(\d{4})_(\d{2})$", metric)
+        if period is not None and metric_period:
+            normalized_period=str(period)[:7].replace("-", "_")
+            if normalized_period != f"{metric_period.group(1)}_{metric_period.group(2)}": raise ClaimContractRejection("period_mismatch", metric, len(draft_claims))
+        if metric in supported and not contract_value_matches(value, supported[metric]): raise ClaimContractRejection("value_mismatch", metric, len(draft_claims))
         claims.append({k:claim[k] for k in ("type","metric","value") if k in claim})
     answer=str(draft.get("answer", ""))
     if not answer.strip(): raise RuntimeError("UNSUPPORTED_OR_EMPTY_DRAFT_RESPONSE")
@@ -91,12 +110,12 @@ def generate(body):
     raw, generated_tokens=infer(messages)
     try: parsed=parse_json(raw)
     except ValueError:
-        print(json.dumps({"event":"invalid_model_json","length":len(raw),"preview":_redacted_debug(raw)},ensure_ascii=False),flush=True)
+        print(json.dumps({"event":"invalid_model_json","length":len(raw)},ensure_ascii=False),flush=True)
         retry_messages=messages[:-1]+[{"role":"user","content":messages[-1]["content"]+"\nReturn exactly one valid JSON object and nothing else. Do not use markdown fences or prose."}]
         retry_raw, generated_tokens=infer(retry_messages)
         try: parsed=parse_json(retry_raw)
         except ValueError:
-            print(json.dumps({"event":"invalid_model_json_retry","length":len(retry_raw),"preview":_redacted_debug(retry_raw)},ensure_ascii=False),flush=True)
+            print(json.dumps({"event":"invalid_model_json_retry","length":len(retry_raw)},ensure_ascii=False),flush=True)
             raise RuntimeError("INVALID_MODEL_JSON")
     elapsed=round((time.time()-started)*1000,2)
     if elapsed > MAX_GENERATE_SECONDS*1000: raise RuntimeError("LOCAL_GENERATION_TIMEOUT")
@@ -117,7 +136,9 @@ class Handler(BaseHTTPRequestHandler):
             text=str(exc)
             known={"LOCAL_GENERATION_TIMEOUT","INVALID_MODEL_JSON","UNSUPPORTED_OR_EMPTY_DRAFT_RESPONSE","CLAIM_CONTRACT_REJECTION","INTERNAL_INFERENCE_ERROR"}
             code=next((x for x in known if x in text),"INTERNAL_INFERENCE_ERROR")
-            print(json.dumps({"event":"generation","outcome":code,"elapsedMs":None}),flush=True)
+            event={"event":"generation","outcome":code,"elapsedMs":None}
+            if isinstance(exc, ClaimContractRejection): event.update({"reasonCategory":exc.category,"claimCount":exc.claim_count,"metric":exc.metric})
+            print(json.dumps(event,ensure_ascii=False),flush=True)
             self._json(503,{"error":code,"message":str(exc)})
     def log_message(self,*args): return
 if __name__=="__main__":

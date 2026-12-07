@@ -1,96 +1,39 @@
-# SMART CHAIN Store Assistant System
+# Smart Chain Store Assistant
 
-Local demo for the Rule/Hybrid/LLM-assisted retail assistant pipeline.
+Ứng dụng demo quản lý chuỗi cửa hàng với AI phân tích bán lẻ có grounding. AI chỉ trả số liệu dựa trên Evidence và ClaimContract; nhánh RULE không gọi model. Hệ thống local gồm các service Node, MySQL và một local Qwen adapter tùy chọn.
 
-## Requirements
+## Chạy local
 
-- Node.js 18+
-- MySQL 8+
-- Ollama with `qwen2.5:3b-instruct`
-- PowerShell on Windows (the commands below use PowerShell syntax)
+Xem [docs/RUN_LOCAL.md](docs/RUN_LOCAL.md) để cài dependencies, cấu hình môi trường, chuẩn bị Qwen V3, chạy runtime Windows và kiểm tra các endpoint.
 
-## Environment
+Database và dữ liệu nghiệp vụ được cung cấp riêng. Không dùng database dump/secret từ máy phát triển. Các file `.env` không được commit.
 
-Each service has a `.env.example`. Copy it to `.env` and fill in local database values without committing the resulting files:
+Người đang có clone cần sao lưu `auth-service/.env`, `order-service/.env` và `product-service/.env` trước khi pull commit bỏ theo dõi các file này. Git có thể xóa bản tracked sạch hoặc chặn pull nếu có thay đổi local. Xem quy trình khôi phục cấu hình tại mục 3 của hướng dẫn chạy local.
 
-```powershell
-Get-ChildItem -Recurse -Filter .env.example | ForEach-Object {
-  Copy-Item $_.FullName ($_.FullName -replace '\\.env\.example$','.env') -Force
-}
-```
+## AI capability và mức kiểm chứng
 
-Never commit `.env`, credentials, API keys, database dumps, `node_modules`, or runtime logs.
-Set the same `JWT_SECRET` in `auth-service/.env` and `gateway-service/.env`; the Gateway validates the tokens issued by Auth.
+Xem [docs/AI_COVERAGE_STATUS.md](docs/AI_COVERAGE_STATUS.md) cùng [catalog capability](docs/AI_BUSINESS_CAPABILITY_CATALOG.md) và [test plan](docs/AI_BUSINESS_CAPABILITY_TEST_PLAN.md). Coverage status phân biệt HTTP runtime, fixture, source-only, partial và blocker. Fixture PASS, HTTP 200, health 200 hoặc deterministic fallback không đồng nghĩa model draft đã PASS.
 
-## Database setup
+## Adapter/model
 
-Create the MySQL databases named by the service `.env.example` files (including `auth_db` and `store_db`), then load the sanitized demo schema/seed files in `database/demo/`. The current demo uses the existing service startup/bootstrap logic for the default admin; no production database dump or credentials are part of this repository.
+Runtime local dùng base model `Qwen/Qwen2.5-3B-Instruct` và LoRA adapter `qwen25-retail-unified-v3`. Đây là hai artifact riêng cần được lấy từ nguồn chính thức/nội bộ và đặt theo hướng dẫn trong `docs/RUN_LOCAL.md`; binary không được lưu trong Git thường. Có GGUF Q5_K_M ở máy phát triển, nhưng không dùng làm runtime production mặc định.
 
-For an existing database, apply the relevant scripts in `database/migrations/` to their corresponding service databases before starting the updated services. This includes `add_product_categories.sql` for product categorization, `add_employee_profiles.sql` for employee management, `add_order_analytics_indexes.sql` for order-summary performance, and `fix_customer_id_auto_increment.sql` for customer ID generation. Configure `EMPLOYEE_PII_ENCRYPTION_KEY` with a persistent, randomly generated 32-byte key encoded as 64 hexadecimal characters. The Auth Service loads this from its process environment or the ignored `auth-service/.env.local` file. Back up this key securely: encrypted national IDs cannot be recovered if it is lost. Never commit the key or share it.
-
-## Install
-
-```powershell
-npm install --prefix ai-service
-npm install --prefix auth-service
-npm install --prefix gateway-service
-npm install --prefix product-service
-npm install --prefix order-service
-npm install --prefix customer-service
-npm install --prefix analytics-service
-npm install --prefix store-service
-```
-
-## Ollama
-
-```powershell
-ollama pull qwen2.5:3b-instruct
-ollama serve
-```
-
-## Start order
-
-Run each command in its own PowerShell window:
-
-```powershell
-node auth-service/index.js       # 3001
-node product-service/index.js    # 3002
-node order-service/index.js      # 3003
-node customer-service/index.js   # 3004
-node store-service/index.js      # 3005
-node analytics-service/index.js  # 3006
-node ai-service/index.js         # 3007
-node gateway-service/index.js    # 3000
-node frontend/server.js          # 8080
-```
-
-Redis is an optional cache for the Store service when graceful fallback is enabled; the local demo does not require Docker or a Redis container.
-
-## Demo
-
-- Login: <http://localhost:8080/login>
-- Assistant: <http://localhost:8080/ai>
-- Gateway AI endpoint: `POST http://localhost:3000/ai/ask`
-
-The frontend sends `{ question, store_id }` with the authenticated Bearer token and receives `{ answer }`.
-
-Safe demo questions:
-
-1. `Doanh thu cửa hàng hiện tại là bao nhiêu?` — expected RULE.
-2. `Doanh thu tuần này so với tuần trước thay đổi thế nào?` — expected HYBRID; deterministic fallback is valid if verification fails.
-3. `Top 5 sản phẩm bán chạy nhất là gì?` — expected RULE.
-
-Admins can manage product categories from the Products page. Chain-wide Analytics includes a branch revenue comparison and refreshes automatically every 60 seconds while the page is visible.
-
-## Tests
+## Kiểm tra
 
 ```powershell
 npm.cmd test --prefix ai-service
-node experiment/run-experiment.test.js
+npm.cmd test --prefix customer-service
+Set-Location .\ai-service
+python -m unittest tests/local_adapter_contract_test.py -v
+Set-Location ..
 ```
 
-Additional experiment tests cover routing, masking, re-anchoring, privacy, groundedness, Mall Customer, multi-store, and evaluation coverage. Final benchmark artifacts are under `experiment/results/` and are not regenerated by the setup instructions.
+HTTP runner cần runtime local đã đăng nhập và API dữ liệu khả dụng. Chúng có thể ghi artifact kết quả; kiểm tra file trước khi chia sẻ.
 
-## Chạy local đầy đủ
+```powershell
+node ai-service/tests/retailqa-http-runner.js
+node ai-service/tests/retailqa-paraphrase-http-runner.js
+node ai-service/tests/privacy-redteam-http-runner.js
+```
 
-Xem [docs/RUN_LOCAL.md](docs/RUN_LOCAL.md) để cài dependencies, cấu hình `.env` an toàn, chạy local Qwen adapter V3 trên cổng 8012, khởi động detached runtime và chạy các benchmark HTTP.
+Không dùng các kết quả benchmark cũ làm bằng chứng cho source mới nếu chưa chạy lại.

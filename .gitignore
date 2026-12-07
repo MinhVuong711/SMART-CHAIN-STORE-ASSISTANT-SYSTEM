@@ -142,6 +142,18 @@ vite.config.ts.timestamp-*
 # Local LoRA adapter artifacts (never commit or bundle)
 ai-service/training/artifacts/
 training/artifacts/
+
+# Local exports, Kaggle staging and generated evaluation outputs
+/kaggle-staging/
+/ai-service/kaggle/output/
+/ai-service/training/output/
+/results/
+/experiment/experiment/results/
+/experiment/results/privacy-redteam-http-results.*
+/experiment/results/retailqa-paraphrase-holdout-results.json
+/experiment/results/retailqa-paraphrase-holdout-summary.md
+/experiment/results/mall-final-evidence/
+/experiment/datasets/online_retail_II_*.csv
 .venv-inference/
 ai-service/.venv-inference/
 
