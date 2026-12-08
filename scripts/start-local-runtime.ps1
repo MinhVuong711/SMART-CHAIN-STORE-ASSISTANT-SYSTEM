@@ -55,7 +55,16 @@ foreach ($d in $defs) {
   if ($d.name -eq 'ai') {
     # Pin the local-only provider and every backend URL consumed directly by
     # Evidence Orchestration. These values belong to the AI child process.
-    $env:LLM_PROVIDER = 'LOCAL_QWEN_ADAPTER'
+    # The Python adapter on 8012 is optional. When it is not running, use the
+    # same fine-tuned model served by Ollama. Both stay on this machine.
+    if (Get-NetTCPConnection -LocalPort 8012 -State Listen -ErrorAction SilentlyContinue) {
+      $env:LLM_PROVIDER = 'LOCAL_QWEN_ADAPTER'
+    } else {
+      $env:LLM_PROVIDER = 'local'
+      $env:LOCAL_LLM_BASE_URL = 'http://127.0.0.1:11434'
+      $env:LOCAL_LLM_MODEL = 'qwen25-retail-local'
+      $env:LOCAL_LLM_TIMEOUT_MS = '120000'
+    }
     $env:ORDER_SERVICE_URL = 'http://127.0.0.1:3003'
     $env:CUSTOMER_SERVICE_URL = 'http://127.0.0.1:3004'
     $env:PRODUCT_SERVICE_URL = 'http://127.0.0.1:3002'

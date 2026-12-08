@@ -35,4 +35,8 @@ function mask(evidenceBundle, sensitivity = {}) {
   return result.safeEvidence;
 }
 
-module.exports = { prepare, protect, mask, CLAIM_TYPES, TREND_DIRECTIONS, TREND_INSTRUCTION, SUPPORTING_METRIC_PARENTS, normalizeClaim, normalizeStructured, schemaFor };
+function protectInsight(insight = {}) {
+  return { facts: (insight.facts || []).filter((fact) => !/\d/.test(fact)) };
+}
+
+module.exports = { protectInsight, prepare, protect, mask, CLAIM_TYPES, TREND_DIRECTIONS, TREND_INSTRUCTION, SUPPORTING_METRIC_PARENTS, normalizeClaim, normalizeStructured, schemaFor };

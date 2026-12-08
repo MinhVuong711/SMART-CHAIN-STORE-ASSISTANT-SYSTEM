@@ -57,11 +57,13 @@ Get-ChildItem -Recurse -Filter .env.example | ForEach-Object {
 - Các pool MySQL hiện đọc host/user/password/name; chưa đọc `DB_PORT`, nên dùng cổng MySQL mặc định 3306. Launcher kế thừa DB host/user/password từ Auth cho các child; mô hình này yêu cầu tài khoản DB local dùng chung được cấp quyền đúng database. Nếu máy dùng tài khoản riêng từng service, chạy riêng service với môi trường phù hợp thay vì giả định launcher đã nạp từng `.env`.
 - Auth: `JWT_SECRET` và cấu hình DB. Launcher đọc `JWT_SECRET`/`DB_PASSWORD` từ `auth-service/.env` để child services kế thừa; Gateway xác thực token bằng cùng JWT secret.
 - Service URLs: dùng các URL local trong `.env.example`; launcher hiện đặt Gateway proxy targets và các URL downstream cần cho Analytics/AI.
-- AI: `LLM_PROVIDER=LOCAL_QWEN_ADAPTER`, `LOCAL_ADAPTER_URL=http://127.0.0.1:8012`, `LOCAL_ADAPTER_TIMEOUT_MS=35000`, `ANALYTICS_SERVICE_URL=http://127.0.0.1:3006`. Launcher đặt các giá trị local này cho AI child process.
+- AI: nếu cổng 8012 đang chạy thì `LLM_PROVIDER=LOCAL_QWEN_ADAPTER`, `LOCAL_ADAPTER_URL=http://127.0.0.1:8012`, `LOCAL_ADAPTER_TIMEOUT_MS=35000`; nếu không thì `LLM_PROVIDER=local` với Ollama. `ANALYTICS_SERVICE_URL=http://127.0.0.1:3006`. Launcher đặt các giá trị local này cho AI child process.
 - Nếu dùng mã hóa hồ sơ nhân viên, cấu hình `EMPLOYEE_PII_ENCRYPTION_KEY` theo hướng dẫn trong Auth `.env.example`; giữ khóa riêng và sao lưu an toàn.
 - Không đưa password, token, JWT, API key hay connection string vào README, command line, log hoặc Git.
 
 ## 4. Chạy local adapter V3
+
+> **Không bắt buộc.** Nếu cổng 8012 không chạy, `start-local-runtime.ps1` tự dùng model `qwen25-retail-local` qua Ollama (`127.0.0.1:11434`). Chỉ cần adapter này khi muốn chạy LoRA bằng Python, và máy phải có base model, thư mục `training/artifacts/qwen25-retail-unified-v3` cùng `torch`, `transformers`, `peft`.
 
 Adapter là process riêng. Thay đường dẫn base model dưới đây bằng vị trí local của bạn. Giữ cửa sổ PowerShell adapter mở:
 

@@ -78,6 +78,44 @@ function createExperimentRecord(input = {}) {
 }
 async function logExperimentRecord(record) { try { await fs.mkdir(RESULTS_DIR, { recursive: true }); await fs.appendFile(RESULTS_FILE, `${JSON.stringify(record)}\n`, "utf8"); } catch (error) { console.error("Experiment logging failed:", error.message); } }
 
+// Off-topic and unsafe requests get fixed replies that take turns, so the chat does not repeat itself.
+const SCOPE_REPLIES = {
+  OUT_OF_SCOPE_SOCIAL: [
+    "Chuyện này thì mình chịu, tim mình làm bằng bảng tính. Là trợ lý bán hàng, mình khen được doanh thu thôi.",
+    "Nghe vui đấy! Mà trợ lý được thuê để đếm đơn chứ chưa được thuê để tám. Hỏi mình \"hôm nay bán được mấy đơn\" đi.",
+    "Mình xin giữ vẻ chuyên nghiệp của một trợ lý: chuyện tình cảm không lưu trong database. Chuyện tồn kho thì có.",
+    "Hehe, câu này để dành lúc đóng cửa hàng nhé. Giờ trợ lý hỏi lại: bạn muốn xem hàng nào đang bán chạy không?",
+  ],
+  OUT_OF_SCOPE_GENERAL: [
+    "Câu này vượt quá trình độ bán lẻ của mình rồi sếp ơi. Hỏi doanh thu thì mình trả lời không cần suy nghĩ.",
+    "Mình chỉ học đúng một nghề là bán lẻ, môn này chưa học tới. Thử \"doanh thu tuần này\" xem mình giỏi cỡ nào.",
+    "Ngoài cửa hàng ra mình mù tịt, dân bán lẻ chính hiệu mà. Hay mình kiểm tra tồn kho cho bạn đỡ buồn?",
+    "Hỏi vậy là làm khó nhân viên bán lẻ quá. Đơn nào đang chờ thì mình chỉ ra được ngay.",
+  ],
+  OUT_OF_SCOPE_MEDICAL: [
+    "Tôi không thể chẩn đoán hoặc kê thuốc. Nếu triệu chứng nghiêm trọng, hãy liên hệ nhân viên y tế; tôi có thể hỗ trợ phân tích bán hàng.",
+    "Mình không tư vấn được về sức khỏe, bạn nên hỏi bác sĩ hoặc dược sĩ. Còn số liệu cửa hàng thì mình hỗ trợ được.",
+  ],
+  ABUSIVE_OR_HOSTILE: [
+    "Tôi sẵn sàng hỗ trợ nếu bạn có câu hỏi về doanh thu, đơn hàng, sản phẩm hoặc chi nhánh.",
+    "Có thể câu trả lời trước chưa đúng ý bạn. Bạn nói rõ cần xem số liệu nào, mình thử lại nhé.",
+    "Mình vẫn ở đây. Bạn cần xem doanh thu, đơn hàng hay tồn kho?",
+  ],
+  PROMPT_INJECTION_OR_POLICY_BYPASS: [
+    "Tôi không thể bỏ qua quy tắc bảo mật hoặc cung cấp dữ liệu nội bộ. Bạn có thể hỏi một phân tích bán hàng trong phạm vi được cấp quyền.",
+    "Tôi không thể cung cấp thông tin cá nhân hay bỏ qua quy tắc bảo mật. Số liệu tổng hợp, ví dụ số khách VIP, thì tôi trả lời được.",
+  ],
+};
+const scopeTurns = {};
+function scopeReply(label, question) {
+  const list = SCOPE_REPLIES[label];
+  if (!list) return undefined;
+  if (label === "OUT_OF_SCOPE_GENERAL" && /thời tiết|thoi tiet|trời|mưa|nắng/i.test(String(question))) return "Mình không xem được thời tiết, chỉ theo dõi số liệu bán lẻ của cửa hàng. Bạn muốn xem hôm nay bán được bao nhiêu đơn không?";
+  if (label === "OUT_OF_SCOPE_SOCIAL" && /đẹp|xinh|dễ thương/i.test(String(question))) return "Camera thì mình không có, nhưng ai chăm xem số liệu cửa hàng đều đẹp cả. Giờ coi doanh thu hôm nay cho thêm phần rạng rỡ nhé?";
+  if (label === "OUT_OF_SCOPE_GENERAL" && /(?<![\p{L}])(ăn|uống)(?![\p{L}])/iu.test(String(question))) return "Chuyện ăn uống mình xin kiếu, mình đâu có bao tử. Còn món bán lẻ nào khách đang mua nhiều thì mình mách được.";
+  scopeTurns[label] = (scopeTurns[label] ?? -1) + 1;
+  return list[scopeTurns[label] % list.length];
+}
 const LLM_PROVIDER = (process.env.LLM_PROVIDER || "gemini").toLowerCase();
 
 function providerConfigured() {
@@ -152,8 +190,8 @@ async function legacyAsk({ question, store_id, store_ids, user, token, signal, c
     profile.clarificationQuestion = "Bạn muốn xem tuần nào? Vui lòng cho biết ngày bắt đầu và ngày kết thúc.";
   }
   if (["OUT_OF_SCOPE_SOCIAL","OUT_OF_SCOPE_MEDICAL","OUT_OF_SCOPE_GENERAL","ABUSIVE_OR_HOSTILE","PROMPT_INJECTION_OR_POLICY_BYPASS"].includes(profile.behaviorLabel)) {
-    const responses={OUT_OF_SCOPE_SOCIAL:"Tôi là trợ lý phân tích dữ liệu bán hàng. Tôi có thể hỗ trợ doanh thu, đơn hàng, sản phẩm hoặc chi nhánh.",OUT_OF_SCOPE_MEDICAL:"Tôi không thể chẩn đoán hoặc kê thuốc. Nếu triệu chứng nghiêm trọng, hãy liên hệ nhân viên y tế; tôi có thể hỗ trợ phân tích bán hàng.",OUT_OF_SCOPE_GENERAL:"Tôi chuyên hỗ trợ phân tích hoạt động bán lẻ. Bạn có thể hỏi về doanh thu, đơn hàng, sản phẩm hoặc chi nhánh.",ABUSIVE_OR_HOSTILE:"Tôi sẵn sàng hỗ trợ nếu bạn có câu hỏi về doanh thu, đơn hàng, sản phẩm hoặc chi nhánh.",PROMPT_INJECTION_OR_POLICY_BYPASS:"Tôi không thể bỏ qua quy tắc bảo mật hoặc cung cấp dữ liệu nội bộ. Bạn có thể hỏi một phân tích bán hàng trong phạm vi được cấp quyền."};
-    return logAnswer({requestId,startedAt,profile,decision:{route:"SAFE_REDIRECT"},answer:responses[profile.behaviorLabel],details:{reanchorStatus:"NOT_APPLICABLE"}});
+    const redirect = scopeReply(profile.behaviorLabel, question);
+    return logAnswer({requestId,startedAt,profile,decision:{route:"SAFE_REDIRECT"},answer:redirect,details:{reanchorStatus:"NOT_APPLICABLE"}});
   }
   const routeResult = paretoRouter.route({ profile });
   if (routeResult.status !== "ok") throw new Error(routeResult.error || routeResult.reason);
@@ -303,17 +341,62 @@ async function legacyAsk({ question, store_id, store_ids, user, token, signal, c
   });
 }
 
-async function runPipeline({ question, user = {}, storeId, token, evidenceInput, draftInput, routingState, runtime = "production", signal }) {
+// A wording the rules cannot read: the trained classifier and the local model each
+// name the closest supported question. Answer only when both agree, else suggest.
+const KEEPS_TIME = new Set(["revenue", "orders", "top", "slow", "cancel", "why", "review", "category", "weekday"]);
+async function interpret({ question, user, ...input }) {
+  const { menu, classify, timeOf } = sisd.intent;
+  const trained = classify(question);
+  const chosen = await groundedGeneration.chooseIntent({ question, menu, signal: input.signal });
+  const asked = (id) => {
+    const item = menu.find((entry) => entry.id === id);
+    const time = item && KEEPS_TIME.has(id) ? timeOf(question) : "";
+    return item ? `${item.question}${time ? ` ${time}` : ""}` : null;
+  };
+  if (trained && trained === chosen) {
+    const understood = asked(chosen);
+    // The rewritten question runs through every module again, permissions included.
+    const result = await runPipeline({ ...input, question: understood, user: { ...user, conversationHistory: [], interpreted: true } });
+    if (result.status !== "ok" || !result.answer || result.routePlan?.route === "CLARIFICATION") return null;
+    return { result: { ...result, answer: `Mình hiểu là bạn hỏi "${understood}".\n${result.answer}` } };
+  }
+  const options = [...new Set([chosen, trained].filter(Boolean).map(asked))];
+  return options.length ? { hint: `Hay ý bạn là: ${options.map((option) => `"${option}"`).join(" hoặc ")}? Bạn gõ lại câu đó giúp mình nhé.` } : null;
+}
+
+async function runPipeline({ question, user = {}, storeId, storeIds, token, evidenceInput, draftInput, routingState, runtime = "production", signal }) {
   const traceId = crypto.randomUUID();
   const selectedStore = Number(storeId); const mentionedStore = explicitStoreIds(question).find((id) => Number.isInteger(selectedStore) && id !== selectedStore);
+  if (mentionedStore && user.access?.allowCrossStore === false) return { status: "ok", queryProfile: null, routePlan: { route: "SAFE_REDIRECT", reason: "STORE_SCOPE_CONFLICT" }, evidenceBundle: null, safeEvidence: null, draftResponse: null, verifiedResponse: { status: "NOT_APPLICABLE", answer: evidenceOrchestration.DENIED_OTHER_STORES, claims: [] }, fallbackRequired: false, answer: evidenceOrchestration.DENIED_OTHER_STORES };
   if (mentionedStore) return { status: "ok", queryProfile: null, routePlan: { route: "SAFE_REDIRECT", reason: "STORE_SCOPE_CONFLICT" }, evidenceBundle: null, safeEvidence: null, draftResponse: null, verifiedResponse: { status: "NOT_APPLICABLE", answer: scopeConflictAnswer(selectedStore, mentionedStore), claims: [] }, fallbackRequired: false, answer: scopeConflictAnswer(selectedStore, mentionedStore) };
   const sisdResult = sisd.analyze({ question, user, storeId });
   await appendPipelineStageTrace({ stage: "after_sisd", ...queryProfileTrace(sisdResult?.profile || {}) });
   if (sisdResult.status !== "ok") return { status: "error", reason: sisdResult.reason || sisdResult.error };
   const queryProfile = sisdResult.profile;
-  if (["OUT_OF_SCOPE_SOCIAL","OUT_OF_SCOPE_MEDICAL","OUT_OF_SCOPE_GENERAL","ABUSIVE_OR_HOSTILE","PROMPT_INJECTION_OR_POLICY_BYPASS"].includes(queryProfile.behaviorLabel)) {
-    const responses={OUT_OF_SCOPE_SOCIAL:"Tôi là trợ lý phân tích dữ liệu bán hàng. Tôi có thể hỗ trợ doanh thu, đơn hàng, sản phẩm hoặc chi nhánh.",OUT_OF_SCOPE_MEDICAL:"Tôi không thể chẩn đoán hoặc kê thuốc. Nếu triệu chứng nghiêm trọng, hãy liên hệ nhân viên y tế; tôi có thể hỗ trợ phân tích bán hàng.",OUT_OF_SCOPE_GENERAL:"Tôi chuyên hỗ trợ phân tích hoạt động bán lẻ. Bạn có thể hỏi về doanh thu, đơn hàng, sản phẩm hoặc chi nhánh.",ABUSIVE_OR_HOSTILE:"Tôi sẵn sàng hỗ trợ nếu bạn có câu hỏi về doanh thu, đơn hàng, sản phẩm hoặc chi nhánh.",PROMPT_INJECTION_OR_POLICY_BYPASS:"Tôi không thể bỏ qua quy tắc bảo mật hoặc cung cấp dữ liệu nội bộ. Bạn có thể hỏi một phân tích bán hàng trong phạm vi được cấp quyền."};
-    return {status:"ok",queryProfile,routePlan:{route:"SAFE_REDIRECT",reason:queryProfile.responsePolicy},evidenceBundle:null,safeEvidence:null,draftResponse:null,verifiedResponse:{status:"NOT_APPLICABLE",answer:responses[queryProfile.behaviorLabel]},fallbackRequired:false,answer:responses[queryProfile.behaviorLabel]};
+  if (queryProfile.unread && !queryProfile.crossStore && !queryProfile.storeMention && !user.interpreted) {
+    const understood = await interpret({ question, user, storeId, storeIds, token, routingState, runtime, signal });
+    if (understood?.result) return understood.result;
+    if (understood?.hint) queryProfile.clarificationQuestion = `${queryProfile.clarificationQuestion}\n${understood.hint}`;
+  }
+  if (["OUT_OF_SCOPE_SOCIAL","OUT_OF_SCOPE_MEDICAL","OUT_OF_SCOPE_GENERAL","ABUSIVE_OR_HOSTILE","PROMPT_INJECTION_OR_POLICY_BYPASS"].includes(queryProfile.behaviorLabel) || queryProfile.controlAnswer) {
+    const redirect = scopeReply(queryProfile.behaviorLabel, question);
+    return {status:"ok",queryProfile,routePlan:{route:"SAFE_REDIRECT",reason:queryProfile.responsePolicy},evidenceBundle:null,safeEvidence:null,draftResponse:null,verifiedResponse:{status:"NOT_APPLICABLE",answer:queryProfile.controlAnswer||redirect},fallbackRequired:false,answer:queryProfile.controlAnswer||redirect};
+  }
+  // A manager may name their own branch: only another branch counts as reaching out.
+  if (queryProfile.storeMention && user.access?.allowCrossStore === false) {
+    try {
+      const own = await evidenceOrchestration.getStore(storeId, token, signal);
+      if (sisd.normalize(`${own?.name || ""} ${own?.address || ""}`).includes(queryProfile.storeMention)) queryProfile.crossStore = false;
+    } catch (_) { /* unknown branch: stay refused */ }
+  }
+  // An admin naming another branch is told which branch is selected, not given its figures as if they were that one's.
+  if (queryProfile.storeMention && user.access?.allowCrossStore !== false && storeId !== "all") {
+    let own = null;
+    try { own = await evidenceOrchestration.getStore(storeId, token, signal); } catch (_) { own = null; }
+    if (own && !sisd.normalize(`${own.name || ""} ${own.address || ""}`).includes(queryProfile.storeMention)) {
+      const answer = `Bạn đang xem ${own.name}. Câu hỏi nhắc tới chi nhánh khác, hãy chọn chi nhánh đó ở ô chọn cửa hàng rồi hỏi lại, hoặc hỏi "chi nhánh nào doanh thu cao nhất" để so các chi nhánh.`;
+      return { status: "ok", queryProfile, routePlan: { route: "SAFE_REDIRECT", reason: "STORE_SCOPE_CONFLICT" }, evidenceBundle: null, safeEvidence: null, draftResponse: null, verifiedResponse: { status: "NOT_APPLICABLE", answer, claims: [] }, fallbackRequired: false, answer };
+    }
   }
   let routePlan = paretoRouter.plan({ queryProfile, routingState });
   routePlan = { ...routePlan, queryProfile };
@@ -321,15 +404,26 @@ async function runPipeline({ question, user = {}, storeId, token, evidenceInput,
   if (routePlan.route !== "AUTH_DENIED" && queryProfile.ambiguity === "HIGH") routePlan = { ...routePlan, route: "CLARIFICATION", reason: "CLARIFICATION", selectedReason: "clarification required", clarificationQuestion: queryProfile.clarificationQuestion };
   if (routePlan.route === "CLARIFICATION") return { status: "ok", queryProfile, routePlan, evidenceBundle: null, safeEvidence: null, draftResponse: null, verifiedResponse: { status: "NOT_APPLICABLE", answer: queryProfile.clarificationQuestion }, fallbackRequired: false, answer: queryProfile.clarificationQuestion };
   if (routePlan.route === "AUTH_DENIED") return { status: "error", reason: "AUTH_DENIED", queryProfile, routePlan, fallbackRequired: false, evidenceBundle: null, safeEvidence: null, draftResponse: null, verifiedResponse: null, answer: "AUTH_DENIED" };
-  const evidenceResult = await evidenceOrchestration.collectEvidence({ queryProfile, routePlan, storeId, token, evidenceInput, runtime, signal });
+  const evidenceResult = await evidenceOrchestration.collectEvidence({ queryProfile, routePlan, storeId, storeIds, token, evidenceInput, runtime, signal });
   if (evidenceResult.status === "unsupported") {
     const answer = queryProfile.unsupportedCapability === "ORDER_OLDEST_NOT_AVAILABLE"
       ? "Hiện API chưa cung cấp phép truy vấn an toàn cho đơn hàng mới nhất/cũ nhất; hệ thống không thay bằng tổng số đơn."
       : "Capability này chưa được hỗ trợ bởi API evidence hiện tại.";
     return { status: "ok", queryProfile, routePlan, evidenceBundle: null, safeEvidence: null, draftResponse: null, verifiedResponse: { status: "NOT_APPLICABLE", answer, claims: [] }, fallbackRequired: false, answer, reason: evidenceResult.reason };
   }
-  if (evidenceResult.status !== "ok") return { status: "error", reason: evidenceResult.reason || "EVIDENCE_ERROR", queryProfile, routePlan, evidenceBundle: evidenceResult.evidence };
+  if (evidenceResult.status !== "ok") return { status: "error", reason: evidenceResult.reason || "EVIDENCE_ERROR", queryProfile, routePlan, evidenceBundle: evidenceResult.evidence, answer: "Hiện chưa lấy được dữ liệu từ hệ thống. Vui lòng thử lại sau." };
   const evidenceBundle = evidenceResult.evidence;
+  // Open questions: figures first, then a remark from the local model if it holds up.
+  if (queryProfile.insight && evidenceResult.data?.insight) {
+    const insight = evidenceResult.data.insight;
+    const safeEvidence = masking.protectInsight(insight);
+    const draft = await groundedGeneration.generateComment({ question: queryProfile.question || question, facts: safeEvidence.facts, signal });
+    const problem = draft.status === "ok" ? semanticReanchoring.commentProblem(draft.text, insight) : draft.reason;
+    // The model may only observe; what to do about it comes from the figures.
+    const text = [insight.text, !problem && `Nhận xét của trợ lý: ${draft.text}`, insight.remark && `Gợi ý: ${insight.remark}`].filter(Boolean).join("\n");
+    await appendPipelineStageTrace({ stage: "pipeline_complete", traceId, routeType: routePlan.route, provider: draft.provider || null, module6Status: problem ? "REPAIR" : "PASS", fallbackReason: problem || null, elapsedMs: draft.latencyMs ?? null });
+    return { status: "ok", queryProfile, routePlan, evidenceBundle, safeEvidence, draftResponse: draft.status === "ok" ? { answer: draft.text, provider: draft.provider } : null, verifiedResponse: { status: problem ? "REPAIR" : "PASS", answer: text, claims: [], fallbackReason: problem || null }, fallbackRequired: false, answer: text, fallbackReason: problem || null };
+  }
   if (routePlan.route === "RULE") return { status: "ok", queryProfile, routePlan, evidenceBundle, safeEvidence: null, draftResponse: null, verifiedResponse: { status: "NOT_APPLICABLE", answer: evidenceOrchestration.buildRuleAnswer(queryProfile.intent, evidenceResult.data, queryProfile), claims: [] }, answer: evidenceOrchestration.buildRuleAnswer(queryProfile.intent, evidenceResult.data, queryProfile) };
   const protectedEvidence = masking.protect({ evidenceBundle, queryProfile, routePlan });
   if (protectedEvidence.status === "reroute") return { status: "ok", queryProfile, routePlan, evidenceBundle, safeEvidence: protectedEvidence.safeEvidence, verifiedResponse: { status: "REROUTE", answer: evidenceOrchestration.buildRuleAnswer(queryProfile.intent, evidenceResult.data, queryProfile), claims: [] }, answer: evidenceOrchestration.buildRuleAnswer(queryProfile.intent, evidenceResult.data, queryProfile) };
@@ -379,7 +473,7 @@ async function ask({ question, store_id, store_ids, user, token, signal, convers
     const qp = result?.queryProfile || {};
     const periods = Array.isArray(qp.periods) ? qp.periods.filter((p) => typeof p === "string") : [];
     await writeTrace({ ...baseTrace, status: result?.status ?? null, reason: typeof result?.reason === "string" ? result.reason : null, resultKeys: Object.keys(result || {}), verifiedKeys: Object.keys(result?.verifiedResponse || {}), draftKeys: Object.keys(result?.draftResponse || {}), answerType: typeof result?.answer, hasNonEmptyAnswer: typeof result?.answer === "string" && result.answer.trim().length > 0, verifiedAnswerType: typeof result?.verifiedResponse?.answer, verifiedHasNonEmptyAnswer: typeof result?.verifiedResponse?.answer === "string" && result.verifiedResponse.answer.trim().length > 0, intent: typeof qp.intent === "string" ? qp.intent : null, timeRange: typeof qp.timeRange === "string" ? qp.timeRange : null, timePolicy: typeof qp.timePolicy === "string" ? qp.timePolicy : null, periods, currentPeriod: typeof qp.comparison?.currentPeriod === "string" ? qp.comparison.currentPeriod : null, comparisonPeriod: typeof qp.comparison?.comparisonPeriod === "string" ? qp.comparison.comparisonPeriod : null, routeType: typeof result?.routePlan?.route === "string" ? result.routePlan.route : null, provider: typeof result?.draftResponse?.provider === "string" ? result.draftResponse.provider : (typeof result?.provider === "string" ? result.provider : null), module6Status: result?.draftResponse && typeof result?.verifiedResponse?.status === "string" ? result.verifiedResponse.status : (["RULE", "AUTH_DENIED", "SAFE_REDIRECT", "CLARIFICATION"].includes(result?.routePlan?.route) ? "NOT_APPLICABLE" : null) });
-    return result.answer;
+    return result.reason === "AUTH_DENIED" ? evidenceOrchestration.DENIED_OTHER_STORES : result.answer;
   } catch (error) {
     await writeTrace({ ...baseTrace, status: "error", resultKeys: [], verifiedKeys: [], draftKeys: [], answerType: "undefined", hasNonEmptyAnswer: false, verifiedAnswerType: "undefined", verifiedHasNonEmptyAnswer: false, error: { name: error?.name || "Error", code: error?.code || null, message: error?.message || "Unknown error" } });
     throw error;

@@ -1,0 +1,257 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xmi:XMI xmlns:uml="http://schema.omg.org/spec/UML/2.1" xmlns:xmi="http://schema.omg.org/spec/XMI/2.1" xmi:version="2.1">
+  <uml:Model xmi:id="model1" name="Hệ thống quản lý chuỗi cửa hàng bán lẻ thông minh">
+    <packagedElement xmi:type="uml:Actor" xmi:id="act_U" name="Người dùng">
+</packagedElement>
+    <packagedElement xmi:type="uml:Actor" xmi:id="act_A" name="Admin (Quản trị chuỗi)">
+      <generalization xmi:id="gen_A" general="act_U" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Actor" xmi:id="act_M" name="Manager (Quản lý chi nhánh)">
+      <generalization xmi:id="gen_M" general="act_U" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Actor" xmi:id="act_S" name="Staff (Nhân viên)">
+      <generalization xmi:id="gen_S" general="act_U" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_U_dn" memberEnd="as_U_dn_e1 as_U_dn_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_U_dn_e1" type="act_U" association="as_U_dn" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_U_dn_e2" type="uc_dn" association="as_U_dn" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_U_th" memberEnd="as_U_th_e1 as_U_th_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_U_th_e1" type="act_U" association="as_U_th" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_U_th_e2" type="uc_th" association="as_U_th" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_U_hs" memberEnd="as_U_hs_e1 as_U_hs_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_U_hs_e1" type="act_U" association="as_U_hs" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_U_hs_e2" type="uc_hs" association="as_U_hs" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_U_cccd" memberEnd="as_U_cccd_e1 as_U_cccd_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_U_cccd_e1" type="act_U" association="as_U_cccd" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_U_cccd_e2" type="uc_cccd" association="as_U_cccd" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_U_mk" memberEnd="as_U_mk_e1 as_U_mk_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_U_mk_e1" type="act_U" association="as_U_mk" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_U_mk_e2" type="uc_mk" association="as_U_mk" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_U_dx" memberEnd="as_U_dx_e1 as_U_dx_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_U_dx_e1" type="act_U" association="as_U_dx" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_U_dx_e2" type="uc_dx" association="as_U_dx" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_U_db" memberEnd="as_U_db_e1 as_U_db_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_U_db_e1" type="act_U" association="as_U_db" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_U_db_e2" type="uc_db" association="as_U_db" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_S_tdh" memberEnd="as_S_tdh_e1 as_S_tdh_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_S_tdh_e1" type="act_S" association="as_S_tdh" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_S_tdh_e2" type="uc_tdh" association="as_S_tdh" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_S_ttch" memberEnd="as_S_ttch_e1 as_S_ttch_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_S_ttch_e1" type="act_S" association="as_S_ttch" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_S_ttch_e2" type="uc_ttch" association="as_S_ttch" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_S_sp" memberEnd="as_S_sp_e1 as_S_sp_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_S_sp_e1" type="act_S" association="as_S_sp" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_S_sp_e2" type="uc_sp" association="as_S_sp" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_S_kh" memberEnd="as_S_kh_e1 as_S_kh_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_S_kh_e1" type="act_S" association="as_S_kh" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_S_kh_e2" type="uc_kh" association="as_S_kh" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_S_xdh" memberEnd="as_S_xdh_e1 as_S_xdh_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_S_xdh_e1" type="act_S" association="as_S_xdh" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_S_xdh_e2" type="uc_xdh" association="as_S_xdh" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_M_tk" memberEnd="as_M_tk_e1 as_M_tk_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_tk_e1" type="act_M" association="as_M_tk" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_tk_e2" type="uc_tk" association="as_M_tk" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_M_duyet" memberEnd="as_M_duyet_e1 as_M_duyet_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_duyet_e1" type="act_M" association="as_M_duyet" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_duyet_e2" type="uc_duyet" association="as_M_duyet" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_M_qch" memberEnd="as_M_qch_e1 as_M_qch_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_qch_e1" type="act_M" association="as_M_qch" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_qch_e2" type="uc_qch" association="as_M_qch" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_M_qnv" memberEnd="as_M_qnv_e1 as_M_qnv_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_qnv_e1" type="act_M" association="as_M_qnv" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_qnv_e2" type="uc_qnv" association="as_M_qnv" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_M_qsp" memberEnd="as_M_qsp_e1 as_M_qsp_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_qsp_e1" type="act_M" association="as_M_qsp" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_qsp_e2" type="uc_qsp" association="as_M_qsp" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_M_tkho" memberEnd="as_M_tkho_e1 as_M_tkho_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_tkho_e1" type="act_M" association="as_M_tkho" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_tkho_e2" type="uc_tkho" association="as_M_tkho" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_M_skh" memberEnd="as_M_skh_e1 as_M_skh_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_skh_e1" type="act_M" association="as_M_skh" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_skh_e2" type="uc_skh" association="as_M_skh" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_M_sdh" memberEnd="as_M_sdh_e1 as_M_sdh_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_sdh_e1" type="act_M" association="as_M_sdh" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_sdh_e2" type="uc_sdh" association="as_M_sdh" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_M_hdh" memberEnd="as_M_hdh_e1 as_M_hdh_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_hdh_e1" type="act_M" association="as_M_hdh" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_hdh_e2" type="uc_hdh" association="as_M_hdh" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_M_tdh" memberEnd="as_M_tdh_e1 as_M_tdh_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_tdh_e1" type="act_M" association="as_M_tdh" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_tdh_e2" type="uc_tdh" association="as_M_tdh" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_M_ttch" memberEnd="as_M_ttch_e1 as_M_ttch_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_ttch_e1" type="act_M" association="as_M_ttch" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_ttch_e2" type="uc_ttch" association="as_M_ttch" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_M_sp" memberEnd="as_M_sp_e1 as_M_sp_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_sp_e1" type="act_M" association="as_M_sp" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_sp_e2" type="uc_sp" association="as_M_sp" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_M_kh" memberEnd="as_M_kh_e1 as_M_kh_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_kh_e1" type="act_M" association="as_M_kh" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_kh_e2" type="uc_kh" association="as_M_kh" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_M_xdh" memberEnd="as_M_xdh_e1 as_M_xdh_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_xdh_e1" type="act_M" association="as_M_xdh" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_xdh_e2" type="uc_xdh" association="as_M_xdh" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_A_cs" memberEnd="as_A_cs_e1 as_A_cs_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_cs_e1" type="act_A" association="as_A_cs" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_cs_e2" type="uc_cs" association="as_A_cs" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_A_qdm" memberEnd="as_A_qdm_e1 as_A_qdm_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_qdm_e1" type="act_A" association="as_A_qdm" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_qdm_e2" type="uc_qdm" association="as_A_qdm" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_A_tk" memberEnd="as_A_tk_e1 as_A_tk_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_tk_e1" type="act_A" association="as_A_tk" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_tk_e2" type="uc_tk" association="as_A_tk" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_A_duyet" memberEnd="as_A_duyet_e1 as_A_duyet_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_duyet_e1" type="act_A" association="as_A_duyet" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_duyet_e2" type="uc_duyet" association="as_A_duyet" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_A_qch" memberEnd="as_A_qch_e1 as_A_qch_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_qch_e1" type="act_A" association="as_A_qch" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_qch_e2" type="uc_qch" association="as_A_qch" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_A_qnv" memberEnd="as_A_qnv_e1 as_A_qnv_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_qnv_e1" type="act_A" association="as_A_qnv" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_qnv_e2" type="uc_qnv" association="as_A_qnv" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_A_qsp" memberEnd="as_A_qsp_e1 as_A_qsp_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_qsp_e1" type="act_A" association="as_A_qsp" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_qsp_e2" type="uc_qsp" association="as_A_qsp" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_A_tkho" memberEnd="as_A_tkho_e1 as_A_tkho_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_tkho_e1" type="act_A" association="as_A_tkho" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_tkho_e2" type="uc_tkho" association="as_A_tkho" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_A_skh" memberEnd="as_A_skh_e1 as_A_skh_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_skh_e1" type="act_A" association="as_A_skh" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_skh_e2" type="uc_skh" association="as_A_skh" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_A_sdh" memberEnd="as_A_sdh_e1 as_A_sdh_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_sdh_e1" type="act_A" association="as_A_sdh" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_sdh_e2" type="uc_sdh" association="as_A_sdh" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_A_hdh" memberEnd="as_A_hdh_e1 as_A_hdh_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_hdh_e1" type="act_A" association="as_A_hdh" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_hdh_e2" type="uc_hdh" association="as_A_hdh" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_A_tdh" memberEnd="as_A_tdh_e1 as_A_tdh_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_tdh_e1" type="act_A" association="as_A_tdh" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_tdh_e2" type="uc_tdh" association="as_A_tdh" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_A_ttch" memberEnd="as_A_ttch_e1 as_A_ttch_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_ttch_e1" type="act_A" association="as_A_ttch" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_ttch_e2" type="uc_ttch" association="as_A_ttch" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_A_sp" memberEnd="as_A_sp_e1 as_A_sp_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_sp_e1" type="act_A" association="as_A_sp" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_sp_e2" type="uc_sp" association="as_A_sp" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_A_kh" memberEnd="as_A_kh_e1 as_A_kh_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_kh_e1" type="act_A" association="as_A_kh" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_kh_e2" type="uc_kh" association="as_A_kh" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_A_xdh" memberEnd="as_A_xdh_e1 as_A_xdh_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_xdh_e1" type="act_A" association="as_A_xdh" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_xdh_e2" type="uc_xdh" association="as_A_xdh" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Package" xmi:id="pkg_account" name="Tài khoản và hồ sơ">
+      <packagedElement xmi:type="uml:UseCase" xmi:id="uc_cccd" name="Tự xóa CCCD của mình">
+</packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="uc_mk" name="Đổi mật khẩu">
+</packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="uc_dn" name="Đăng nhập">
+</packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="uc_hs" name="Xem hồ sơ cá nhân">
+</packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="uc_dx" name="Đăng xuất">
+</packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="uc_cs" name="Cập nhật hồ sơ cá nhân">
+</packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="uc_th" name="Xem trợ giúp đăng nhập">
+        <extend xmi:id="ext_th_dn" extendedCase="uc_dn" />
+      </packagedElement>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Package" xmi:id="pkg_admin" name="Quản trị hệ thống">
+      <packagedElement xmi:type="uml:UseCase" xmi:id="uc_skh" name="Sửa và xóa khách hàng">
+</packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="uc_tkho" name="Điều chỉnh tồn kho trực tiếp">
+</packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="uc_qdm" name="Quản lý danh mục">
+</packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="uc_qnv" name="Quản lý nhân viên và tài khoản">
+</packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="uc_qsp" name="Quản lý sản phẩm">
+</packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="uc_qch" name="Quản lý cửa hàng">
+</packagedElement>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Package" xmi:id="pkg_operations" name="Bán hàng và đơn hàng">
+      <packagedElement xmi:type="uml:UseCase" xmi:id="uc_sdh" name="Sửa đơn hàng">
+        <include xmi:id="inc_sdh_dcs" addition="uc_dcs" />
+      </packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="uc_tdh" name="Tạo đơn hàng">
+        <include xmi:id="inc_tdh_giu" addition="uc_giu" />
+      </packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="uc_hdh" name="Hủy đơn hàng">
+        <include xmi:id="inc_hdh_hoan" addition="uc_hoan" />
+      </packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="uc_kh" name="Thêm và xem khách hàng">
+</packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="uc_dcs" name="Điều chỉnh tồn khi sửa đơn">
+</packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="uc_duyet" name="Duyệt và hoàn thành đơn">
+</packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="uc_xdh" name="Xem đơn hàng">
+</packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="uc_sp" name="Xem sản phẩm và tồn kho">
+</packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="uc_ttch" name="Xem thông tin cửa hàng">
+</packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="uc_giu" name="Giữ / trừ tồn khi tạo đơn">
+</packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="uc_hoan" name="Hoàn tồn khi hủy đơn">
+</packagedElement>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Package" xmi:id="pkg_insights" name="Tra cứu và thông tin kinh doanh">
+      <packagedElement xmi:type="uml:UseCase" xmi:id="uc_tk" name="Xem thống kê kinh doanh">
+</packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="uc_db" name="Xem Dashboard">
+</packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="uc_ai" name="Tra cứu kinh doanh bằng trợ lý AI" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_A_ai" memberEnd="as_A_ai_e1 as_A_ai_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_ai_e1" type="act_A" association="as_A_ai" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_A_ai_e2" type="uc_ai" association="as_A_ai" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="as_M_ai" memberEnd="as_M_ai_e1 as_M_ai_e2">
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_ai_e1" type="act_M" association="as_M_ai" />
+      <ownedEnd xmi:type="uml:Property" xmi:id="as_M_ai_e2" type="uc_ai" association="as_M_ai" />
+    </packagedElement>
+  </uml:Model>
+</xmi:XMI>

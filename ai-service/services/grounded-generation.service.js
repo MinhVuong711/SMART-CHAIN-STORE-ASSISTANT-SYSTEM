@@ -300,4 +300,54 @@ async function generateDraft({ queryProfile, routePlan, safeEvidence, claimContr
   return generate({ question: queryProfile?.question, queryProfile, routePlan, route: routePlan?.route, safeEvidence, claimableMetrics: claimContract?.claimableMetrics || [], claimContract: claimContract, draftInput, signal });
 }
 
-module.exports = { generate, generateDraft, callLLM, callGemini, callOpenAI, callLocal, localConfig, normalizeStructured, schemaFor, stripJsonFence, providerMeta, buildProviderMeta: providerMeta, redactProviderMessage, deterministicGroundedFallback, normalizePresentation };
+const COMMENT_SYSTEM = "Bạn là trợ lý của một cửa hàng bán lẻ. Chỉ dựa vào SỐ LIỆU, viết đúng MỘT câu tiếng Việt ngắn nhận xét để trả lời CÂU HỎI. Giữ đúng chiều tăng hay giảm như SỐ LIỆU. Không khuyên, không viết con số, không nói về điều SỐ LIỆU không nhắc tới.";
+// Keep the first sentence and drop the labels the model likes to put in front of it.
+const firstSentence = (text) => String(text || "").replace(/\s+/g, " ").replace(/^[\s\-•*"]*(?:(?:câu\s*\d+|nhận xét|trả lời)\s*:\s*)*/i, "").split(/(?<=[.!?])\s+/)[0].trim();
+const commentCache = new Map();
+// Only a model on this machine is asked: no store data goes to an outside service.
+async function generateComment({ question, facts, signal }) {
+  const provider = String(process.env.LLM_PROVIDER || "").trim().toLowerCase();
+  if (!["local", "local_llm"].includes(provider) || !facts?.length) return { status: "skipped", reason: "NO_LOCAL_MODEL" };
+  const started = Date.now();
+  try {
+    const config = localConfig();
+    const user = `SỐ LIỆU:\n- ${facts.join("\n- ")}\nCÂU HỎI: ${question}`;
+    const key = `${config.model}\n${user}`;
+    if (commentCache.has(key)) return { status: "ok", text: commentCache.get(key), provider: "local", cached: true, latencyMs: 0 };
+    const messages = [{ role: "system", content: COMMENT_SYSTEM }, { role: "user", content: user }];
+    const payload = config.openAiCompatible
+      ? { model: config.model, messages, temperature: 0.2, max_tokens: 70 }
+      : { model: config.model, messages, stream: false, keep_alive: "30m", options: { temperature: 0.2, num_predict: 70, num_ctx: 1024 } };
+    const endpoint = config.openAiCompatible ? `${config.baseUrl}/chat/completions` : `${config.baseUrl}/api/chat`;
+    const timeout = Number(process.env.LOCAL_LLM_COMMENT_TIMEOUT_MS || 25000);
+    const response = await axios.post(endpoint, payload, { headers: { "Content-Type": "application/json" }, timeout, signal });
+    const text = firstSentence(config.openAiCompatible ? response.data?.choices?.[0]?.message?.content : response.data?.message?.content);
+    if (!text) return { status: "error", reason: "LOCAL_LLM_EMPTY_RESPONSE", latencyMs: Date.now() - started };
+    if (commentCache.size >= 200) commentCache.delete(commentCache.keys().next().value);
+    commentCache.set(key, text);
+    return { status: "ok", text, provider: "local", latencyMs: Date.now() - started };
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    return { status: "error", reason: error.code || "LOCAL_LLM_REQUEST_ERROR", latencyMs: Date.now() - started };
+  }
+}
+
+// The local model picks which supported question was meant. Only the question is sent.
+async function chooseIntent({ question, menu, signal }) {
+  const provider = String(process.env.LLM_PROVIDER || "").trim().toLowerCase();
+  if (!["local", "local_llm"].includes(provider)) return null;
+  try {
+    const config = localConfig();
+    if (config.openAiCompatible) return null;
+    const system = `Bạn xếp câu hỏi của người bán hàng vào đúng một mục. Chỉ trả lời bằng số của mục. Nếu câu hỏi cần thứ không có trong các mục (giờ giấc, ảnh, máy móc, chuyện riêng, cách dùng phần mềm) thì trả lời 0.\n0. không thuộc mục nào\n${menu.map((item, i) => `${i + 1}. ${item.question} (${item.hint})`).join("\n")}`;
+    const model = process.env.LOCAL_LLM_INTENT_MODEL || "qwen2.5:3b-instruct";
+    const response = await axios.post(`${config.baseUrl}/api/chat`, { model, stream: false, keep_alive: "30m", options: { temperature: 0, num_predict: 4, num_ctx: 2048 }, messages: [{ role: "system", content: system }, { role: "user", content: question }] }, { timeout: Number(process.env.LOCAL_LLM_INTENT_TIMEOUT_MS || 15000), signal });
+    const number = Number(String(response.data?.message?.content || "").match(/\d+/)?.[0] || 0);
+    return menu[number - 1]?.id || null;
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    return null;
+  }
+}
+
+module.exports = { chooseIntent, generateComment, generate, generateDraft, callLLM, callGemini, callOpenAI, callLocal, localConfig, normalizeStructured, schemaFor, stripJsonFence, providerMeta, buildProviderMeta: providerMeta, redactProviderMessage, deterministicGroundedFallback, normalizePresentation };

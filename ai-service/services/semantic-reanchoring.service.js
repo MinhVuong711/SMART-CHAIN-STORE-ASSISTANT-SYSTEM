@@ -15,5 +15,46 @@ function requiredMetricsForQuery(routePlan, evidence) {
   if (profile.intent === "customers" && ["vip", "regular"].includes(profile.filters?.customer_type)) return [profile.filters.customer_type + "_customer_count"];
   return requiredMetrics(routePlan, evidence);
 }
-function verifyDraft({ draftResponse, evidenceBundle, routePlan }) { if (routePlan?.route === "RULE") return { status: "NOT_APPLICABLE", answer: null, claims: [], verification: [], fallbackRequired: false, fallbackReason: null }; const result=reanchor(draftResponse, evidenceBundle); const required=requiredMetricsForQuery(routePlan,evidenceBundle); const claimed=new Set((result.claims||[]).map((c)=>c.metric)); const missing=required.filter((m)=>!claimed.has(m)); if (missing.length) return { ...result, status:"FAIL", fallbackRequired:true, fallbackReason:"REQUIRED_METRIC_COVERAGE", issues:[...(result.issues||[]),`missing required metrics: ${missing.join(', ')}`], verification:[...(result.verification||[]),`missing required metrics: ${missing.join(', ')}`] }; return result; }
-module.exports = { verify, verifyDraft, reanchor, parseResponse, normalizeRankingClaim, requiredMetricsForQuery };
+function meaningful(text) {
+  const value = String(text || "").trim();
+  return value.split(/\s+/).length >= 2 && !/[a-z]+_[a-z_]+|\[object Object\]|\bundefined\b|\bNaN\b/.test(value);
+}
+function verifyDraft({ draftResponse, evidenceBundle, routePlan }) { if (routePlan?.route === "RULE") return { status: "NOT_APPLICABLE", answer: null, claims: [], verification: [], fallbackRequired: false, fallbackReason: null }; const result=reanchor(draftResponse, evidenceBundle); if (draftResponse?.answer !== undefined && !meaningful(draftResponse.answer)) return { ...result, status:"FAIL", fallbackRequired:true, fallbackReason:"MEANINGLESS_ANSWER", issues:[...(result.issues||[]),"answer is not a readable sentence"] }; const required=requiredMetricsForQuery(routePlan,evidenceBundle); const claimed=new Set((result.claims||[]).map((c)=>c.metric)); const missing=required.filter((m)=>!claimed.has(m)); if (missing.length) return { ...result, status:"FAIL", fallbackRequired:true, fallbackReason:"REQUIRED_METRIC_COVERAGE", issues:[...(result.issues||[]),`missing required metrics: ${missing.join(', ')}`], verification:[...(result.verification||[]),`missing required metrics: ${missing.join(', ')}`] }; return result; }
+const SUBJECTS = [["average", /giá trị (mỗi |của |trung bình )?(mỗi )?đơn|giá (mỗi )?đơn/], ["cancelled", /h[uủ][yỷ]/], ["revenue", /doanh thu|doanh số|tăng trưởng/], ["buyers", /khách/], ["orders", /đơn|số lượng/]];
+// Returns why a free-text remark cannot be shown, or null when it can.
+function commentProblem(text, { facts = [], directions = {} } = {}) {
+  const value = String(text || "").trim();
+  if (!meaningful(value) || value.split(/\s+/).length < 6 || value.length > 420) return "UNREADABLE";
+  if (!/[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i.test(value) || /[\u4e00-\u9fff]/.test(value)) return "NOT_VIETNAMESE";
+  if (/\d/.test(value)) return "INVENTED_FIGURE";
+  if (/vip/i.test(value) && /tăng|giảm|sụt/i.test(value)) return "UNSUPPORTED_TREND";
+  // A long word with no accents is not Vietnamese ("static", "marketing"); nor is "đang.static".
+  if (/[a-zà-ỹ]\.[a-z]/i.test(value) || value.split(/[\s,;:!?"()]+/).some((token) => /^[a-z]{6,}\.?$/i.test(token))) return "NOT_VIETNAMESE";
+  if (!/[.!?]$/.test(value)) return "UNFINISHED";
+  const known = facts.join(" ").toLowerCase();
+  for (const topic of ["lợi nhuận", "chi phí", "giá vốn", "đối thủ", "thời tiết", "lạm phát", "chất lượng", "giao hàng", "mùa vụ", "quảng cáo", "tiếp thị", "chăm sóc", "dịch vụ", "trải nghiệm", "thương hiệu", "nhu cầu", "giá cả", "nhân viên", "tồn kho", "vip", "h[uủ][yỷ]", "chênh lệch", "phân h[oó]a"]) {
+    if (new RegExp(topic, "i").test(value) && !new RegExp(topic, "i").test(known)) return "OUTSIDE_THE_FACTS";
+  }
+  for (const clause of value.toLowerCase().split(/[.;,!?]| nhưng | tuy | trong khi | mặc dù | còn /)) {
+    // Advice may say "to raise revenue"; only statements are checked.
+    if (/(^|\s)(nên|cần|hãy|để|giúp|nhằm|phải|muốn)(\s|$)/.test(clause)) continue;
+    const up = /tăng(?! cường)|đi lên|khả quan|tích cực|đang tốt|phát triển/.test(clause) && !/không tăng|chưa tăng/.test(clause);
+    const down = /giảm|sụt|đi xuống|thấp đi|ít đi/.test(clause) && !/không giảm/.test(clause);
+    if (!up && !down) continue;
+    if (/vip/.test(clause)) return "UNSUPPORTED_TREND";
+    // Every figure named in the clause must have moved that way, not only the first one.
+    let rest = clause;
+    const named = SUBJECTS.filter(([, pattern]) => {
+      if (!pattern.test(rest)) return false;
+      rest = rest.replace(new RegExp(pattern.source, "g"), " ");
+      return true;
+    }).map(([name]) => name);
+    const subjects = up && down ? named.slice(0, 1) : named;
+    for (const subject of subjects.length ? subjects : ["revenue"]) {
+      const direction = directions[subject];
+      if (direction === undefined || direction === null || (up && direction <= 0) || (down && direction >= 0)) return "WRONG_DIRECTION";
+    }
+  }
+  return null;
+}
+module.exports = { commentProblem, meaningful, verify, verifyDraft, reanchor, parseResponse, normalizeRankingClaim, requiredMetricsForQuery };

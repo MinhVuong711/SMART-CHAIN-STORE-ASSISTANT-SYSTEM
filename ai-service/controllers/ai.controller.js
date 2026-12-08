@@ -121,6 +121,7 @@ exports.ask = async (req, res) => {
 
     const explicitStores = [...String(question).matchAll(/(?:store|c(?:u|ử)a\s*h(?:a|à)ng)\s*#?\s*(\d+)/gi)].map((m) => Number(m[1]));
     if (explicitStores.length && parsedStoreId !== "all" && explicitStores.some((id) => id !== parsedStoreId)) {
+      if (role !== "admin") return res.json({ answer: require("../services/evidence-orchestration.service").DENIED_OTHER_STORES });
       return res.json({ answer: `Bạn đang chọn Store ${parsedStoreId}. Câu hỏi đang nhắc đến Store ${explicitStores.find((id) => id !== parsedStoreId)}; vui lòng đổi dropdown sang đúng cửa hàng hoặc hỏi trong phạm vi Store ${parsedStoreId}.` });
     }
 
@@ -131,10 +132,10 @@ exports.ask = async (req, res) => {
       || /so sanh.*thang\s+\d+.*thang\s+\d+.*nam\s+\d{4}/i.test(question);
     if (isMultiPeriodComparison) {
       const result = await service.runPipeline({
-        question: question.trim(), storeId: parsedStoreId, user: { ...req.user, access }, token,
+        question: question.trim(), storeId: parsedStoreId, storeIds, user: { ...req.user, access }, token,
         runtime: "production", signal: abortController.signal,
       });
-      return res.json({ answer: result.answer });
+      return res.json({ answer: result.reason === "AUTH_DENIED" ? require("../services/evidence-orchestration.service").DENIED_OTHER_STORES : result.answer });
     }
 
     const answer = await service.ask({
