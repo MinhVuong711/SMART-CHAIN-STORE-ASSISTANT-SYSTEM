@@ -12,7 +12,7 @@ const multi = { intent: 'comparison', lookup: false, evidenceAvailable: true, re
 const initial = v2.routeV2(multi, v1.createRoutingState());
 assert.ok(initial.eligibleRoutes.length >= 2);
 const observed = v2.routeV2(multi, singleState);
-assert.notStrictEqual(initial.utilityByRoute.LLM_ASSISTED, observed.utilityByRoute.LLM_ASSISTED);
+assert.notStrictEqual(initial.utilityScores.LLM_ASSISTED, observed.utilityScores.LLM_ASSISTED);
 const privacy = v2.routeV2({ intent: 'customers', hardConstraints: { forbidLLM: true }, evidenceAvailable: true }, v1.createRoutingState());
 assert.ok(!privacy.eligibleRoutes.includes('LLM_ASSISTED'));
 assert.strictEqual(routeForVersion({ intent: 'revenue', lookup: true }, v1.createRoutingState(), 'v1').version, 'v1');

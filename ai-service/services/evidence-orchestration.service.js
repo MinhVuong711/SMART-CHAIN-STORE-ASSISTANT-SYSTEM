@@ -122,7 +122,7 @@ async function getChainData(intent, storeIds, token, signal, includePerStore = f
   return combineStoreData(intent, storeIds, await Promise.all(storeIds.map((storeId) => getter(storeId))), includePerStore);
 }
 
-async function collect({ intent, storeId, storeIds, token, signal, period, periods = [], rankBy, aggregation, customerType, perStoreComparison = false, customerHistory = false }) {
+async function collect({ intent, storeId, storeIds, token, signal, period, periods = [], rankBy, aggregation, customerType, perStoreComparison = false, customerHistory = false, withCustomerCount = false }) {
   try {
     if (["customer_statistics", "customer_segmentation", "customer_ranking", "customer_comparison", "customer_behavior", "customer_validation"].includes(intent)) { const evidence = getMallEvidence(intent); return { status: "ok", data: evidence, evidence, metadata: { mode: "mall", source: evidence.source } }; }
     let data;
@@ -156,6 +156,7 @@ async function collect({ intent, storeId, storeIds, token, signal, period, perio
     else if (intent === "customers" && rankBy === "new_customer_count") data = await getNewCustomers(storeId, token, signal, period);
     else if (intent === "customers") data = await getCustomerTypeCounts(storeId, token, signal);
     else data = await getSummary(storeId, token, signal, period);
+    if (withCustomerCount) { const counts = await Promise.all((storeId === "all" ? storeIds : [storeId]).map((id) => getCustomerTypeCounts(id, token, signal))); data = { ...data, customer_count: counts.reduce((sum, item) => sum + Number(item?.customer_count || 0), 0) }; }
     const evidence = toEvidenceBundle(intent === "orders" || intent === "customers" ? intent : "analytics", periods.length >= 2 ? periods : (period || "current"), { store_id: storeId }, data);
     if (data?.comparison) {
       evidence.metrics.comparison = Object.fromEntries(Object.entries(data.comparison).map(([p, payload]) => [p, { total_revenue: Number(payload?.total_revenue ?? payload?.revenue ?? 0), total_orders: Number(payload?.total_orders ?? payload?.order_count ?? 0) }]));
@@ -1132,7 +1133,7 @@ async function collectEvidence({ queryProfile = {}, routePlan = {}, storeId, sto
       effectiveStoreIds = rows.map((row) => Number(row.id ?? row.store_id)).filter(Number.isInteger);
       if (effectiveStoreIds.length) return collect({ intent: "revenue", storeId: "all", storeIds: effectiveStoreIds, token, signal, period: resolved.period, periods: [], rankBy: queryProfile.ranking?.rankBy, aggregation: queryProfile.aggregation, route: routePlan.route, perStoreComparison: true, runtime });
     }
-    return collect({ intent: queryProfile.intent, storeId, storeIds: effectiveStoreIds, token, signal, period: resolved.period, periods: resolved.periods, rankBy: queryProfile.ranking?.rankBy, aggregation: queryProfile.aggregation, customerType: queryProfile.filters?.customer_type, customerHistory: queryProfile.customerHistory, route: routePlan.route, runtime });
+    return collect({ withCustomerCount: queryProfile.intent === "summary" && (queryProfile.metrics || []).includes("customer_count"), intent: queryProfile.intent, storeId, storeIds: effectiveStoreIds, token, signal, period: resolved.period, periods: resolved.periods, rankBy: queryProfile.ranking?.rankBy, aggregation: queryProfile.aggregation, customerType: queryProfile.filters?.customer_type, customerHistory: queryProfile.customerHistory, route: routePlan.route, runtime });
   } catch (error) {
     return { status: "error", reason: "EVIDENCE_RETRIEVAL_ERROR", error, data: null, evidence: toEvidenceBundle("analytics", "current", { store_id: storeId }, null) };
   }
@@ -1160,7 +1161,7 @@ function answer(intent, data, profile = {}) {
   if (intent === "orders") { const counts=data?.status_counts || {}; const total=Number(data?.total_orders || 0); const q=String(profile.question||"").toLowerCase(); if(/hoàn tất|completed/.test(q)&&/hủy|cancel/.test(q)) return `Đã hoàn tất ${counts.completed||0} đơn hàng và hủy ${counts.cancelled||counts.canceled||0} đơn hàng.`; if(/tình trạng|status|phân bố/.test(q)) return `Phân bố trạng thái đơn hàng: ${Object.entries(counts).map(([k,v])=>`${k}: ${v}`).join(", ")}. Tổng cộng ${total} đơn hàng.`; if(/pending|chờ xử lý/.test(q)) return `Có ${counts.pending||0} đơn hàng đang chờ xử lý.`; return `Tổng số đơn hàng là ${total}.`; }
   if (intent === "orders" && data && !Array.isArray(data)) { const counts=data.status_counts||{}; const total=Number(data.total_orders||0); const q=String(profile.question||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); if(/hoan tat|completed/.test(q)&&/huy|cancel/.test(q)) return `Đã hoàn tất ${counts.completed||0} đơn hàng và hủy ${counts.cancelled||counts.canceled||0} đơn hàng.`; if(/tinh trang|status|phan bo/.test(q)) return `Phân bố trạng thái đơn hàng: ${Object.entries(counts).map(([k,v])=>`${k}: ${v}`).join(", ")}. Tổng cộng ${total} đơn hàng.`; if(/pending|cho xu ly/.test(q)) return `Có ${counts.pending||0} đơn hàng đang chờ xử lý.`; return `Tổng số đơn hàng là ${total}.`; }
   if (intent === "customers") return `Cửa hàng hiện có ${(Array.isArray(data) ? data : []).length} khách hàng.`;
-  return `Tổng quan: ${data.total_orders || 0} đơn hàng, doanh thu ${Number(data.total_revenue || 0).toLocaleString("vi-VN")} VNĐ. Hôm nay ${data.today_orders || 0} đơn, doanh thu ${Number(data.today_revenue || 0).toLocaleString("vi-VN")} VNĐ. Tổng ${data.total_products || 0} sản phẩm.`;
+  return `Tổng quan: ${data.total_orders || 0} đơn hàng, doanh thu ${Number(data.total_revenue || 0).toLocaleString("vi-VN")} VNĐ. Hôm nay ${data.today_orders || 0} đơn, doanh thu ${Number(data.today_revenue || 0).toLocaleString("vi-VN")} VNĐ. Tổng ${data.total_products || 0} sản phẩm.${data.customer_count === undefined ? "" : ` Hiện có ${Number(data.customer_count).toLocaleString("vi-VN")} khách hàng.`}`;
 }
 
 const baseAnswer = answer;

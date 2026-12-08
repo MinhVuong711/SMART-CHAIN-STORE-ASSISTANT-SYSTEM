@@ -16,8 +16,8 @@ from prompt_contract import build_messages
 def config(dry_run=False):
     return {
         "model": os.getenv("MODEL_NAME", "Qwen/Qwen2.5-3B-Instruct"),
-        "train_file": os.getenv("TRAIN_FILE", str(ROOT / "datasets" / "train.jsonl")),
-        "validation_file": os.getenv("VALIDATION_FILE", str(ROOT / "datasets" / "validation.jsonl")),
+        "train_file": os.getenv("TRAIN_FILE", str(ROOT / "datasets" / "unified-v3" / "train.jsonl")),
+        "validation_file": os.getenv("VALIDATION_FILE", str(ROOT / "datasets" / "unified-v3" / "validation.jsonl")),
         "output_dir": os.getenv("OUTPUT_DIR", str(ROOT / "output")),
         "epochs": float(os.getenv("NUM_EPOCHS", "2")),
         "learning_rate": float(os.getenv("LEARNING_RATE", "2e-4")),
