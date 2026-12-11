@@ -35,7 +35,9 @@ exports.create = async (data) => {
     return { id: result.insertId };
   } catch (err) {
     if (err.code === "ER_DUP_ENTRY") {
-      throw new Error("Phone already exists in this store");
+      const duplicateError = new Error("Phone already exists in this store");
+      duplicateError.statusCode = 400;
+      throw duplicateError;
     }
     throw err;
   }

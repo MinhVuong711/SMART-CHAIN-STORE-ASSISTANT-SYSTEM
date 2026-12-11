@@ -51,6 +51,27 @@ async function run() {
     );
     assert.strictEqual(invalidType.statusCode, 400);
     assert.strictEqual(createdPayloads.length, 2);
+
+    service.create = async () => {
+      const error = new Error("Phone already exists in this store");
+      error.statusCode = 400;
+      throw error;
+    };
+    const duplicatePhone = await invokeCreate(
+      { id: 8, role: "staff", store_id: 3 },
+      { name: "Khách trùng", phone: "0912345678" },
+    );
+    assert.strictEqual(duplicatePhone.statusCode, 400);
+    assert.strictEqual(duplicatePhone.body.error, "Phone already exists in this store");
+
+    service.create = async () => {
+      throw new Error("database unavailable");
+    };
+    const unexpected = await invokeCreate(
+      { id: 8, role: "staff", store_id: 3 },
+      { name: "Khách lỗi", phone: "0912345681" },
+    );
+    assert.strictEqual(unexpected.statusCode, 500);
   } finally {
     service.create = originalCreate;
   }

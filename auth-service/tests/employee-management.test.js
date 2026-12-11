@@ -427,8 +427,8 @@ async function run() {
     const managerSelfEdit = await request(baseUrl, "PATCH", "/auth/employees/41", manager, {
       full_name: "Quản lý tự cập nhật",
     });
-    assert.strictEqual(managerSelfEdit.status, 200);
-    assert.strictEqual(users[3].full_name, "Quản lý tự cập nhật");
+    assert.strictEqual(managerSelfEdit.status, 403);
+    assert.strictEqual(users[3].full_name, "Quản lý đã cập nhật");
     const managerStaffEdit = await request(baseUrl, "PATCH", "/auth/employees/21", manager, {
       full_name: "Staff được quản lý cập nhật",
     });

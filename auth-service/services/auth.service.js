@@ -302,9 +302,9 @@ exports.updateEmployeeProfile = async (employeeId, fields, viewer) => {
   if (!targets.length) return false;
   const target = targets[0];
   if (viewer.role !== "admin") {
-    if (!["staff", "manager"].includes(target.role)
-      || Number(viewer.store_id) !== Number(target.store_id)
-      || (target.role === "manager" && Number(viewer.id) !== Number(target.id))) {
+    // Managers may only edit staff profiles in their own store (not their own profile).
+    if (target.role !== "staff"
+      || Number(viewer.store_id) !== Number(target.store_id)) {
       const error = new Error("Forbidden");
       error.statusCode = 403;
       throw error;
