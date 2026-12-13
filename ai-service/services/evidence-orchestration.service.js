@@ -33,6 +33,12 @@ function toEvidenceBundle(source, period, filters, payload) {
   } else if (payload && typeof payload === "object") { for (const key of ["total_revenue", "total_orders", "total_products", "customer_count", "pending_orders", "completed_orders", "cancelled_orders", "vip_customer_count", "regular_customer_count"]) if (payload[key] !== undefined) metrics[key] = Number(payload[key]); if (payload.status_counts) { metrics.status_counts = payload.status_counts; for (const status of ["pending", "completed", "cancelled"]) if (payload.status_counts[status] !== undefined) metrics[status + "_orders"] = Number(payload.status_counts[status]) || 0; } if (payload.customer_type_counts) { metrics.customer_type_counts = payload.customer_type_counts; for (const [type, count] of Object.entries(payload.customer_type_counts)) metrics[type + "_customer_count"] = Number(count) || 0; } if (payload.top_products !== undefined) metrics.top_products = payload.top_products; if (payload.top_customers !== undefined) metrics.top_customers = payload.top_customers; if (payload.cause_analysis_evidence) metrics.cause_analysis_evidence = payload.cause_analysis_evidence; }
   return { source, period, filters, metrics, records };
 }
+function dailyRevenueSeries(data) {
+  if (!Array.isArray(data)) return [];
+  return data.map((row) => ({ date: String(row?.date || "").slice(0, 10), revenue: Number(row?.total_revenue ?? row?.revenue) }))
+    .filter((row) => /^\d{4}-\d{2}-\d{2}$/.test(row.date) && Number.isFinite(row.revenue))
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
 function addPeriodScopedClaimMetrics(evidence) {
   const comparison = evidence?.metrics?.comparison;
   if (!comparison || typeof comparison !== "object" || Array.isArray(comparison)) return evidence;
@@ -65,6 +71,19 @@ async function getRecentOrders(store_id, token, signal, limit = 1) { return read
 async function getCategories(token, signal) { return readJson(`${PRODUCT_SERVICE_URL}/categories`, token, signal); }
 async function getStaffCounts(token, signal) { return readJson(`${AUTH_SERVICE_URL}/auth/staff-counts`, token, signal); }
 async function getEmployeePerformance(store_id, token, signal, period) { const params = addPeriodParams(new URLSearchParams({ store_id: String(store_id) }), period); return readJson(`${ANALYTICS_SERVICE_URL}/analytics/employee-performance?${params}`, token, signal); }
+async function getEmployeeCompletions(store_id, token, signal, period) { const params = addPeriodParams(new URLSearchParams({ store_id: String(store_id) }), period); return readJson(`${ORDER_SERVICE_URL}/orders/aggregate/employee-completions?${params}`, token, signal); }
+function aggregateEmployeeCompletionCount(payload) {
+  const completions = Array.isArray(payload) ? payload : payload?.completions;
+  if (!Array.isArray(completions)) throw new Error("EMPLOYEE_COMPLETIONS_SCHEMA_INVALID");
+  let total = 0;
+  for (const row of completions) {
+    const count = Number(row?.completed_orders);
+    if (!Number.isSafeInteger(count) || count < 0) throw new Error("EMPLOYEE_COMPLETIONS_COUNT_INVALID");
+    total += count;
+    if (!Number.isSafeInteger(total)) throw new Error("EMPLOYEE_COMPLETIONS_COUNT_INVALID");
+  }
+  return total;
+}
 async function getEvidence(intent, store_id, token, signal) {
   const getters = { revenue: getRevenue, revenue_daily: getDailyRevenue, top_products: getTopProducts, orders: getOrders, customers: getCustomers };
   const payload = await (getters[intent] || getSummary)(store_id, token, signal);
@@ -158,6 +177,13 @@ async function collect({ intent, storeId, storeIds, token, signal, period, perio
     else data = await getSummary(storeId, token, signal, period);
     if (withCustomerCount) { const counts = await Promise.all((storeId === "all" ? storeIds : [storeId]).map((id) => getCustomerTypeCounts(id, token, signal))); data = { ...data, customer_count: counts.reduce((sum, item) => sum + Number(item?.customer_count || 0), 0) }; }
     const evidence = toEvidenceBundle(intent === "orders" || intent === "customers" ? intent : "analytics", periods.length >= 2 ? periods : (period || "current"), { store_id: storeId }, data);
+    if (intent === "trend" && Array.isArray(data)) {
+      // Keep the full daily series as the only trainable trend metric. Scalar
+      // totals remain available to deterministic answers, but are not a trend.
+      const series = dailyRevenueSeries(data);
+      if (series.length >= 2) evidence.metrics.revenue = series;
+      else delete evidence.metrics.revenue;
+    }
     if (data?.comparison) {
       evidence.metrics.comparison = Object.fromEntries(Object.entries(data.comparison).map(([p, payload]) => [p, { total_revenue: Number(payload?.total_revenue ?? payload?.revenue ?? 0), total_orders: Number(payload?.total_orders ?? payload?.order_count ?? 0) }]));
       evidence.periods = periods;
@@ -404,9 +430,9 @@ function findProducts(products, question) {
   return named.filter((product, i) => !names.some((other) => other !== names[i] && other.includes(names[i])));
 }
 
-async function productSales(context, range) {
+async function productSales(context, range, knownProducts = null) {
   const [products, results] = await Promise.all([
-    catalogue(context),
+    knownProducts ? Promise.resolve(knownProducts) : catalogue(context),
     perStore(context, (id) => getProductSales(id, context.token, context.signal, range ? { from: range.from, to: range.to } : undefined)),
   ]);
   const sold = new Map();
@@ -424,23 +450,59 @@ async function productSales(context, range) {
 }
 
 const DENIED_OTHER_STORES = "Tài khoản của bạn chỉ được xem chi nhánh được phân công. Thông tin chi nhánh khác hoặc toàn chuỗi chỉ dành cho quản trị viên.";
-// The asked period (or the last 30 days) against the same span just before it.
-async function causeBreakdown(context, asked) {
-  const range = await resolveRange(asked || { relative: "last_days", days: 30 }, context);
+function precedingComparableRange(range) {
   if (!range?.from || !range?.to) return null;
   const day = 86400000, at = (text) => Date.parse(`${text}T00:00:00Z`), iso = (time) => new Date(time).toISOString().slice(0, 10);
   const before = iso(at(range.from) - day);
   const wholeMonth = range.from.endsWith("-01") && iso(at(range.to) + day).endsWith("-01") && range.from.slice(0, 7) === range.to.slice(0, 7);
-  const previous = { from: wholeMonth ? `${before.slice(0, 7)}-01` : iso(at(range.from) - (at(range.to) - at(range.from)) - day), to: before };
+  return { from: wholeMonth ? `${before.slice(0, 7)}-01` : iso(at(range.from) - (at(range.to) - at(range.from)) - day), to: before };
+}
+function precedingEqualLengthRange(range) {
+  if (!range?.from || !range?.to) return null;
+  const day = 86400000, at = (text) => Date.parse(`${text}T00:00:00Z`), iso = (time) => new Date(time).toISOString().slice(0, 10);
+  const before = iso(at(range.from) - day);
+  return { from: iso(at(range.from) - (at(range.to) - at(range.from)) - day), to: before };
+}
+// The asked period (or the last 30 days) against the same span just before it.
+async function causeBreakdown(context, asked) {
+  const range = await resolveRange(asked || { relative: "last_days", days: 30 }, context);
+  if (!range?.from || !range?.to) return null;
+  const previous = precedingComparableRange(range);
   const measure = async (period) => {
     const rows = await perStore(context, (id) => getSummary(id, context.token, context.signal, { from: period.from, to: period.to }));
     const sum = (pick) => rows.reduce((total, { data }) => total + Number(pick(data) || 0), 0);
+    const isFiniteMetric = (value) => (typeof value === "number" && Number.isFinite(value)) || (typeof value === "string" && value.trim() !== "" && Number.isFinite(Number(value)));
+    const sumIfPresent = (has, pick) => rows.length && rows.every(({ data }) => data && has(data) && isFiniteMetric(pick(data)))
+      ? sum(pick) : null;
     const orders = sum((d) => d.total_orders), revenue = sum((d) => d.total_revenue);
-    return { from: period.from, to: period.to, orders, revenue, cancelled: sum((d) => d.status_counts?.cancelled), average: orders ? revenue / orders : 0, buyers: await buyers(context, period) };
+    const observed = {
+      orders: sumIfPresent((d) => Object.prototype.hasOwnProperty.call(d, "total_orders"), (d) => d.total_orders),
+      revenue: sumIfPresent((d) => Object.prototype.hasOwnProperty.call(d, "total_revenue"), (d) => d.total_revenue),
+      cancelled: sumIfPresent((d) => d.status_counts && Object.prototype.hasOwnProperty.call(d.status_counts, "cancelled"), (d) => d.status_counts.cancelled),
+    };
+    observed.average = observed.orders > 0 && observed.revenue !== null ? observed.revenue / observed.orders : null;
+    observed.buyers = await buyers(context, period);
+    return { from: period.from, to: period.to, orders, revenue, cancelled: sum((d) => d.status_counts?.cancelled), average: orders ? revenue / orders : 0, buyers: observed.buyers, observed };
   };
   const [now, then] = await Promise.all([measure(range), measure(previous)]);
   return { label: range.label, now, then };
 }
+function commentaryObservations(breakdown, topic) {
+  if (!breakdown?.now?.observed || !breakdown?.then?.observed || !["business", "customers"].includes(topic)) return {};
+  const now = breakdown.now, then = breakdown.then, current = now.observed, previous = then.observed;
+  const metrics = topic === "customers" ? ["buyers"] : ["revenue", "orders", "buyers", "average", "cancelled"];
+  const keys = { revenue: "revenue_direction", orders: "orders_direction", buyers: "buyers_direction", average: "average_order_value_direction", cancelled: "cancelled_orders_direction" };
+  const result = {};
+  for (const metric of metrics) {
+    const currentValue = current[metric], comparisonValue = previous[metric];
+    if (typeof currentValue !== "number" || !Number.isFinite(currentValue) || typeof comparisonValue !== "number" || !Number.isFinite(comparisonValue)) continue;
+    result[keys[metric]] = { currentValue, comparisonValue,
+      direction: currentValue > comparisonValue ? "increase" : currentValue < comparisonValue ? "decrease" : "stable",
+      period: `${now.from}/${now.to}`, comparisonPeriod: `${then.from}/${then.to}` };
+  }
+  return result;
+}
+
 function causeText({ label, now, then }, question) {
   if (!now.orders && !then.orders) return `Không có đơn hàng nào trong ${label} và kỳ liền trước nên chưa có gì để phân tích.`;
   const day = (text) => text.split("-").reverse().join("/");
@@ -536,9 +598,9 @@ const CAPABILITIES = {
   // Fixed rules over the last 30 days of sales; every suggestion names the figure behind it.
   async action_plan(step, context) {
     const plan = await CAPABILITIES.advice(step, context);
-    return step.dispose ? `Khoan vứt, vứt là mất trắng vốn. Thử xả hàng, ghép combo hoặc trưng chỗ dễ thấy trước; món nào vẫn không ai mua thì chuyển sang ngừng bán.\n${plan}` : plan;
+    const answer = step.dispose ? `Khoan v\u1ee9t, v\u1ee9t l\u00e0 m\u1ea5t tr\u1eafng v\u1ed1n. Th\u1eed x\u1ea3 h\u00e0ng, gh\u00e9p combo ho\u1eb7c tr\u01b0ng ch\u1ed7 d\u1ec5 th\u1ea5y tr\u01b0\u1edbc; m\u00f3n n\u00e0o v\u1eabn kh\u00f4ng ai mua th\u00ec chuy\u1ec3n sang ng\u1eebng b\u00e1n.\n${plan}` : plan;
+    return /^Ch\u01b0a c\u00f3 d\u1eef li\u1ec7u/.test(plan) ? answer : `D\u1eef li\u1ec7u quan s\u00e1t v\u00e0 \u0111\u1ec1 xu\u1ea5t tham kh\u1ea3o (kh\u00f4ng ph\u1ea3i d\u1ef1 b\u00e1o):\n${answer}`;
   },
-
   async advice(step, context) {
     const range = await resolveRange({ relative: "last_days", days: PLAN_WINDOW }, context);
     if (!range) return "Chưa có dữ liệu bán hàng để đề xuất.";
@@ -562,11 +624,7 @@ const CAPABILITIES = {
     const cancelledBy = new Map(ranked.map(([name, row]) => [normalize(name), row.orders]));
 
     const best = sold.filter((item) => item.quantity > 0 && stock.has(normalize(item.name))).sort((a, b) => b.quantity - a.quantity).slice(0, 3)
-      .map((item) => {
-        const left = stock.get(normalize(item.name)).quantity;
-        const need = Math.ceil((item.quantity / PLAN_WINDOW) * step.horizon);
-        return { ...item, left, need, short: left !== null && left < need, dropped: cancelledBy.get(normalize(item.name)) || 0 };
-      });
+      .map((item) => ({ ...item, left: stock.get(normalize(item.name)).quantity, dropped: cancelledBy.get(normalize(item.name)) || 0 }));
     const unsold = sold.filter((item) => item.quantity === 0 && stock.has(normalize(item.name)))
       .map((item) => stock.get(normalize(item.name))).sort((a, b) => (b.quantity || 0) - (a.quantity || 0));
     const approval = allTime.status.pending_approval || 0, pending = allTime.status.pending || 0;
@@ -589,14 +647,13 @@ const CAPABILITIES = {
 
     const parts = {
       best() {
-        if (!best.length) return "Kỳ này chưa bán được mặt hàng nào nên chưa có hàng bán chạy để đề xuất.";
+        if (!best.length) return "Ch\u01b0a c\u00f3 m\u1eb7t h\u00e0ng n\u00e0o b\u00e1n trong k\u1ef3 n\u00e0y.";
         const lines = best.map((item) => {
-          const advice = item.left === null ? "chưa có số liệu tồn kho, cần kiểm kho"
-            : item.short ? `tồn ${num(item.left)}, dự kiến cần ${num(item.need)} → nhập thêm khoảng ${num(item.need - item.left)}`
-              : `tồn ${num(item.left)}, đủ cho nhu cầu dự kiến ${num(item.need)} → giữ vị trí trưng bày tốt`;
-          return `- ${item.name} (bán ${num(item.quantity)}): ${advice}.${item.dropped ? ` Mặt hàng này cũng nằm trong ${num(item.dropped)} đơn hủy, nên xác minh nguyên nhân trước khi nhập nhiều.` : ""}`;
+          const stockFact = item.left === null ? "ch\u01b0a c\u00f3 d\u1eef li\u1ec7u t\u1ed3n kho" : `t\u1ed3n hi\u1ec7n t\u1ea1i ${num(item.left)}`;
+          const recommendation = item.left === null ? "ki\u1ec3m kho tr\u01b0\u1edbc khi quy\u1ebft \u0111\u1ecbnh nh\u1eadp" : "\u0111\u1ed1i chi\u1ebfu v\u1edbi k\u1ebf ho\u1ea1ch b\u1ed5 sung \u0111\u00e3 \u0111\u01b0\u1ee3c duy\u1ec7t tr\u01b0\u1edbc khi \u0111\u1eb7t th\u00eam";
+          return `- ${item.name}: \u0111\u00e3 b\u00e1n ${num(item.quantity)} trong k\u1ef3; ${stockFact}. \u0110\u1ec1 xu\u1ea5t: ${recommendation}.${item.dropped ? ` S\u1ea3n ph\u1ea9m c\u0169ng xu\u1ea5t hi\u1ec7n trong ${num(item.dropped)} \u0111\u01a1n h\u1ee7y; ki\u1ec3m tra l\u00fd do ghi nh\u1eadn tr\u01b0\u1edbc khi quy\u1ebft \u0111\u1ecbnh.` : ""}`;
         });
-        return `Hàng bán chạy cho ${horizon}:\n${lines.join("\n")}`;
+        return `D\u1eef li\u1ec7u s\u1ea3n ph\u1ea9m trong ${periodText(range)}:\n${lines.join("\n")}`;
       },
       cancelled() {
         if (!ranked.length) return "Không có đơn hủy trong kỳ.";
@@ -627,16 +684,15 @@ const CAPABILITIES = {
       },
       aov() {
         const average = total.orders ? total.revenue / total.orders : 0;
-        if (!average) return "Chưa có đơn trong kỳ để tính giá trị đơn trung bình.";
-        const anchor = best[0] ? `, ví dụ kèm ${best[0].name}` : "";
-        return `Giá trị đơn trung bình đang là ${num(Math.round(average * 100) / 100)}.\n- Gợi ý mua kèm khi tạo đơn${anchor}.\n- Gom 2–3 món thành combo.\n- Đặt mốc ưu đãi quanh ${num(Math.round(average * 1.2 * 100) / 100)} (cao hơn trung bình 20%) rồi đo lại.`;
+        if (!average) return "Ch\u01b0a c\u00f3 \u0111\u01a1n trong k\u1ef3 \u0111\u1ec3 t\u00ednh gi\u00e1 tr\u1ecb \u0111\u01a1n trung b\u00ecnh.";
+        return `Gi\u00e1 tr\u1ecb \u0111\u01a1n trung b\u00ecnh quan s\u00e1t \u0111\u01b0\u1ee3c l\u00e0 ${num(Math.round(average * 100) / 100)}.\n- \u0110\u1ec1 xu\u1ea5t tham kh\u1ea3o: th\u1eed m\u1ed9t c\u00e1ch mua k\u00e8m ho\u1eb7c combo r\u00f5 r\u00e0ng, sau \u0111\u00f3 \u0111o l\u1ea1i AOV; kh\u00f4ng c\u00f3 m\u1ee5c ti\u00eau hi\u1ec7u qu\u1ea3 \u0111\u01b0\u1ee3c suy ra t\u1eeb evidence hi\u1ec7n c\u00f3.`;
       },
       acquire() {
         return `Trong kỳ có ${num(buying)} khách mua trên tổng ${num(counts.all)} khách đã lưu.\n- Mời lại khách cũ trước, vì đã có sẵn trong hệ thống.\n- Ưu đãi cho đơn đầu của khách mới.\n- Trưng bày hàng bán chạy${best[0] ? ` như ${best[0].name}` : ""} ở vị trí dễ thấy.`;
       },
       staff() {
-        const people = staffTotal === null ? "" : `Cửa hàng có ${num(staffTotal)} nhân viên, `;
-        return `${people}${num(approval + pending)} đơn đang chờ.\n- Phân công một người xử lý đơn chờ mỗi ngày.\n- Hệ thống chưa có dữ liệu ca làm và giờ đông khách, nên chưa kết luận được có cần tuyển thêm.`;
+        const people = staffTotal === null ? "Ch\u01b0a c\u00f3 s\u1ed1 li\u1ec7u nh\u00e2n vi\u00ean, " : `C\u1eeda h\u00e0ng c\u00f3 ${num(staffTotal)} nh\u00e2n vi\u00ean, `;
+        return `${people}${num(approval + pending)} \u0111\u01a1n \u0111ang ch\u1edd.\n\u0110\u1ec1 xu\u1ea5t tham kh\u1ea3o: r\u00e0 so\u00e1t h\u00e0ng \u0111\u01a1n ch\u1edd. H\u1ec7 th\u1ed1ng ch\u01b0a c\u00f3 d\u1eef li\u1ec7u ca l\u00e0m ho\u1eb7c c\u00f4ng su\u1ea5t \u0111\u1ec3 k\u1ebft lu\u1eadn v\u1ec1 ph\u00e2n c\u00f4ng hay tuy\u1ec3n th\u00eam.`;
       },
       season() {
         const top = best.length ? best.map((item) => item.name).join(", ") : "chưa xác định được";
@@ -656,9 +712,7 @@ const CAPABILITIES = {
 
     const priorities = [];
     if (approval || pending) priorities.push(`Xử lý ${num(approval + pending)} đơn đang chờ.`);
-    const urgent = best.find((item) => item.short);
-    if (urgent) priorities.push(`Nhập thêm khoảng ${num(urgent.need - urgent.left)} ${urgent.name}${urgent.dropped ? `, nhưng kiểm tra trước vì có ${num(urgent.dropped)} đơn hủy` : ""}.`);
-    if (ranked.length && !(urgent && normalize(ranked[0][0]) === normalize(urgent.name))) priorities.push(`Tìm nguyên nhân hủy đơn của ${ranked[0][0]} (${num(ranked[0][1].orders)} đơn).`);
+    if (ranked.length) priorities.push(`\u0110\u1ec1 xu\u1ea5t: r\u00e0 so\u00e1t l\u00fd do ghi nh\u1eadn c\u1ee7a ${ranked[0][0]} (${num(ranked[0][1].orders)} \u0111\u01a1n h\u1ee7y).`);
     if (unsold.length) priorities.push(`Khuyến mãi hoặc bán kèm cho hàng không có đơn (${num(unsold.length)} mặt hàng).`);
     if (!priorities.length) return `Chưa thấy việc gì cần ưu tiên cho ${horizon}, ${basis}.`;
     const lines = priorities.slice(0, 3).map((line, i) => `${i + 1}. ${line}`);
@@ -975,12 +1029,16 @@ const CAPABILITIES = {
 
   async employee_performance(step, context) {
     const range = await resolveRange(step.range, context);
-    const results = await perStore(context, (id) => getEmployeePerformance(id, context.token, context.signal, range ? { from: range.from, to: range.to } : undefined));
-    const rows = results.flatMap(({ data }) => data?.employees || []).sort((a, b) => Number(b.approved_orders) - Number(a.approved_orders)).slice(0, 5);
-    if (!rows.length) return `Chưa có dữ liệu đơn theo nhân viên trong ${periodText(range)}.`;
-    return `Nhân viên có nhiều đơn được duyệt nhất, ${periodText(range)}: ${rows.map((row, i) => `${i + 1}. ${row.name} (${num(row.approved_orders)} đơn)`).join(", ")}.`;
+    const results = await perStore(context, (id) => getEmployeeCompletions(id, context.token, context.signal, range ? { from: range.from, to: range.to } : undefined));
+    const count = results.reduce((sum, row) => sum + aggregateEmployeeCompletionCount(row.data), 0);
+    context.metrics.employee_completed_order_count = count;
+    const when = range ? periodText(range) : "to\u00e0n th\u1eddi gian";
+    return `${scopeName(context)} c\u00f3 ${num(count)} \u0111\u01a1n \u0111\u00e3 ho\u00e0n t\u1ea5t v\u00e0 c\u00f3 ghi nh\u1eadn nh\u00e2n vi\u00ean x\u1eed l\u00fd trong ${when}; s\u1ed1 li\u1ec7u n\u00e0y kh\u00f4ng x\u1ebfp h\u1ea1ng t\u1eebng nh\u00e2n vi\u00ean.`;
   },
 
+  async employee_completion_count(step, context) {
+    return CAPABILITIES.employee_performance(step, context);
+  },
   async store_info(step, context) {
     const rows = await Promise.all(storesOf(context).slice(0, 15).map((id) => getStore(id, context.token, context.signal)));
     const describe = (store) => {
@@ -1053,33 +1111,47 @@ const sign = (now, then) => (then ? Math.sign(now - then) : null);
 const moved = (name, direction) => (direction === null ? null : `${name} ${direction > 0 ? "tăng" : direction < 0 ? "giảm" : "không đổi"} so với kỳ trước.`);
 async function insightFacts(insight, context, question) {
   const facts = [], directions = {};
-  let text, remark;
+  let text, remark, observations = {}, inventorySnapshot = null;
   if (insight.topic === "products") {
     const range = await resolveRange(insight.range || { relative: "last_days", days: 30 }, context);
-    const [sold, products] = await Promise.all([productSales(context, range), catalogue(context)]);
+    const previousRange = precedingEqualLengthRange(range);
+    const products = await catalogue(context);
+    const [sold, previousSold] = await Promise.all([productSales(context, range, products), previousRange ? productSales(context, previousRange, products) : Promise.resolve(null)]);
     const selling = sold.filter((item) => item.quantity > 0);
     const idle = Math.max(0, products.filter(isActive).length - selling.length);
     const top = [...selling].sort((a, b) => b.quantity - a.quantity).slice(0, 3);
+    if (previousRange && previousSold) {
+      const currentUnits = sold.reduce((total, item) => total + Number(item.quantity || 0), 0);
+      const comparisonUnits = previousSold.reduce((total, item) => total + Number(item.quantity || 0), 0);
+      observations.product_units_direction = { currentValue: currentUnits, comparisonValue: comparisonUnits,
+        direction: currentUnits > comparisonUnits ? "increase" : currentUnits < comparisonUnits ? "decrease" : "stable",
+        period: `${range.from}/${range.to}`, comparisonPeriod: `${previousRange.from}/${previousRange.to}` };
+    }
     text = `${periodText(range)}: ${num(selling.length)} mặt hàng có bán, ${num(idle)} mặt hàng đang bán nhưng không có đơn.${top.length ? ` Bán chạy nhất: ${top.map((item) => `${item.name} (${num(item.quantity)})`).join(", ")}.` : ""}`;
     facts.push(selling.length ? "Có một vài mặt hàng bán chạy." : "Trong kỳ không có mặt hàng nào bán được.");
     if (idle > selling.length) facts.push("Phần lớn mặt hàng không có đơn nào.");
     remark = idle > selling.length ? "giữ đủ hàng bán chạy, xả hoặc ngừng nhập những món không có đơn." : "giữ đủ tồn cho các mặt hàng bán chạy.";
   } else if (insight.topic === "stock") {
-    const products = (await catalogue(context)).filter(isActive);
+    const products = (await catalogue(context)).filter((product) => isActive(product) && Number(product.is_deleted || 0) === 0);
     const known = products.filter((p) => stockOf(p) !== null);
-    const out = known.filter((p) => stockOf(p) <= 0).length, unknown = products.length - known.length;
-    text = `Kho có ${num(products.length)} mặt hàng đang bán: ${num(out)} mặt hàng hết hàng, ${num(unknown)} mặt hàng chưa có số liệu tồn.`;
-    facts.push(out ? "Có mặt hàng đã hết hàng." : "Chưa có mặt hàng nào hết hàng.");
-    if (unknown > known.length) facts.push("Phần lớn mặt hàng chưa được nhập số liệu tồn kho.");
-    remark = unknown > known.length ? "kiểm kho và nhập số tồn trước, nếu không sẽ không cảnh báo được hàng sắp hết." : "ưu tiên nhập các mặt hàng đã hết hoặc sắp hết.";
+    const out = known.filter((p) => stockOf(p) === 0).length, negative = known.filter((p) => stockOf(p) < 0).length, unknown = products.length - known.length;
+    const positive = known.filter((p) => stockOf(p) > 0).length;
+    inventorySnapshot = { active_product_count: products.length, zero_stock_product_count: out,
+      unknown_stock_product_count: unknown, positive_stock_product_count: positive, negative_stock_product_count: negative };
+    text = `Kho hiện có ${num(products.length)} mặt hàng đang kinh doanh: ${num(out)} có tồn bằng 0, ${num(unknown)} chưa có số liệu tồn (NULL), ${num(positive)} có tồn lớn hơn 0, ${num(negative)} có tồn âm cần xác minh.`;
+    facts.push(out ? "Có mặt hàng có số tồn bằng 0." : "Không có mặt hàng nào có số tồn bằng 0.");
+    if (unknown > 0) facts.push("NULL là chưa có số liệu tồn, không đồng nghĩa hết hàng.");
+    if (negative > 0) facts.push("Có số tồn âm cần xác minh dữ liệu.");
+    remark = "Không kết luận tồn thấp/cao hoặc đề xuất nhập hàng khi chưa có ngưỡng nghiệp vụ.";
   } else if (insight.topic === "staff") {
     text = `${await CAPABILITIES.staff_count({}, context)} ${await CAPABILITIES.employee_performance({ range: insight.range }, context)}`;
-    facts.push("Có số liệu số nhân viên và số đơn mỗi người đã duyệt.");
-    remark = "chia đều việc duyệt đơn và theo dõi người xử lý quá nhiều hoặc quá ít.";
+    facts.push("Store-level count of completed orders with completed_by attribution is available; individual employee identifiers are not included.");
+    remark = "The data does not include shift schedules or workload targets, so individual performance and staffing conclusions are unsupported.";
   } else {
     const breakdown = await causeBreakdown(context, insight.range);
     if (!breakdown) return { text: "Chưa có dữ liệu bán hàng để phân tích.", facts, directions, remark: null };
     const { now, then } = breakdown;
+    observations = commentaryObservations(breakdown, insight.topic);
     Object.assign(directions, { orders: sign(now.orders, then.orders), revenue: sign(now.revenue, then.revenue), buyers: sign(now.buyers, then.buyers), average: sign(now.average, then.average), cancelled: then.orders ? Math.sign(now.cancelled - then.cancelled) : null });
     text = causeText(breakdown, insight.why ? question : "");
     if (!insight.why) text = text.replace("\nĐây là đối chiếu số liệu, chưa khẳng định được nguyên nhân.", "").replace(/\n(Điểm đáng chú ý|Các chỉ số đo được)[^\n]*/, "");
@@ -1100,7 +1172,7 @@ async function insightFacts(insight, context, question) {
           : directions.orders < 0 ? "mời khách cũ quay lại và đẩy các mặt hàng bán chạy."
             : "giữ đủ hàng bán chạy và theo dõi tỷ lệ đơn hủy.";
   }
-  return { text, facts, directions, remark };
+  return { text, facts, directions, remark, observations, inventorySnapshot };
 }
 async function collectInsight(queryProfile, { storeId, storeIds, token, signal }) {
   const context = { storeId, storeIds, token, signal, role: queryProfile.access?.role, metrics: {} };
@@ -1112,7 +1184,7 @@ async function collectInsight(queryProfile, { storeId, storeIds, token, signal }
     console.error(JSON.stringify({ event: "insight_error", status: error.response?.status ?? null, code: error.code ?? null }));
     return { status: "error", reason: "EVIDENCE_RETRIEVAL_ERROR", error, data: null, evidence: null };
   }
-  return { status: "ok", data: { insight }, evidence: { source: `insight:${queryProfile.insight.topic}`, period: queryProfile.insight.range?.label || "recent", filters: { store_id: storeId }, metrics: {}, records: [] }, metadata: { insight: queryProfile.insight.topic } };
+  return { status: "ok", data: { insight }, evidence: { source: `insight:${queryProfile.insight.topic}`, period: insight.inventorySnapshot ? "current_snapshot" : (queryProfile.insight.range?.label || "recent"), filters: { store_id: storeId }, metrics: { ...(insight.inventorySnapshot || {}), commentaryObservations: insight.observations || {}, ...(insight.inventorySnapshot ? { inventorySnapshot: insight.inventorySnapshot } : {}) }, records: [] }, metadata: { insight: queryProfile.insight.topic } };
 }
 
 async function collectEvidence({ queryProfile = {}, routePlan = {}, storeId, storeIds, token, evidenceInput, runtime = "production", signal }) {
@@ -1235,4 +1307,4 @@ function answerWithPrivacy(intent, data, profile = {}) {
   if (intent === "comparison" && data?.per_store) return `Doanh thu theo cửa hàng: ${data.per_store.map((s,i)=>`hạng ${i+1} Store ${s.store_id} ${Number(s.total_revenue||0).toLocaleString("vi-VN")} VNĐ`).join("; ")}.`;
   return baseAnswer(intent, data, profile);
 }
-module.exports = { DENIED_OTHER_STORES, getStore, getProductSales, getRecentOrders, getCategories, getStaffCounts, getEmployeePerformance, collect, collectEvidence, resolveDefaultPeriods, getChainData, combineStoreData, mergeTopProducts, toEvidenceBundle, addPeriodScopedClaimMetrics, getEvidence, getSummary, getRevenue, getDailyRevenue, getTopProducts, getOrders, getCustomers, getCustomerTypeCounts, getTopCustomers, getNewCustomers, getStores, getProducts, answer: answerWithPrivacy, buildRuleAnswer: answerWithPrivacy, load: loadMall, getMallEvidence, getEvidenceMall: getMallEvidence, answerFor: mallAnswerFor };
+module.exports = { DENIED_OTHER_STORES, getStore, getProductSales, getRecentOrders, getCategories, getStaffCounts, getEmployeePerformance, getEmployeeCompletions, aggregateEmployeeCompletionCount, collect, collectEvidence, resolveDefaultPeriods, getChainData, combineStoreData, mergeTopProducts, toEvidenceBundle, dailyRevenueSeries, addPeriodScopedClaimMetrics, getEvidence, getSummary, getRevenue, getDailyRevenue, getTopProducts, getOrders, getCustomers, getCustomerTypeCounts, getTopCustomers, getNewCustomers, getStores, getProducts, answer: answerWithPrivacy, buildRuleAnswer: answerWithPrivacy, load: loadMall, getMallEvidence, getEvidenceMall: getMallEvidence, answerFor: mallAnswerFor };

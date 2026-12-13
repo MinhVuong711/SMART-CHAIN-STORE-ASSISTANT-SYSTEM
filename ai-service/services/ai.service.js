@@ -398,7 +398,10 @@ async function runPipeline({ question, user = {}, storeId, storeIds, token, evid
       return { status: "ok", queryProfile, routePlan: { route: "SAFE_REDIRECT", reason: "STORE_SCOPE_CONFLICT" }, evidenceBundle: null, safeEvidence: null, draftResponse: null, verifiedResponse: { status: "NOT_APPLICABLE", answer, claims: [] }, fallbackRequired: false, answer };
     }
   }
-  let routePlan = paretoRouter.plan({ queryProfile, routingState });
+  const commentaryRouteProfile = queryProfile.insight && ["business", "customers", "products", "stock"].includes(queryProfile.insight.topic)
+    ? { ...queryProfile, lookup: false }
+    : queryProfile;
+  let routePlan = paretoRouter.plan({ queryProfile: commentaryRouteProfile, routingState });
   routePlan = { ...routePlan, queryProfile };
   await appendPipelineStageTrace({ stage: "after_router", ...queryProfileTrace(queryProfile), routeType: typeof routePlan.route === "string" ? routePlan.route : null });
   if (routePlan.route !== "AUTH_DENIED" && queryProfile.ambiguity === "HIGH") routePlan = { ...routePlan, route: "CLARIFICATION", reason: "CLARIFICATION", selectedReason: "clarification required", clarificationQuestion: queryProfile.clarificationQuestion };
@@ -413,9 +416,45 @@ async function runPipeline({ question, user = {}, storeId, storeIds, token, evid
   }
   if (evidenceResult.status !== "ok") return { status: "error", reason: evidenceResult.reason || "EVIDENCE_ERROR", queryProfile, routePlan, evidenceBundle: evidenceResult.evidence, answer: "Hiện chưa lấy được dữ liệu từ hệ thống. Vui lòng thử lại sau." };
   const evidenceBundle = evidenceResult.evidence;
+  if (queryProfile.intent === "trend" && !(Array.isArray(evidenceBundle?.metrics?.revenue) && evidenceBundle.metrics.revenue.length >= 2)) {
+    const answer = evidenceOrchestration.buildRuleAnswer(queryProfile.intent, evidenceResult.data, queryProfile);
+    return { status: "ok", queryProfile, routePlan, evidenceBundle, safeEvidence: null, draftResponse: null, verifiedResponse: { status: "NOT_APPLICABLE", answer, claims: [], fallbackReason: "TREND_SERIES_INSUFFICIENT" }, fallbackRequired: false, answer, fallbackReason: "TREND_SERIES_INSUFFICIENT" };
+  }
   // Open questions: figures first, then a remark from the local model if it holds up.
   if (queryProfile.insight && evidenceResult.data?.insight) {
     const insight = evidenceResult.data.insight;
+    if (["business", "customers", "products", "stock"].includes(insight.topic)) {
+      const isInventory = insight.topic === "stock";
+      const protectedCommentary = isInventory ? masking.protectInventorySnapshot(evidenceBundle) : masking.protectCommentary(evidenceBundle);
+      const fallbackAnswer = [insight.text, insight.remark && `G\u1ee3i \u00fd: ${insight.remark}`].filter(Boolean).join("\n");
+      if (protectedCommentary.status !== "ok" || routePlan.route === "RULE") {
+        return { status: "ok", queryProfile, routePlan, evidenceBundle, safeEvidence: protectedCommentary.safeEvidence, draftResponse: null,
+          verifiedResponse: { status: "NOT_APPLICABLE", answer: fallbackAnswer, claims: [], fallbackReason: "COMMENTARY_EVIDENCE_INSUFFICIENT" },
+          fallbackRequired: false, fallbackReason: "COMMENTARY_EVIDENCE_INSUFFICIENT", answer: fallbackAnswer };
+      }
+      const commentaryProfile = { ...queryProfile, question: isInventory ? "Tóm tắt snapshot tồn kho hiện tại." : "Viết nhận xét ngắn chỉ từ các fact so sánh được cấp.", intent: isInventory ? "inventory_analysis" : "commentary", metrics: protectedCommentary.claimContract.claimableMetrics };
+      const commentaryRoutePlan = { ...routePlan, queryProfile: commentaryProfile };
+      const generationStartedAt = Date.now();
+      const draft = await groundedGeneration.generateDraft({ queryProfile: commentaryProfile, routePlan: commentaryRoutePlan,
+        safeEvidence: protectedCommentary.safeEvidence, claimContract: protectedCommentary.claimContract, draftInput, runtime, signal });
+      const isModelDraft = draft.status === "ok" && !draft.response?._fallback && draft.metadata?.provider !== "deterministic_grounded_fallback" && draft.response?.provider !== "deterministic_grounded_fallback";
+      const verified = isModelDraft ? semanticReanchoring.verifyDraft({ draftResponse: draft.response,
+        evidenceBundle, routePlan: commentaryRoutePlan, claimContract: protectedCommentary.claimContract })
+        : { status: "NOT_RUN", answer: "", claims: [], fallbackReason: draft.reason || draft.metadata?.providerFailureCode || "GENERATION_FALLBACK", issues: [] };
+      const failed = ["FAIL", "REPAIR", "error"].includes(verified.status) || !isModelDraft;
+      const answer = failed ? fallbackAnswer : isInventory ? verified.answer : `${insight.text}\nNh\u1eadn x\u00e9t: ${verified.answer}${insight.remark ? `\nG\u1ee3i \u00fd: ${insight.remark}` : ""}`;
+      await appendPipelineStageTrace({ stage: "commentary_complete", traceId, routeType: routePlan.route,
+        provider: typeof draft.response?.provider === "string" ? draft.response.provider : (typeof draft.metadata?.provider === "string" ? draft.metadata.provider : null),
+        model: typeof draft.response?.model === "string" ? draft.response.model : null,
+        draftStatus: isModelDraft ? "PRESENT" : "UNAVAILABLE", module6Status: failed ? (isModelDraft ? verified.status : "NOT_RUN") : verified.status,
+        fallbackReason: failed ? (verified.fallbackReason || draft.reason || "COMMENTARY_DRAFT_REJECTED") : null,
+        evidenceMetricKeys: Object.keys(protectedCommentary.safeEvidence.metrics), claimableMetrics: protectedCommentary.claimContract.claimableMetrics,
+        elapsedMs: Date.now() - generationStartedAt });
+      return { status: "ok", queryProfile, routePlan, evidenceBundle, safeEvidence: protectedCommentary.safeEvidence,
+        draftResponse: isModelDraft ? { answer: draft.response?.answer, claims: draft.response?.claims, provider: draft.response?.provider || draft.metadata?.provider || null } : null,
+        verifiedResponse: { ...verified, answer, fallbackReason: failed ? (verified.fallbackReason || draft.reason || "COMMENTARY_DRAFT_REJECTED") : null },
+        fallbackRequired: false, fallbackReason: failed ? (verified.fallbackReason || draft.reason || "COMMENTARY_DRAFT_REJECTED") : null, answer };
+    }
     const safeEvidence = masking.protectInsight(insight);
     const draft = await groundedGeneration.generateComment({ question: queryProfile.question || question, facts: safeEvidence.facts, signal });
     const problem = draft.status === "ok" ? semanticReanchoring.commentProblem(draft.text, insight) : draft.reason;
@@ -453,7 +492,7 @@ async function runPipeline({ question, user = {}, storeId, storeIds, token, evid
   const failed = ["FAIL", "REPAIR", "error"].includes(verifiedResponse.status);
   const fallback = failed ? groundedGeneration.deterministicGroundedFallback({ queryProfile, safeEvidence: protectedEvidence.safeEvidence, claimContract: protectedEvidence.claimContract, error: new Error(verifiedResponse.fallbackReason || "verification failed") }) : null;
   const deterministic = evidenceOrchestration.buildRuleAnswer(queryProfile.intent, evidenceResult.data, queryProfile);
-  const deterministicRequired = ["orders", "trend"].includes(queryProfile.intent) || queryProfile.privacyMode === "REDACTED_SUMMARY";
+  const deterministicRequired = ["orders"].includes(queryProfile.intent) || queryProfile.privacyMode === "REDACTED_SUMMARY";
   const answer = deterministicRequired ? deterministic : (failed ? (deterministic && !/^Chưa có đủ|^Hiện tại không thể/.test(deterministic) ? deterministic : fallback.answer) : verifiedResponse.answer);
   const finalResponse = deterministicRequired ? { ...verifiedResponse, status: deterministicRequired && verifiedResponse.status === "PASS" ? "REPAIR" : verifiedResponse.status, answer, claims: failed ? fallback.claims : (verifiedResponse.claims || []), fallbackRequired: false, fallbackReason: deterministicRequired ? "DETERMINISTIC_CAPABILITY_ANSWER" : verifiedResponse.fallbackReason } : (failed ? { ...verifiedResponse, status: "REPAIR", answer, claims: fallback.claims, fallbackRequired: false, fallbackReason: verifiedResponse.fallbackReason } : verifiedResponse);
   const verificationIssues = Array.isArray(verifiedResponse.issues) ? verifiedResponse.issues : Array.isArray(verifiedResponse.verification) ? verifiedResponse.verification : [];

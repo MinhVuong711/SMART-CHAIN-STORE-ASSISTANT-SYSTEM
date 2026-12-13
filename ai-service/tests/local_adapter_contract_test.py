@@ -78,6 +78,60 @@ class AdapterContractTests(unittest.TestCase):
         result = self.sanitize({"answer": "Comparison", "claims": []}, self.safe, self.contract)
         self.assertEqual(result["claims"], [])
 
+    def test_missing_or_blank_answer_is_classified_as_empty_draft(self):
+        claims = [
+            {"type": "numeric", "metric": "total_revenue_2011_10", "value": 100},
+            {"type": "numeric", "metric": "total_revenue_2011_11", "value": 120},
+        ]
+        for draft in (
+            {"claims": claims},
+            {"answer": "  ", "claims": claims},
+            {"draftResponse": {"claims": claims}},
+        ):
+            with self.subTest(has_answer=bool(draft.get("answer"))):
+                with self.assertRaises(RuntimeError) as raised:
+                    self.sanitize(draft, self.safe, self.contract)
+                self.assertEqual(str(raised.exception), "UNSUPPORTED_OR_EMPTY_DRAFT_RESPONSE")
+
+    def test_commentary_observation_claim_requires_exact_direction_and_windows(self):
+        safe = {"metrics": {"revenue_direction": "increase"}}
+        window = {"period": "2025-02-01/2025-02-28", "comparisonPeriod": "2025-01-01/2025-01-31"}
+        contract = {"taskType": "commentary", "claimableMetrics": ["revenue_direction"],
+                    "requiredMetrics": ["revenue_direction"], "observationDirections": ["increase", "decrease", "stable"],
+                    "observationWindows": {"revenue_direction": window}}
+        valid = {"answer": "Nhận xét: doanh thu tăng.", "claims": [
+            {"type": "observation", "metric": "revenue_direction", "value": "increase", **window}]}
+        result = self.sanitize(valid, safe, contract)
+        self.assertEqual(result["claims"][0]["value"], "increase")
+        self.assertEqual(result["claims"][0]["period"], window["period"])
+
+        invalid_claims = [
+            ({**valid, "claims": [{**valid["claims"][0], "value": "decrease"}]}, "value_mismatch"),
+            ({**valid, "claims": [{**valid["claims"][0], "period": "2025-03-01/2025-03-31"}]}, "period_mismatch"),
+            ({**valid, "claims": [{**valid["claims"][0], "comparisonPeriod": "2024-12-01/2024-12-31"}]}, "period_mismatch"),
+            ({**valid, "claims": [{**valid["claims"][0], "metric": "total_revenue"}]}, "metric_not_allowed"),
+            ({**valid, "claims": []}, "missing_claim"),
+        ]
+        for draft, category in invalid_claims:
+            with self.subTest(category=category):
+                with self.assertRaises(self.rejection) as raised:
+                    self.sanitize(draft, safe, contract)
+                self.assertEqual(raised.exception.category, category)
+
+        with self.assertRaises(self.rejection) as disabled:
+            self.sanitize(valid, safe, {**contract, "taskType": "trend"})
+        self.assertEqual(disabled.exception.category, "invalid_schema")
+
+    def test_commentary_empty_answer_is_still_rejected(self):
+        window = {"period": "2025-02-01/2025-02-28", "comparisonPeriod": "2025-01-01/2025-01-31"}
+        draft = {"answer": " ", "claims": [{"type": "observation", "metric": "revenue_direction",
+                 "value": "increase", **window}]}
+        contract = {"taskType": "commentary", "claimableMetrics": ["revenue_direction"], "requiredMetrics": ["revenue_direction"],
+                    "observationDirections": ["increase", "decrease", "stable"], "observationWindows": {"revenue_direction": window}}
+        with self.assertRaises(RuntimeError) as raised:
+            self.sanitize(draft, {"metrics": {"revenue_direction": "increase"}}, contract)
+        self.assertEqual(str(raised.exception), "UNSUPPORTED_OR_EMPTY_DRAFT_RESPONSE")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

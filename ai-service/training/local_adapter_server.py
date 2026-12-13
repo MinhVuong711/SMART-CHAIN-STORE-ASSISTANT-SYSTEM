@@ -85,7 +85,28 @@ def sanitize(draft, safe, contract):
     for claim in draft_claims:
         if not isinstance(claim,dict): raise ClaimContractRejection("invalid_schema", claim_count=len(draft_claims))
         metric=claim.get("metric"); value=claim.get("value")
+        claim_type=claim.get("type")
+        if claim_type not in {"numeric", "trend", "ranking", "observation"}: raise ClaimContractRejection("invalid_schema", metric, len(draft_claims))
         if not isinstance(metric, str) or metric not in allowed or metric not in supported: raise ClaimContractRejection("metric_not_allowed", metric, len(draft_claims))
+        if claim_type == "observation":
+            if (contract or {}).get("taskType") != "commentary": raise ClaimContractRejection("invalid_schema", metric, len(draft_claims))
+            if value not in (contract or {}).get("observationDirections", []): raise ClaimContractRejection("invalid_schema", metric, len(draft_claims))
+            if not contract_value_matches(value, supported[metric]): raise ClaimContractRejection("value_mismatch", metric, len(draft_claims))
+            windows=(contract or {}).get("observationWindows", {}).get(metric)
+            if not isinstance(windows,dict) or claim.get("period") != windows.get("period") or claim.get("comparisonPeriod") != windows.get("comparisonPeriod"):
+                raise ClaimContractRejection("period_mismatch", metric, len(draft_claims))
+            claims.append({"type":"observation","metric":metric,"value":value,"period":windows["period"],"comparisonPeriod":windows["comparisonPeriod"]})
+            continue
+        if claim_type == "trend":
+            series=supported.get(metric)
+            if metric != "revenue" or not isinstance(series,list): raise ClaimContractRejection("metric_not_allowed", metric, len(draft_claims))
+            points=sorted([(str(row.get("date", "")), Decimal(str(row.get("revenue")))) for row in series if isinstance(row,dict) and re.fullmatch(r"\d{4}-\d{2}-\d{2}",str(row.get("date", "")))],key=lambda item:item[0])
+            if len(points)<2: raise ClaimContractRejection("missing_evidence", metric, len(draft_claims))
+            delta=points[-1][1]-points[0][1]; expected="increase" if delta>0 else "decrease" if delta<0 else "stable"
+            if value not in (contract or {}).get("trendDirections",[]): raise ClaimContractRejection("invalid_schema", metric, len(draft_claims))
+            if value != expected: raise ClaimContractRejection("trend_mismatch", metric, len(draft_claims))
+            claims.append({"type":"trend","metric":metric,"value":value})
+            continue
         period=claim.get("period")
         metric_period=re.search(r"_(\d{4})_(\d{2})$", metric)
         if period is not None and metric_period:
@@ -95,6 +116,9 @@ def sanitize(draft, safe, contract):
         claims.append({k:claim[k] for k in ("type","metric","value") if k in claim})
     answer=str(draft.get("answer", ""))
     if not answer.strip(): raise RuntimeError("UNSUPPORTED_OR_EMPTY_DRAFT_RESPONSE")
+    required=set((contract or {}).get("requiredMetrics") or [])
+    if required and not required.issubset({claim.get("metric") for claim in claims}):
+        raise ClaimContractRejection("missing_claim", claim_count=len(claims))
     return {"answer":answer,"claims":claims}
 def generate(body):
     started=time.time()

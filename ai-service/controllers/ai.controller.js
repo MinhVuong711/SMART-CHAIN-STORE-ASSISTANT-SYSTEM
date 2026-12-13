@@ -82,6 +82,9 @@ exports.ask = async (req, res) => {
     if (typeof question !== "string" || question.trim() === "") {
       return res.status(400).json({ error: "Question is required" });
     }
+    const normalizedConversationHistory = Array.isArray(conversationHistory)
+      ? conversationHistory.slice(-20)
+      : [];
 
     const role = String(req.user.role || "").toLowerCase();
     if (role === "staff") return res.status(403).json({ error: "Tài khoản Staff không có quyền sử dụng Trợ lý AI." });
@@ -132,7 +135,8 @@ exports.ask = async (req, res) => {
       || /so sanh.*thang\s+\d+.*thang\s+\d+.*nam\s+\d{4}/i.test(question);
     if (isMultiPeriodComparison) {
       const result = await service.runPipeline({
-        question: question.trim(), storeId: parsedStoreId, storeIds, user: { ...req.user, access }, token,
+        question: question.trim(), storeId: parsedStoreId, storeIds,
+        user: { ...req.user, access, conversationHistory: normalizedConversationHistory }, token,
         runtime: "production", signal: abortController.signal,
       });
       return res.json({ answer: result.reason === "AUTH_DENIED" ? require("../services/evidence-orchestration.service").DENIED_OTHER_STORES : result.answer });
@@ -144,7 +148,7 @@ exports.ask = async (req, res) => {
       store_ids: storeIds,
       user: { ...req.user, access },
       token,
-      conversationHistory: Array.isArray(conversationHistory) ? conversationHistory.slice(-20) : [],
+      conversationHistory: normalizedConversationHistory,
       signal: abortController.signal,
     });
 

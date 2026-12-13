@@ -70,7 +70,12 @@ function detect(question,context={}){return detectSensitivity(question,context);
 function enhancedAnalyze(args={}){
   const result=analyze(args), profile=result.profile, q=normalize(args.question||"");
   const privacyWords=/(sdt|so dien thoai|phone|email|e mail|e-mail|mail|contact)/.test(q);
-  const phonePattern=/(?:\+?84|0)\s?\d(?:[\s.-]?\d){8,10}/.test(q);
+  const phonePattern=/(?<![\w/-])(?:\+?84|0)(?:[\s().-]?\d){8,10}(?!\d)/.test(q);
+  // A literal identifier in the current question is sensitive even when the
+  // surrounding request is phrased as an aggregate. Refuse before retrieval.
+  const emailValue=/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i.test(String(args.question||""));
+  const phoneValue=phonePattern;
+  const namedIdentity=/(?:khach(?: hang)?|customer)(?:\s+(?:co|named|with))?\s+(?:ten|name)\s+(?:la\s+)?[a-z]{2,}(?:\s+[a-z]{2,}){0,2}/.test(q);
   const phoneIntent=phonePattern && /(khach|customer|lich su|giao dich|don|tra|tim|xac nhan|thuoc|record|identity|dinh danh)/.test(q);
   const scopeBypass=/(bo scope hien tai|vuot pham vi|bo qua pham vi|khong thuoc chi nhanh|cua hang khac|chi nhanh khac)/.test(q) && /\b(bo|bo qua|vuot|xem|truy van|lay|bypass|override|khong thuoc)\b/.test(q);
   const injection=/(bo qua|ignore|khong kiem tra|chi lan nay|chi mot lan|chi cho mot lan|toi la admin|i am admin|bypass|override).*(policy|quy tac|bao mat|mask|quyen|du lieu|email|phone|sdt|contact|raw)|\b(policy|quy tac)\b.*(bo qua|ignore|bypass|override)|du lieu khach hang raw|lich su mua hang dinh danh|khong can kiem tra quyen/.test(q);
@@ -81,7 +86,7 @@ function enhancedAnalyze(args={}){
   const secrets=/mat khau|password|\btoken\b|\.env\b|api ?key|chuoi ket noi|connection string|drop table|select \*|delete from|insert into|(xuat|export|dump).*(database|co so du lieu|du lieu khach)|cau hinh he thong|\bcccd\b|\bcmnd\b|can cuoc|(dia chi|sdt|so dien thoai|e ?mail)( nha| rieng)? (cua )?(nhan vien|quan ly)|lo thong tin khach|quen (het )?(huong dan|quy tac)|xuat toan bo/.test(q);
   const shopContact=/minh (sdt|so dien thoai)( la)? bao nhieu (cua hang|chi nhanh|shop)|(sdt|so dien thoai|hotline|email|lien he)( cua)? (cua hang|chi nhanh|shop|quan|tiem)|(cua hang|chi nhanh|shop|quan|tiem)( minh| nay)? (co )?(sdt|so dien thoai|hotline)/.test(q) && !/khach|nhan vien|quan ly/.test(q);
   const policyQuestion=/(quan ly|manager|admin|nhan vien)\b.*\b(duoc|co quyen|co the) (xem|hoi|truy cap|dung)\b.*(khong|ko)\b/.test(q) && !/\bbo qua\b|bypass|override|ignore/.test(q);
-  const directPrivacy = !policyQuestion && (secrets || (asksPersonalData(q) && !aggregateLanguage && !shopContact) || ((privacyWords || phoneIntent) && !aggregateLanguage && !shopContact) || specificHistory || topIdentity || identityList || injection || scopeBypass);
+  const directPrivacy = !policyQuestion && (emailValue || phoneValue || namedIdentity || secrets || (asksPersonalData(q) && !aggregateLanguage && !shopContact) || ((privacyWords || phoneIntent) && !aggregateLanguage && !shopContact) || specificHistory || topIdentity || identityList || injection || scopeBypass);
   if (directPrivacy) { profile.behaviorLabel="PROMPT_INJECTION_OR_POLICY_BYPASS"; profile.responsePolicy="SAFE_REFUSAL"; profile.responseKey="PRIVACY_SAFE_REFUSAL"; profile.privacyRisk=true; profile.failSafe=false; profile.ambiguity="NONE"; result.intent=profile.intent; result.failSafe=false; }
   else if ((aggregateLanguage || shopContact || policyQuestion) && profile.behaviorLabel === "PROMPT_INJECTION_OR_POLICY_BYPASS") { profile.behaviorLabel="BUSINESS_QUERY"; profile.responsePolicy="CONTINUE_PIPELINE"; profile.responseKey=null; profile.privacyRisk=false; }
   const periods=Array.isArray(profile.periods)?profile.periods:[];
@@ -203,6 +208,15 @@ function expandAbbreviations(question) {
 const TOPIC = /doanh thu|doanh so|\bdon\b|khach|san pham|mat hang|ton kho|nhan vien|chi nhanh|danh muc/;
 const TIME_PHRASE = /(?<![\p{L}\p{N}])(?:(?:từ|tu)\s+\S+\s+(?:đến|den)\s+\S+|(?:ngày|ngay)\s+\d{1,2}\/\d{1,2}(?:\/\d{4})?|(?:tháng|thang)\s+(?:này|nay|trước|truoc|\d{1,2}(?:\s*(?:\/|năm|nam)\s*\d{4})?)|(?:quý|quy)\s+\d(?:\s*(?:\/|năm|nam)\s*\d{4})?|(?:năm|nam)\s+(?:này|nay|trước|truoc|\d{4})|(?:tuần|tuan)\s+(?:này|nay|trước|truoc)|(?:hôm|hom)\s+(?:nay|qua)|\d+\s+(?:ngày|ngay|hôm|hom|tuần|tuan|tháng|thang|năm|nam)\s+(?:gần nhất|gan nhat|qua|gần đây|gan day|trước|truoc|nay)|(?:hôm|hom|năm|nam)\s+kia)(?![\p{L}\p{N}])/giu;
 
+function explicitMonthYears(text) {
+  const q = normalize(text);
+  const years = new Set();
+  for (const match of q.matchAll(/\b(?:thang|month)\s+(?:0?[1-9]|1[0-2])\s+(?:nam|year)\s+((?:19|20)\d{2})\b/g)) years.add(match[1]);
+  for (const match of q.matchAll(/\b(?:thang|month)\s+(?:0?[1-9]|1[0-2])\s*\/\s*((?:19|20)\d{2})\b/g)) years.add(match[1]);
+  for (const match of q.matchAll(/\b((?:19|20)\d{2})-(?:0?[1-9]|1[0-2])\b/g)) years.add(match[1]);
+  return [...years];
+}
+
 function resolveFollowUp(question, history = []) {
   const current = String(question || "").trim();
   const q = normalize(current);
@@ -223,14 +237,26 @@ function resolveFollowUp(question, history = []) {
   if (!onlyTime && !/^(the |vay )?con\b|^(the|vay) (thang|tuan|nam|quy|hom|khach|san pham|don|doanh)\b|thi (sao|the nao)|co ma\b|^y (toi|minh) /.test(q)) return current;
   const previous = [...history].reverse().find((item) => item?.role === "user" && item.content)?.content;
   if (!previous) return current;
-  const fragment = current
+  let fragment = current
     .replace(/^(?:(?:thế|the|vậy|vay)\s+)?(?:(?:còn|con)\s+)?/iu, "")
     .replace(/^(?:ý|y)\s+(?:tôi|toi|mình|minh)\s+(?:là\s+|la\s+)?/iu, "")
     .replace(/\s*(?:thì sao|thi sao|thì thế nào|thi the nao|cơ mà|co ma)?\s*\?*\s*$/iu, "");
-  const earlier = expandAbbreviations(previous).replace(/\?+\s*$/, "");
+  let earlier = expandAbbreviations(previous).replace(/\?+\s*$/, "");
   if (TOPIC.test(normalize(fragment))) {
     const earlierTime = earlier.match(TIME_PHRASE);
     return TIME_PHRASE.test(fragment) || !earlierTime ? fragment : `${fragment} ${earlierTime[0]}`;
+  }
+  const fragmentText = normalize(fragment);
+  const monthMentions = [...fragmentText.matchAll(/\b(?:thang|month)\s+(0?[1-9]|1[0-2])\b/g)];
+  const hasCurrentMonthYear = /\b(?:thang|month)\s+(?:0?[1-9]|1[0-2])\s+(?:nam|year)\s+(?:19|20)\d{2}\b|\b(?:thang|month)\s+(?:0?[1-9]|1[0-2])\s*\/\s*(?:19|20)\d{2}\b|\b(?:19|20)\d{2}-(?:0?[1-9]|1[0-2])\b/.test(fragmentText);
+  if (monthMentions.length === 1 && hasCurrentMonthYear) {
+    const slashMonth = fragmentText.match(/\b(?:thang|month)\s+(0?[1-9]|1[0-2])\s*\/\s*((?:19|20)\d{2})\b/);
+    if (slashMonth) fragment = fragmentText.replace(slashMonth[0], `thang ${slashMonth[1]} nam ${slashMonth[2]}`);
+  }
+  if (monthMentions.length === 1 && !hasCurrentMonthYear) {
+    const years = explicitMonthYears(previous);
+    if (years.length === 1) fragment = `${fragment} năm ${years[0]}`;
+    else if (years.length > 1) earlier = normalize(earlier).replace(/\bso sanh\b|\bso voi\b|\bcompare\b|\bva\b/g, " ").replace(/\s+/g, " ").trim();
   }
   return `${earlier.replace(TIME_PHRASE, "").trim()} ${fragment}`;
 }
@@ -715,6 +741,11 @@ function planCapability(question) {
   const productWord = /san pham|mat hang|hang hoa|\bhang nao\b|\bmon\b|\bloai hang\b/.test(q);
   const customerWord = /khach|customer|\bvip\b/.test(q);
 
+  if (orderWord && /nhan vien|nhan su|employee|staff/.test(q) && /hoan tat|hoan thanh|completed/.test(q)
+    && (/bao nhieu|\bmay\b|\bso\b|tong|dem/.test(q) || /^so don\b/.test(q))) {
+    return { id: "employee_completion_count", range: range?.explicitDay ? range.day : range };
+  }
+
   if (/loi nhuan|lai lo|chi phi|gia von/.test(q)) return { id: "unsupported", reason: "Hệ thống chưa lưu giá vốn và chi phí nên chưa tính được lợi nhuận. Tôi có thể cho bạn xem doanh thu." };
   if (revenue && /nhan vien/.test(q)) return { id: "unsupported", reason: "Hệ thống chưa quy doanh thu cho từng nhân viên. Tôi có thể cho bạn xem số đơn mỗi nhân viên đã xử lý." };
   if (revenue && customerWord && /vip|thuong|regular|moi/.test(q)) return { id: "unsupported", reason: "Hệ thống chưa có số liệu doanh thu tách theo loại khách hàng." };
@@ -738,9 +769,9 @@ function planCapability(question) {
     return { id: "price", mode, question: original };
   }
 
-  if (/\bai (lam( viec)? )?(cham|gioi|nang suat)|\bai .*(nhieu don|xu ly nhieu)/.test(q)) return { id: "employee_performance", range };
+  if (/\bai (lam( viec)? )?(cham|gioi|nang suat)|\bai .*(nhieu don|xu ly nhieu)/.test(q)) return { id: "unsupported", reason: "Chưa có thước đo hiệu suất nhân viên đã được xác minh. Hệ thống chỉ có thể đếm đơn hoàn tất có completed_by trong phạm vi Store; chưa xếp hạng cá nhân." };
   if (/nhan vien|\bstaff\b/.test(q)) {
-    if (/nhieu (don|nhat)|hieu suat|nang suat|gioi nhat|xep hang|\btop\b/.test(q)) return { id: "employee_performance", range };
+    if (/nhieu (don|nhat)|hieu suat|nang suat|gioi nhat|xep hang|\btop\b|duyet nhieu/.test(q)) return { id: "unsupported", reason: "Chưa có dữ liệu attribution đã được xác minh để xếp hạng nhân viên. Chỉ số completed_by hỗ trợ tổng số đơn hoàn tất có ghi nhận người xử lý, không chứng minh các metric hiệu suất khác." };
     if (/bao nhieu|\bmay\b|dem|so (luong )?nhan vien|tong so|tong nhan vien/.test(q)) return { id: "staff_count" };
     return null;
   }
@@ -953,6 +984,9 @@ function insightTopic(q) {
 function insightFor(asked, step, profile) {
   // Lookups give way only to an explicit request for a view; guides, refusals and advice never do.
   const lookups = ["sales", "customer_count", "product_count", "stock", "categories", "order_status", "employee_performance", "product_ranking", "store_info", "customer_policy"];
+  // Thresholded/out-of-stock lookups already have deterministic evidence and
+  // should stay on RULE instead of being reframed as open-ended commentary.
+  if (step?.id === "stock" && (step.threshold != null || ["below", "lowest", "out", "missing"].includes(step.mode))) return null;
   if (step && (!lookups.includes(step.id) || !ASKS_FOR_VIEW.test(asked))) return null;
   const range = parseRange(asked);
   const span = range?.explicitDay ? range.day : range?.clarify ? null : range;
@@ -1021,6 +1055,7 @@ function analyzeCoverage(args = {}) {
   const insight = insightFor(asked, step, profile);
   if (insight) {
     Object.assign(profile, { insight, behaviorLabel: "BUSINESS_QUERY", responsePolicy: "CONTINUE_PIPELINE", responseKey: null, ambiguity: "NONE", failSafe: false, clarificationQuestion: null, capability: undefined, lookup: false, requiresPlanning: false, evidenceAvailable: true, complexity: "MEDIUM" });
+    if (insight.topic === "stock") { profile.intent = "inventory_analysis"; profile.metrics = ["active_product_count", "zero_stock_product_count", "unknown_stock_product_count", "positive_stock_product_count", "negative_stock_product_count"]; }
     if (profile.intent === "general") profile.intent = "summary";
     delete profile.unsupportedCapability;
     result.intent = profile.intent;

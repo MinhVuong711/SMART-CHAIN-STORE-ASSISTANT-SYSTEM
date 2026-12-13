@@ -16,7 +16,7 @@ assert.strictEqual(reanchor({ answer: "top", claims: [{ type: "ranking", metric:
 const rankedNumericEvidence = { metrics: { order_count: [{ id: 42, order_count: 398 }, { id: 7, order_count: 200 }] }, records: [{ id: 42, order_count: 398 }, { id: 7, order_count: 200 }] };
 assert.strictEqual(reanchor({ answer: "top", claims: [{ type: "numeric", metric: "order_count", value: 398 }] }, rankedNumericEvidence).status, "PASS");
 assert.strictEqual(reanchor({ answer: "trend", claims: [{ type: "trend", metric: "missing", direction: "increasing" }] }, evidence).status, "FAIL");
-const trendEvidence = { metrics: { revenue: [10, 20, 30] }, records: [] };
+const trendEvidence = { metrics: { revenue: [{date:"2025-01-01",revenue:10},{date:"2025-01-02",revenue:20},{date:"2025-01-03",revenue:30}] }, records: [] };
 assert.strictEqual(reanchor({ answer: "up", claims: [{ type: "trend", metric: "revenue", value: "increase" }] }, trendEvidence).status, "PASS");
 assert.strictEqual(reanchor({ answer: "down", claims: [{ type: "trend", metric: "revenue", value: "decrease" }] }, trendEvidence).status, "REPAIR");
 assert.strictEqual(reanchor({ answer: "bad", claims: [{ type: "trend", metric: "revenue", value: "revenue" }] }, trendEvidence).status, "FAIL");

@@ -3,6 +3,98 @@ const claimContract = require("./differential-masking.service");
 
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 
+const ADAPTER_PROFILE_FIELDS = ["question", "intent", "metrics", "aggregation", "timeRange", "timePolicy", "periods", "comparison"];
+const SUMMARY_METRICS = new Set(["revenue", "total_revenue", "orders", "total_orders", "order_count", "customers", "customer_count"]);
+const COMPARISON_PROFILE_METRICS = new Set(["revenue", "total_revenue", "orders", "total_orders", "order_count"]);
+const COMPARISON_METRIC = /^(?:revenue|total_revenue|orders|total_orders|order_count)_\d{4}_\d{2}$/;
+const COMPARISON_ROW_METRICS = new Set(["revenue", "total_revenue", "orders", "total_orders", "order_count"]);
+const COMMENTARY_METRICS = new Set(["revenue_direction", "orders_direction", "buyers_direction", "average_order_value_direction", "cancelled_orders_direction", "product_units_direction"]);
+const OBSERVATION_DIRECTIONS = new Set(["increase", "decrease", "stable"]);
+
+function adapterPeriod(value) {
+  if (typeof value === "string" && /^(?:\d{4}-\d{2}|\d{4}-\d{2}-\d{2})$/.test(value)) return value;
+  return null;
+}
+
+// Only Module 5 task semantics cross this boundary. Authenticated user/access,
+// history, store identifiers, route scores, filters and raw evidence rows stay
+// in the trusted Node pipeline.
+function projectAdapterPayload({ queryProfile = {}, routePlan = {}, safeEvidence = {}, claimContract: contract = {} }) {
+  const intent = typeof queryProfile.intent === "string" ? queryProfile.intent : "";
+  const isComparison = intent === "comparison";
+  const isSummary = intent === "summary";
+  const isTrend = intent === "trend";
+  const isCommentary = intent === "commentary";
+  const isInventory = intent === "inventory_analysis" && contract.taskType === "inventory_snapshot";
+  const inventoryMetrics = new Set(["active_product_count", "zero_stock_product_count", "unknown_stock_product_count", "positive_stock_product_count", "negative_stock_product_count"]);
+  const taskMetrics = isComparison ? COMPARISON_PROFILE_METRICS : isSummary ? SUMMARY_METRICS : isTrend ? new Set(["revenue"]) : isCommentary ? COMMENTARY_METRICS : isInventory ? inventoryMetrics : new Set();
+  const metricsInEvidence = safeEvidence.metrics && typeof safeEvidence.metrics === "object" ? safeEvidence.metrics : {};
+  const requestedClaimable = Array.isArray(contract.claimableMetrics) ? contract.claimableMetrics : [];
+  const allowedMetric = (metric) => typeof metric === "string"
+    && (isComparison ? (metric === "comparison" || COMPARISON_METRIC.test(metric)) : taskMetrics.has(metric));
+  const projectedMetrics = {};
+  for (const metric of requestedClaimable) {
+    if (metric === "comparison" && isComparison && metricsInEvidence.comparison && typeof metricsInEvidence.comparison === "object") {
+      const comparison = {};
+      for (const [period, row] of Object.entries(metricsInEvidence.comparison)) {
+        if (!adapterPeriod(period) || !row || typeof row !== "object") continue;
+        const values = {};
+        for (const [key, value] of Object.entries(row)) {
+          if (COMPARISON_ROW_METRICS.has(key) && typeof value === "number" && Number.isFinite(value)) values[key] = value;
+        }
+        if (Object.keys(values).length) comparison[period] = values;
+      }
+      if (Object.keys(comparison).length) projectedMetrics.comparison = comparison;
+      continue;
+    }
+    if (!allowedMetric(metric) || !Object.prototype.hasOwnProperty.call(metricsInEvidence, metric)) continue;
+    const value = metricsInEvidence[metric];
+    if (isTrend && metric === "revenue" && Array.isArray(value)) {
+      const series = value.map((row) => ({ date: adapterPeriod(row?.date), revenue: row?.revenue }))
+        .filter((row) => /^\d{4}-\d{2}-\d{2}$/.test(row.date || "") && typeof row.revenue === "number" && Number.isFinite(row.revenue))
+        .sort((a, b) => a.date.localeCompare(b.date));
+      if (series.length >= 2) projectedMetrics.revenue = series;
+    } else if (typeof value === "number" && Number.isFinite(value)) projectedMetrics[metric] = value;
+    else if (isCommentary && typeof value === "string" && OBSERVATION_DIRECTIONS.has(value)) projectedMetrics[metric] = value;
+  }
+  const claimableMetrics = requestedClaimable.filter((metric) => allowedMetric(metric) && Object.prototype.hasOwnProperty.call(projectedMetrics, metric));
+  const query = {};
+  for (const field of ADAPTER_PROFILE_FIELDS) {
+    const value = queryProfile[field];
+    if (field === "question" || field === "intent" || field === "aggregation" || field === "timeRange" || field === "timePolicy") {
+      if (typeof value === "string") query[field] = value;
+    } else if (field === "metrics" && Array.isArray(value)) {
+      query.metrics = value.filter((metric) => typeof metric === "string" && taskMetrics.has(metric));
+    } else if (field === "periods" && Array.isArray(value)) {
+      query.periods = value.map(adapterPeriod).filter(Boolean);
+    } else if (field === "comparison" && isComparison && value && typeof value === "object") {
+      query.comparison = Object.fromEntries(["currentPeriod", "comparisonPeriod"].filter((key) => adapterPeriod(value[key])).map((key) => [key, value[key]]));
+    }
+  }
+  const evidence = {
+    ...(safeEvidence.status === "available" ? { status: "available" } : {}),
+    ...(Array.isArray(safeEvidence.periods) ? { periods: safeEvidence.periods.map(adapterPeriod).filter(Boolean) } : {}),
+    ...(Array.isArray(safeEvidence.period) ? { period: safeEvidence.period.map(adapterPeriod).filter(Boolean) } : typeof safeEvidence.period === "string" && adapterPeriod(safeEvidence.period) ? { period: safeEvidence.period } : {}),
+    metrics: projectedMetrics,
+  };
+  const projectedContract = { claimableMetrics };
+  if (Array.isArray(contract.requiredMetrics)) projectedContract.requiredMetrics = contract.requiredMetrics.filter((metric) => allowedMetric(metric));
+  if (Array.isArray(contract.trendDirections)) projectedContract.trendDirections = contract.trendDirections.filter((value) => ["increase", "decrease", "stable"].includes(value));
+  if (isCommentary) {
+    projectedContract.taskType = "commentary";
+    projectedContract.observationDirections = [...OBSERVATION_DIRECTIONS];
+    const windows = contract.observationWindows && typeof contract.observationWindows === "object" ? contract.observationWindows : {};
+    projectedContract.observationWindows = Object.fromEntries(claimableMetrics.filter((metric) => {
+      const window = windows[metric]; return typeof window?.period === "string" && typeof window?.comparisonPeriod === "string";
+    }).map((metric) => [metric, windows[metric]]));
+  }
+  if (isInventory) {
+    projectedContract.taskType = "inventory_snapshot";
+    projectedContract.snapshot = "current";
+  }
+  return { queryProfile: query, routePlan: { ...(typeof routePlan.route === "string" ? { route: routePlan.route } : {}) }, safeEvidence: evidence, claimContract: projectedContract };
+}
+
 function localConfig(env = process.env) {
   const baseUrl = String(env.LOCAL_LLM_BASE_URL || "http://127.0.0.1:11434").trim().replace(/\/$/, "");
   let parsed;
@@ -28,7 +120,8 @@ function adapterConfig(env = process.env) {
 async function callLocalAdapter({ queryProfile, routePlan, safeEvidence, claimContract: claimContractInput, signal }) {
   const config = adapterConfig(); const started = Date.now();
   try {
-    const response = await axios.post(`${config.baseUrl}/generate`, { queryProfile, routePlan, safeEvidence, claimContract: claimContractInput }, { timeout: config.timeoutMs, signal, headers: { "Content-Type": "application/json" } });
+    const payload = projectAdapterPayload({ queryProfile, routePlan, safeEvidence, claimContract: claimContractInput });
+    const response = await axios.post(`${config.baseUrl}/generate`, payload, { timeout: config.timeoutMs, signal, headers: { "Content-Type": "application/json" } });
     const normalized = claimContract.normalizeStructured(response.data, claimContractInput?.claimableMetrics || []);
     return { ...normalized, provider: "local_qwen_adapter", model: config.model, experimentConfigSignature: config.signature, latencyMs: Date.now() - started, usageMetadata: response.data.usageMetadata || null, _usageMetadata: response.data.usageMetadata || null };
   } catch (error) {
@@ -194,7 +287,13 @@ async function callLLM(systemPrompt, userMessage, claimableMetrics = [], options
   return callGemini(systemPrompt, userMessage, claimableMetrics, options);
 }
 
-function buildPrompt({ safeEvidence, claimableMetrics = [], route, question }) {
+function buildPrompt({ safeEvidence, claimableMetrics = [], route, question, claimContract = {} }) {
+  if (claimContract.taskType === "inventory_snapshot") {
+    return `Return JSON with a non-empty answer and exactly one numeric claim for each required metric: ${claimContract.requiredMetrics.join(", ")}. Copy values from SafeEvidence exactly. Use only current snapshot facts; distinguish stock=0, stock=NULL/unknown, stock>0, and stock<0 (negative values require verification). Do not infer low/high stock, trends, causes, or recommendations. Never treat NULL as zero. Question: ${question || ""}\nSafeEvidence: ${JSON.stringify(safeEvidence)}\nClaimContract: ${JSON.stringify(claimContract)}`;
+  }
+  if (claimContract.taskType === "commentary") {
+    return `Return JSON with a non-empty answer and observation claims only. Use only metrics ${claimableMetrics.join(", ")}. Each claim value must equal SafeEvidence.metrics and its period/comparisonPeriod must equal ClaimContract.observationWindows. Write only clauses in the form metric label plus increase/decrease/stable direction; include no numbers, dates, causes, recommendations, or extra facts. Do not infer causation. Question: ${question || ""}\nSafeEvidence: ${JSON.stringify(safeEvidence)}\nClaimContract: ${JSON.stringify(claimContract)}`;
+  }
   return `Answer only from SafeEvidence. Return JSON with answer and claims. Claims use only canonical metrics: ${claimableMetrics.join(", ")}. Trend values must be increase, decrease, or stable. Route: ${route || "LLM_ASSISTED"}. Question: ${question || ""}\nSafeEvidence:\n${JSON.stringify(safeEvidence)}`;
 }
 
@@ -290,7 +389,11 @@ function deterministicGroundedFallback({ queryProfile = {}, safeEvidence = {}, c
 async function generate({ question, route, routePlan, queryProfile, safeEvidence, claimableMetrics = [], claimContract: claimContractInput, signal, draftInput }) {
   if (draftInput !== undefined && draftInput !== null) return { status: "ok", response: typeof draftInput === "string" ? JSON.parse(draftInput) : draftInput, metadata: { mode: "fixture" } };
   if (route === "RULE") return { status: "bypass", reason: "RULE_ROUTE_NO_LLM" };
-  try { const options = { signal, queryProfile, routePlan, safeEvidence, claimContract: claimContractInput || { claimableMetrics } }; const response = await callLLM(buildPrompt({ safeEvidence, claimableMetrics, route, question }), question, claimableMetrics, options); response.answer = normalizePresentation(response.answer, response.claims); return { status: "ok", response, metadata: { provider: response.provider, model: response.model, usageMetadata: response._usageMetadata || response.usageMetadata || null } }; } catch (error) {
+  const provider = String(process.env.LLM_PROVIDER || "").trim().toLowerCase();
+  if (["commentary", "inventory_snapshot"].includes(claimContractInput?.taskType) && !["local_qwen_adapter", "local-adapter"].includes(provider)) {
+    return { status: "error", reason: `${claimContractInput.taskType.toUpperCase()}_REQUIRES_LOCAL_ADAPTER`, response: null, metadata: { provider: "not_called" } };
+  }
+  try { const options = { signal, queryProfile, routePlan, safeEvidence, claimContract: claimContractInput || { claimableMetrics } }; const response = await callLLM(buildPrompt({ safeEvidence, claimableMetrics, route, question, claimContract: options.claimContract }), question, claimableMetrics, options); response.answer = normalizePresentation(response.answer, response.claims); return { status: "ok", response, metadata: { provider: response.provider, model: response.model, usageMetadata: response._usageMetadata || response.usageMetadata || null } }; } catch (error) {
     const fallback = deterministicGroundedFallback({ queryProfile, safeEvidence, claimContract: claimContractInput || { claimableMetrics }, error });
     return { status: "ok", response: fallback, metadata: { provider: "deterministic_grounded_fallback", status: "fallback", fallback: true, providerFailureCode: typeof (error?.providerMeta?.providerErrorCode || error?.providerMeta?.code || error?.code) === "string" ? (error.providerMeta?.providerErrorCode || error.providerMeta?.code || error.code) : null, providerFailureType: typeof (error?.providerMeta?.providerErrorType || error?.providerMeta?.type) === "string" ? (error.providerMeta?.providerErrorType || error.providerMeta?.type) : null, adapterError: redactProviderMessage(error?.providerMeta?.providerErrorMessage || error?.providerMeta?.message || error?.message || "provider unavailable") } };
   }
@@ -350,4 +453,4 @@ async function chooseIntent({ question, menu, signal }) {
   }
 }
 
-module.exports = { chooseIntent, generateComment, generate, generateDraft, callLLM, callGemini, callOpenAI, callLocal, localConfig, normalizeStructured, schemaFor, stripJsonFence, providerMeta, buildProviderMeta: providerMeta, redactProviderMessage, deterministicGroundedFallback, normalizePresentation };
+module.exports = { chooseIntent, generateComment, generate, generateDraft, callLLM, callGemini, callOpenAI, callLocal, localConfig, normalizeStructured, schemaFor, stripJsonFence, providerMeta, buildProviderMeta: providerMeta, redactProviderMessage, deterministicGroundedFallback, normalizePresentation, projectAdapterPayload };
