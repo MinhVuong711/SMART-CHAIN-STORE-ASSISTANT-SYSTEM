@@ -218,7 +218,7 @@ exports.update = async (req, res) => {
 
     res.json({ message: "Updated" });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(err.statusCode === 400 ? 400 : 500).json({ error: err.message });
   }
 };
 

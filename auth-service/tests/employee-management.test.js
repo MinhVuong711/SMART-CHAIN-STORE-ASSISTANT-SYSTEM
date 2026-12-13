@@ -398,6 +398,27 @@ async function run() {
     assert.strictEqual(clearOwnNationalId.status, 200);
     assert.strictEqual(users[0].national_id_encrypted, null);
 
+    // Managers and staff cannot edit their personal profile through the API.
+    const managerSelfProfileEdit = await request(baseUrl, "PATCH", "/auth/profile", manager, {
+      full_name: "Quản lý tự sửa",
+    });
+    assert.strictEqual(managerSelfProfileEdit.status, 403);
+    assert.strictEqual(users[3].full_name, "Quản lý Một");
+    const staffSelfProfileEdit = await request(baseUrl, "PATCH", "/auth/profile", staffOne, {
+      phone: "0912345678",
+    });
+    assert.strictEqual(staffSelfProfileEdit.status, 403);
+    const staffSetNationalId = await request(baseUrl, "PATCH", "/auth/profile", staffOne, {
+      national_id: "012345678901",
+    });
+    assert.strictEqual(staffSetNationalId.status, 403);
+    assert.strictEqual(users[0].national_id_encrypted, null);
+    const staffMixedEdit = await request(baseUrl, "PATCH", "/auth/profile", staffOne, {
+      national_id: null,
+      full_name: "Lén sửa",
+    });
+    assert.strictEqual(staffMixedEdit.status, 403);
+
     const staffEdit = await request(baseUrl, "PATCH", "/auth/employees/21", staffOne, {
       full_name: "Không được sửa",
     });

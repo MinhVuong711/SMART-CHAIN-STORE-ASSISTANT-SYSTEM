@@ -210,6 +210,12 @@ exports.updateMyProfile = async (req, res) => {
   if (!Object.keys(fields).length || Object.keys(fields).some((field) => !allowedFields.has(field))) {
     return res.status(400).json({ error: "No profile fields or unsupported fields provided" });
   }
+  // Only administrators edit their personal profile here; managers and staff may only
+  // remove their own stored national ID (the profile page's "Xóa CCCD đã lưu").
+  const isOwnNationalIdRemoval = Object.keys(fields).length === 1 && fields.national_id === null;
+  if (req.user.role !== "admin" && !isOwnNationalIdRemoval) {
+    return res.status(403).json({ error: "Only administrators can update personal profile details" });
+  }
   for (const field of ["full_name", "hometown", "phone", "email"]) {
     if (fields[field] !== undefined && fields[field] !== null && typeof fields[field] !== "string") {
       return res.status(400).json({ error: `Invalid ${field}` });

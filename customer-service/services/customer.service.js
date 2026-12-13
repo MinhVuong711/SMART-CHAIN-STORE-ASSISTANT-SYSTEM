@@ -1,5 +1,26 @@
 const db = require("../db");
 
+function duplicatePhoneError() {
+  const error = new Error("Phone already exists in this store");
+  error.statusCode = 400;
+  return error;
+}
+
+// The customers table has no UNIQUE (store_id, phone) index, so uniqueness among
+// active customers of a store is enforced here.
+async function phoneExists(storeId, phone, excludeId = null) {
+  const params = [storeId, phone];
+  let query = "SELECT id FROM customers WHERE store_id = ? AND phone = ? AND is_deleted = 0";
+  if (excludeId !== null) {
+    query += " AND id <> ?";
+    params.push(excludeId);
+  }
+  const [rows] = await db.query(`${query} LIMIT 1`, params);
+  return rows.length > 0;
+}
+
+exports.phoneExists = phoneExists;
+
 // CREATE
 exports.create = async (data) => {
   let { name, phone, email, store_id, customer_type = "regular" } = data;
@@ -26,6 +47,10 @@ exports.create = async (data) => {
     throw new Error("Invalid store_id");
   }
 
+  if (await phoneExists(Number(store_id), phone)) {
+    throw duplicatePhoneError();
+  }
+
   try {
     const [result] = await db.query(
       "INSERT INTO customers (name, phone, email, store_id, customer_type) VALUES (?, ?, ?, ?, ?)",
@@ -34,11 +59,7 @@ exports.create = async (data) => {
 
     return { id: result.insertId };
   } catch (err) {
-    if (err.code === "ER_DUP_ENTRY") {
-      const duplicateError = new Error("Phone already exists in this store");
-      duplicateError.statusCode = 400;
-      throw duplicateError;
-    }
+    if (err.code === "ER_DUP_ENTRY") throw duplicatePhoneError();
     throw err;
   }
 };
@@ -116,6 +137,16 @@ exports.update = async (id, data, store_id) => {
 
   if (updates.length === 0) {
     throw new Error("No data to update");
+  }
+
+  if (data.phone !== undefined) {
+    const [targets] = store_id
+      ? await db.query("SELECT store_id FROM customers WHERE id = ? AND store_id = ? AND is_deleted = 0", [id, store_id])
+      : await db.query("SELECT store_id FROM customers WHERE id = ? AND is_deleted = 0", [id]);
+    if (!targets.length) return { affectedRows: 0 };
+    if (await phoneExists(Number(targets[0].store_id), data.phone.trim(), Number(id))) {
+      throw duplicatePhoneError();
+    }
   }
 
   query += updates.join(", ");

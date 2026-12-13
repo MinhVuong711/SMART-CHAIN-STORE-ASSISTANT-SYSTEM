@@ -1,6 +1,22 @@
 CREATE DATABASE IF NOT EXISTS product_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE product_db;
 
+-- Audit trail written by the service (account, inventory and order changes).
+CREATE TABLE IF NOT EXISTS audit_logs (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  actor_id INT NOT NULL,
+  actor_role VARCHAR(32) NOT NULL,
+  action VARCHAR(64) NOT NULL,
+  entity_type VARCHAR(64) NOT NULL,
+  entity_id VARCHAR(64) NULL,
+  store_id INT NULL,
+  metadata JSON NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_audit_actor_created (actor_id, created_at),
+  KEY idx_audit_entity_created (entity_type, entity_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS product_categories (
   id INT NOT NULL AUTO_INCREMENT,
   name VARCHAR(100) NOT NULL,
