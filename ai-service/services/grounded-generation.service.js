@@ -360,6 +360,22 @@ function deterministicGroundedFallback({ queryProfile = {}, safeEvidence = {}, c
       }
     }
   }
+  if (intent === "trend") {
+    const series = Array.isArray(metrics.revenue) ? metrics.revenue : [];
+    const points = series.map((row) => ({ date: String(row?.date || "").slice(0, 10), value: Number(row?.revenue) }))
+      .filter((row) => /^\d{4}-\d{2}-\d{2}$/.test(row.date) && Number.isFinite(row.value))
+      .sort((a, b) => a.date.localeCompare(b.date));
+    if (allowed.has("revenue") && points.length >= 2 && new Set(points.map((row) => row.date)).size >= 2) {
+      const first = points[0], last = points.at(-1), delta = last.value - first.value;
+      const direction = delta > 0 ? "increase" : delta < 0 ? "decrease" : "stable";
+      const wording = direction === "increase" ? "t\u0103ng" : direction === "decrease" ? "gi\u1ea3m" : "\u1ed5n \u0111\u1ecbnh";
+      return {
+        answer: "Doanh thu ng\u00e0y " + first.date + " l\u00e0 " + formatVietnameseNumber(first.value) + "; ng\u00e0y " + last.date + " l\u00e0 " + formatVietnameseNumber(last.value) + ". Xu h\u01b0\u1edbng " + wording + " trong kho\u1ea3ng d\u1eef li\u1ec7u n\u00e0y.",
+        claims: [{ type: "trend", metric: "revenue", direction }], _fallback: true,
+        provider: "deterministic_grounded_fallback", status: "fallback",
+      };
+    }
+  }
   if (["revenue", "revenue_daily", "summary", "comparison", "trend"].includes(intent)) {
     const revenue = addNumeric("revenue", "doanh thu") || addNumeric("total_revenue", "doanh thu");
     if (revenue) parts.push(`${revenue} VND`);

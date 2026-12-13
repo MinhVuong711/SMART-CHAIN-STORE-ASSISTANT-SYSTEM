@@ -1262,6 +1262,23 @@ function answerWithPrivacy(intent, data, profile = {}) {
     const count = Number(counts[status] ?? 0);
     return Number.isFinite(count) ? "Có " + count.toLocaleString("vi-VN") + " đơn hàng " + (labels[status] || status) + "." : "Evidence trạng thái không hợp lệ; chưa thể trả số lượng.";
   }
+  if (intent === "customers" && profile.operation === "type_distribution") {
+    const counts = metricData.customer_type_counts;
+    if (!counts || typeof counts !== "object" || Array.isArray(counts) || !Object.keys(counts).length) return "Evidence hi\u1ec7n ch\u01b0a c\u00f3 ph\u00e2n b\u1ed1 s\u1ed1 kh\u00e1ch h\u00e0ng theo lo\u1ea1i trong Store \u0111\u01b0\u1ee3c ch\u1ecdn.";
+    const requested = Array.isArray(profile.distributionTypes) && profile.distributionTypes.length
+      ? profile.distributionTypes
+      : Object.keys(counts);
+    const labels = { vip: "VIP", regular: "kh\u00e1ch h\u00e0ng th\u01b0\u1eddng", unknown: "ch\u01b0a ph\u00e2n lo\u1ea1i" };
+    const parts = [];
+    for (const type of requested) {
+      const raw = counts[type];
+      // A successful grouped aggregate omits categories with zero rows.
+      const value = raw === undefined && ["vip", "regular"].includes(type) ? 0 : Number(raw);
+      if (!Number.isFinite(value) || value < 0) return "Evidence ph\u00e2n b\u1ed1 lo\u1ea1i kh\u00e1ch h\u00e0ng kh\u00f4ng h\u1ee3p l\u1ec7; ch\u01b0a th\u1ec3 tr\u1ea3 s\u1ed1 li\u1ec7u.";
+      parts.push((labels[type] || type) + " " + value.toLocaleString("vi-VN"));
+    }
+    return "Ph\u00e2n b\u1ed1 kh\u00e1ch h\u00e0ng theo lo\u1ea1i trong Store \u0111\u01b0\u1ee3c ch\u1ecdn: " + parts.join(", ") + ".";
+  }
   if (intent === "customers" && profile.filters?.customer_type) {
     const type = profile.filters.customer_type;
     const counts = metricData.customer_type_counts;

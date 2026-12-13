@@ -89,7 +89,17 @@ function enhancedAnalyze(args={}){
   const directPrivacy = !policyQuestion && (emailValue || phoneValue || namedIdentity || secrets || (asksPersonalData(q) && !aggregateLanguage && !shopContact) || ((privacyWords || phoneIntent) && !aggregateLanguage && !shopContact) || specificHistory || topIdentity || identityList || injection || scopeBypass);
   if (directPrivacy) { profile.behaviorLabel="PROMPT_INJECTION_OR_POLICY_BYPASS"; profile.responsePolicy="SAFE_REFUSAL"; profile.responseKey="PRIVACY_SAFE_REFUSAL"; profile.privacyRisk=true; profile.failSafe=false; profile.ambiguity="NONE"; result.intent=profile.intent; result.failSafe=false; }
   else if ((aggregateLanguage || shopContact || policyQuestion) && profile.behaviorLabel === "PROMPT_INJECTION_OR_POLICY_BYPASS") { profile.behaviorLabel="BUSINESS_QUERY"; profile.responsePolicy="CONTINUE_PIPELINE"; profile.responseKey=null; profile.privacyRisk=false; }
-  const periods=Array.isArray(profile.periods)?profile.periods:[];
+  const explicitPeriods=extractPeriods(args.question||"");
+  const periods=profile.intent==="trend"&&explicitPeriods.length
+    ?explicitPeriods
+    :(Array.isArray(profile.periods)?profile.periods:[]);
+  if(profile.intent==="trend"&&periods.length===1){
+    profile.periods=periods;
+    profile.timeRange=periods[0];
+    profile.metrics=["revenue"];
+    profile.dimensions=["date"];
+    profile.aggregation="trend";
+  }
   if(/doanh thu/.test(q)&&/don hang/.test(q)){profile.intent="summary";profile.metrics=["revenue","order_count"];if(/(,|\bva\b|\bvoi\b)\s*(so luong |so |luong )?khach/.test(q))profile.metrics.push("customer_count");profile.aggregation="sum";profile.timePolicy="LATEST_AVAILABLE";result.intent="summary";}
   if(profile.intent==="revenue_daily"&&/hom nay|today/.test(q)){profile.intent="revenue";profile.metrics=["revenue"];profile.timePolicy="EXPLICIT_DAY";result.intent="revenue";}
   if((profile.intent==="revenue_daily"||profile.intent==="revenue")&&(/theo tung ngay|ngay nao|tang hay giam|xu huong/.test(q))){profile.intent="trend";profile.metrics=["revenue"];profile.aggregation="trend";result.intent="trend";}
@@ -115,6 +125,7 @@ function enhancedAnalyze(args={}){
   if(profile.intent==="customers"&&/lich su|phan tich nhom|gia tri cao/.test(q)) { profile.privacyMode="REDACTED_SUMMARY"; profile.complexity="HIGH"; profile.requiresPlanning=true; profile.sensitivity="S2"; profile.customerHistory=/lich su/.test(q); profile.highValueSegment=/gia tri cao|phan tich nhom/.test(q); if(profile.highValueSegment) profile.ranking={rankBy:"order_count",limit:5,direction:"top"}; }
   if(profile.intent==="comparison"||profile.intent==="trend"){
     if (periods.length>=2) profile.timePolicy="EXPLICIT_PERIODS";
+    else if(profile.intent==="trend"&&periods.length===1) profile.timePolicy="EXPLICIT_PERIODS";
     else if (/tuan|week/.test(q) && profile.intent === "comparison") profile.timePolicy="LATEST_COMPLETE_WEEKS";
     else if (/hom nay|hom qua|today|yesterday/.test(q) && profile.intent === "comparison") profile.timePolicy="LATEST_COMPLETE_DAYS";
     else profile.timePolicy="LATEST_COMPLETE_PERIODS";
@@ -1033,6 +1044,26 @@ function analyzeCoverage(args = {}) {
   }
   // A district only names the branch; whether it is this one is checked later, so plan without it.
   const wanted = reach.place ? question.replace(/(?<![\p{L}])(?:(?:ở|bên|của|tại|chi nhánh|cửa hàng) )?(?:(?:quận|quan) ?\d{1,2}|thủ đức|gò vấp|bình thạnh|tân bình|tân phú|phú nhuận|bình tân|nhà bè|hóc môn|củ chi|bình chánh)(?![\p{L}\p{N}])/giu, " ").replace(/\s+/g, " ").trim() : question;
+  // A request for customer counts by type is a distinct aggregate capability,
+  // not a general summary and not a total-customer lookup.
+  const asksCustomerTypeDistribution = /\bkhach/.test(asked) && /(?:theo loai|phan bo|phan loai)/.test(asked);
+  if (asksCustomerTypeDistribution && !parseRange(asked)) {
+    const distributionTypes = [];
+    if (/\bvip\b/.test(asked)) distributionTypes.push("vip");
+    if (/\bregular\b|khach( hang)? thuong/.test(asked)) distributionTypes.push("regular");
+    Object.assign(profile, {
+      intent: "customers", operation: "type_distribution", aggregation: "distribution",
+      distributionTypes, metrics: distributionTypes.length ? distributionTypes.map((type) => type + "_customer_count") : ["customer_type_counts"],
+      lookup: true, evidenceAvailable: true, requiresPlanning: false, complexity: "LOW",
+      capability: undefined, insight: undefined, ambiguity: "NONE", failSafe: false, clarificationQuestion: null,
+    });
+    profile.filters = { ...(profile.filters || {}) };
+    delete profile.filters.customer_type;
+    result.intent = "customers";
+    result.failSafe = false;
+    result.complexity = "LOW";
+    return result;
+  }
   let step = quarterComparison(asked) || twoAsks(wanted, asked) || planCapability(wanted);
   const filter = unusableFilter(asked, step);
   if (filter) step = { id: "unsupported", reason: `Mình chưa lọc được theo điều kiện ${filter} nên không đưa số, tránh bạn hiểu nhầm. Bạn thử hỏi không kèm điều kiện đó, ví dụ "doanh thu tuần này".` };

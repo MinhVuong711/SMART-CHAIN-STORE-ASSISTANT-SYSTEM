@@ -422,7 +422,10 @@ async function runPipeline({ question, user = {}, storeId, storeIds, token, evid
   }
   // Open questions: figures first, then a remark from the local model if it holds up.
   if (queryProfile.insight && evidenceResult.data?.insight) {
-    const insight = evidenceResult.data.insight;
+    // The evidence builder returns the observed text/facts but intentionally
+    // keeps the requested topic on QueryProfile. Reattach that safe enum here
+    // so the structured commentary contract is selected for supported topics.
+    const insight = { ...evidenceResult.data.insight, topic: queryProfile.insight.topic };
     if (["business", "customers", "products", "stock"].includes(insight.topic)) {
       const isInventory = insight.topic === "stock";
       const protectedCommentary = isInventory ? masking.protectInventorySnapshot(evidenceBundle) : masking.protectCommentary(evidenceBundle);
@@ -444,6 +447,7 @@ async function runPipeline({ question, user = {}, storeId, storeIds, token, evid
       const failed = ["FAIL", "REPAIR", "error"].includes(verified.status) || !isModelDraft;
       const answer = failed ? fallbackAnswer : isInventory ? verified.answer : `${insight.text}\nNh\u1eadn x\u00e9t: ${verified.answer}${insight.remark ? `\nG\u1ee3i \u00fd: ${insight.remark}` : ""}`;
       await appendPipelineStageTrace({ stage: "commentary_complete", traceId, routeType: routePlan.route,
+        insightTopic: typeof insight.topic === "string" ? insight.topic : null,
         provider: typeof draft.response?.provider === "string" ? draft.response.provider : (typeof draft.metadata?.provider === "string" ? draft.metadata.provider : null),
         model: typeof draft.response?.model === "string" ? draft.response.model : null,
         draftStatus: isModelDraft ? "PRESENT" : "UNAVAILABLE", module6Status: failed ? (isModelDraft ? verified.status : "NOT_RUN") : verified.status,
@@ -455,7 +459,20 @@ async function runPipeline({ question, user = {}, storeId, storeIds, token, evid
         verifiedResponse: { ...verified, answer, fallbackReason: failed ? (verified.fallbackReason || draft.reason || "COMMENTARY_DRAFT_REJECTED") : null },
         fallbackRequired: false, fallbackReason: failed ? (verified.fallbackReason || draft.reason || "COMMENTARY_DRAFT_REJECTED") : null, answer };
     }
+    const configuredProvider = String(process.env.LLM_PROVIDER || "").trim().toLowerCase();
     const safeEvidence = masking.protectInsight(insight);
+    if (["local_qwen_adapter", "local-adapter"].includes(configuredProvider)) {
+      // Topics without a structured observation contract must not use the legacy free-text protocol.
+      const fallbackAnswer = [insight.text, insight.remark && "G\u1ee3i \u00fd: " + insight.remark].filter(Boolean).join("\n");
+      const fallbackReason = "COMMENTARY_STRUCTURED_CONTRACT_UNAVAILABLE";
+      await appendPipelineStageTrace({ stage: "commentary_complete", traceId, routeType: routePlan.route,
+        insightTopic: typeof insight.topic === "string" ? insight.topic : null,
+        configuredProvider, provider: "not_called", draftStatus: "NOT_REQUESTED", module6Status: "NOT_APPLICABLE",
+        fallbackReason, evidenceMetricKeys: safeMetricKeys(Object.keys(evidenceBundle?.metrics || {})), elapsedMs: 0 });
+      return { status: "ok", queryProfile, routePlan, evidenceBundle, safeEvidence,
+        draftResponse: null, verifiedResponse: { status: "NOT_APPLICABLE", answer: fallbackAnswer, claims: [], fallbackReason },
+        fallbackRequired: false, fallbackReason, answer: fallbackAnswer };
+    }
     const draft = await groundedGeneration.generateComment({ question: queryProfile.question || question, facts: safeEvidence.facts, signal });
     const problem = draft.status === "ok" ? semanticReanchoring.commentProblem(draft.text, insight) : draft.reason;
     // The model may only observe; what to do about it comes from the figures.
