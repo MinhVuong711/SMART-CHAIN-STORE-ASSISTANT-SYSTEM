@@ -1,194 +1,297 @@
-# SMART-CHAIN-STORE-ASSISTANT-SYSTEM
+# XÂY DỰNG HỆ THỐNG BÁN LẺ ĐA CHI NHÁNH TRÊN NỀN TẢNG MICROSERVICES TÍCH HỢP CƠ CHẾ ĐIỀU PHỐI THÍCH NGHI RULE-LLM SỬ DỤNG TRỢ LÝ AI PHÂN TÍCH SỐ LIỆU KINH DOANH
 
-Hệ thống quản lý chuỗi cửa hàng bán lẻ gồm giao diện web, các API service và trợ lý AI. Trợ lý lấy dữ liệu qua API nghiệp vụ, xử lý theo quyền/Store scope và dùng câu trả lời có căn cứ; các truy vấn tra cứu đơn giản có thể được trả lời bằng RULE.
+**Đồ án tốt nghiệp đại học** · Học viện Công nghệ Bưu chính Viễn thông · Khoa Công nghệ Thông tin 1 · 2026
+
+## Nhóm thực hiện
+
+| Họ và tên | Mã sinh viên |
+|---|---|
+| Phan Minh Vương | B22DCVT598 |
+| Trịnh Ngọc Lâm | B22DCVT304 |
+
+### Phân công nhiệm vụ
+
+| TT | Công việc / Nhiệm vụ | Sinh viên thực hiện |
+|:---:|---|---|
+| 1 | Phát triển BE, xử lý logic, nghiệp vụ hệ thống | Phan Minh Vương (80%)<br>Trịnh Ngọc Lâm (20%) |
+| 2 | Xây dựng FE | Phan Minh Vương (80%)<br>Trịnh Ngọc Lâm (20%) |
+| 3 | Xây dựng và phát triển Rule-LLM | Trịnh Ngọc Lâm (70%)<br>Phan Minh Vương (30%) |
+| 4 | Manual Test (UI testing, functional testing, api testing, integration testing) | Phan Minh Vương |
+| 5 | Viết báo cáo | Phan Minh Vương (60%)<br>Trịnh Ngọc Lâm (40%) |
+
+## Mục lục
+
+- [Giới thiệu](#giới-thiệu)
+- [Chức năng chính](#chức-năng-chính)
+- [Kiến trúc hệ thống](#kiến-trúc-hệ-thống)
+- [Pipeline điều phối Rule–LLM](#pipeline-điều-phối-rulellm)
+- [Công nghệ sử dụng](#công-nghệ-sử-dụng)
+- [Cài đặt và chạy](#cài-đặt-và-chạy)
+- [Cấu trúc thư mục](#cấu-trúc-thư-mục)
+- [Kiểm thử](#kiểm-thử)
+- [Thực nghiệm](#thực-nghiệm)
+- [Tài liệu liên quan](#tài-liệu-liên-quan)
+- [Xử lý lỗi thường gặp](#xử-lý-lỗi-thường-gặp)
+
+## Giới thiệu
+
+Đồ án xây dựng một hệ thống quản lý bán lẻ đa chi nhánh theo kiến trúc Microservices, tích hợp trợ lý AI trả lời câu hỏi tiếng Việt về số liệu kinh doanh. Thay vì gửi mọi câu hỏi cho mô hình ngôn ngữ lớn (LLM), trợ lý điều phối thích nghi giữa ba tuyến xử lý:
+
+- **RULE:** trả lời xác định từ dữ liệu nghiệp vụ, không gọi LLM.
+- **HYBRID:** dùng LLM sinh câu trả lời có ràng buộc trên bằng chứng đã chuẩn bị sẵn.
+- **LLM_ASSISTED:** dành cho câu hỏi cần diễn giải hoặc lập kế hoạch, vẫn chịu kiểm soát quyền, bằng chứng và kiểm chứng.
+
+Mục tiêu là cân bằng giữa chất lượng, độ trễ, chi phí, quyền riêng tư và mức độ bám dữ liệu (groundedness). Mọi số liệu trong câu trả lời phải có bằng chứng từ API nghiệp vụ, và dữ liệu được giới hạn theo vai trò cùng phạm vi chi nhánh (storeScope).
 
 ## Chức năng chính
 
-- Quản lý cửa hàng, sản phẩm, danh mục và tồn kho.
-- Quản lý khách hàng, nhân viên và đơn hàng; các thao tác đơn hàng gồm duyệt, hoàn tất và hủy theo quyền của endpoint.
-- Analytics tổng hợp doanh thu, đơn hàng, sản phẩm và một số chỉ số theo thời gian/Store.
-- Trợ lý AI nhận câu hỏi tiếng Việt, dùng API làm evidence, che dữ liệu trước khi gửi generation và kiểm chứng draft trước khi trả lời.
+**Quản lý nghiệp vụ bán lẻ**
 
-Các API có chính sách quyền riêng theo route. AI `/ai/ask` chỉ cho Admin và Manager; Staff không được gọi endpoint này. Manager bị giới hạn Store được phân công ở luồng AI. Admin có thể yêu cầu phạm vi nhiều Store theo quyền. Không suy rộng các quyền này sang mọi endpoint.
+- Quản lý chi nhánh (cửa hàng), sản phẩm, danh mục và tồn kho theo từng chi nhánh.
+- Quản lý khách hàng (chặn trùng số điện thoại trong cùng chi nhánh) và hồ sơ nhân viên (CCCD được mã hóa AES-256-GCM).
+- Quản lý đơn hàng: tạo đơn (trừ tồn kho), duyệt, hoàn tất, hủy.
+- Thống kê doanh thu, đơn hàng, sản phẩm bán chạy, khách hàng và hiệu suất nhân viên theo thời gian và chi nhánh.
 
-## Kiến trúc và cổng mặc định
+**Trợ lý AI phân tích số liệu**
 
-Frontend gọi API Gateway. Gateway chuyển tiếp yêu cầu tới service tương ứng. Các service nghiệp vụ kết nối MySQL; Analytics và AI gọi các API nghiệp vụ để lấy dữ liệu tổng hợp.
+- Nhận câu hỏi tiếng Việt, hỗ trợ hội thoại nhiều lượt.
+- Che hoặc chuẩn hóa dữ liệu nhạy cảm trước khi đưa vào LLM; từ chối yêu cầu lộ thông tin cá nhân, thay đổi dữ liệu hoặc vượt quyền.
+- Kiểm chứng từng số liệu trong bản nháp của LLM với bằng chứng trước khi trả lời.
 
-| Thành phần | Trách nhiệm | Cổng mặc định |
+**Phân quyền theo vai trò**
+
+| Vai trò | Phạm vi dữ liệu | Trợ lý AI |
+|---|---|---|
+| Admin (chủ chuỗi) | Toàn chuỗi, mọi chi nhánh | Được dùng, kể cả so sánh nhiều chi nhánh |
+| Manager (quản lý chi nhánh) | Chi nhánh được phân công | Được dùng trong chi nhánh của mình |
+| Staff (nhân viên) | Nghiệp vụ hằng ngày tại chi nhánh của mình | Không được dùng |
+
+## Kiến trúc hệ thống
+
+```mermaid
+flowchart LR
+    U[Người dùng] --> FE[Frontend :8080]
+    FE --> GW[API Gateway :3000]
+    GW --> AUTH[Auth :3001]
+    GW --> PRODUCT[Product :3002]
+    GW --> ORDER[Order :3003]
+    GW --> CUSTOMER[Customer :3004]
+    GW --> STORE[Store :3005]
+    GW --> ANALYTICS[Analytics :3006]
+    GW --> AI[AI Service :3007]
+    ANALYTICS -. API .-> AUTH
+    ANALYTICS -. API .-> PRODUCT
+    ANALYTICS -. API .-> ORDER
+    ANALYTICS -. API .-> CUSTOMER
+    AI -. API .-> AUTH
+    AI -. API .-> PRODUCT
+    AI -. API .-> ORDER
+    AI -. API .-> CUSTOMER
+    AI -. API .-> STORE
+    AI -. API .-> ANALYTICS
+    AI --> LLM["LLM cục bộ (Ollama hoặc Qwen adapter)"]
+    AUTH --> DB1[(auth_db)]
+    PRODUCT --> DB2[(product_db)]
+    ORDER --> DB3[(order_db)]
+    CUSTOMER --> DB4[(customer_db)]
+    STORE --> DB5[(store_db)]
+    STORE -. cache .-> REDIS[(Redis)]
+```
+
+| Thành phần | Trách nhiệm | Cổng |
 |---|---|---:|
-| Frontend | Giao diện web | 8080 (`FRONTEND_PORT`) |
-| API Gateway | Proxy API và xác thực token | 3000 |
-| Auth Service | Đăng nhập, token, tài khoản và quyền | 3001 |
+| Frontend | Giao diện web | 8080 |
+| API Gateway | Định tuyến request, kiểm tra token và quyền | 3000 |
+| Auth Service | Đăng nhập, JWT, tài khoản và hồ sơ nhân viên | 3001 |
 | Product Service | Sản phẩm, danh mục, tồn kho | 3002 |
-| Order Service | Đơn hàng và aggregate liên quan | 3003 |
-| Customer Service | Khách hàng và aggregate loại khách | 3004 |
-| Store Service | Thông tin cửa hàng | 3005 |
-| Analytics Service | Chỉ số và chuỗi thời gian | 3006 (`PORT`) |
-| AI Service | Pipeline trợ lý AI | 3007 (`PORT`) |
-| Local Qwen adapter (tùy chọn) | Inference LoRA qua Python | 8012 |
+| Order Service | Đơn hàng và số liệu tổng hợp đơn hàng | 3003 |
+| Customer Service | Khách hàng và phân loại khách | 3004 |
+| Store Service | Thông tin chi nhánh | 3005 |
+| Analytics Service | Chỉ số doanh thu và chuỗi thời gian | 3006 |
+| AI Service | Pipeline trợ lý AI điều phối Rule–LLM | 3007 |
+| Qwen adapter (tùy chọn) | Suy luận LoRA bằng Python | 8012 |
 
-MySQL dùng các database riêng: `auth_db`, `store_db`, `product_db`, `customer_db`, `order_db`. Analytics tổng hợp qua service API; AI cũng truy xuất evidence qua API. Các file demo SQL không tạo database analytics riêng.
+Mỗi service nghiệp vụ dùng một database MySQL riêng. Analytics và AI không truy cập database trực tiếp mà lấy dữ liệu qua API của các service khác.
 
-## Pipeline trợ lý AI
+## Pipeline điều phối Rule–LLM
 
-AI Service điều phối sáu module:
+AI Service xử lý mỗi câu hỏi qua sáu module:
 
-1. **SISD** phân tích câu hỏi thành QueryProfile.
-2. **Constrained Pareto Router** xét tuyến khả dụng, hard constraints và trạng thái định tuyến.
-3. **Evidence Orchestration** gọi API nghiệp vụ trong phạm vi được phép.
-4. **Differential Masking & Safe Context** tạo SafeEvidence và ClaimContract.
-5. **Grounded Structured Generation** tạo draft khi tuyến cần LLM và provider sẵn sàng.
-6. **Semantic Re-anchoring & Response Control** kiểm tra claim với evidence.
+| Module | Vai trò |
+|---|---|
+| 1. SISD – Phân tách ý định và độ nhạy cảm | Nhận dạng intent, thực thể, thời gian, mức nhạy cảm S0–S3; tạo QueryProfile |
+| 2. Pareto Router | Chọn tuyến RULE / HYBRID / LLM_ASSISTED theo năm tiêu chí: Quality, Latency, Cost, Privacy, Groundedness |
+| 3. Evidence Orchestration | Gọi API nghiệp vụ trong phạm vi được phép, tổng hợp bằng chứng (EvidenceBundle) |
+| 4. Differential Masking & Safe Context | Che, token hóa hoặc tổng quát hóa dữ liệu nhạy cảm; tạo SafeEvidence và ClaimContract |
+| 5. Grounded Structured Generation | LLM sinh bản nháp có cấu trúc, chỉ dựa trên bằng chứng an toàn |
+| 6. Semantic Re-anchoring & Response Control | Đối chiếu từng claim với bằng chứng; kết luận PASS, REPAIR hoặc FAIL, kèm fallback xác định |
 
-`RULE` trả lời xác định và bỏ qua generation/kiểm chứng draft. `HYBRID` dùng evidence để tạo draft có ràng buộc; nếu draft lỗi hoặc không đạt, pipeline có thể dùng fallback xác định. `LLM_ASSISTED` dành cho yêu cầu cần diễn giải/lập kế hoạch, vẫn chịu policy, evidence và kiểm chứng hiện có. Câu bị từ chối, cần làm rõ hoặc thiếu evidence có thể dừng trước Module 5. Fallback đúng không chứng minh model draft đúng.
+Tuyến RULE bỏ qua module 5 và 6. Câu hỏi bị từ chối, cần làm rõ hoặc thiếu bằng chứng sẽ dừng trước khi gọi LLM.
 
-## Yêu cầu
+## Công nghệ sử dụng
 
-- Windows PowerShell, Node.js và npm. Repository không khóa phiên bản Node/npm trong `package.json`.
-- MySQL đang chạy và tài khoản có quyền tạo/đọc các database demo.
-- Để dùng local Python adapter: Python 3.11, base model `Qwen/Qwen2.5-3B-Instruct`, adapter V3 và Python packages được cài theo hướng dẫn bên dưới. Base model/adapter không được lưu trong Git.
-- Adapter cần GPU NVIDIA/CUDA để chạy cấu hình inference 4-bit theo hướng dẫn. Khi không chạy adapter 8012, launcher cấu hình provider local Ollama với model `qwen25-retail-local`; model này phải được cài sẵn trong Ollama.
+| Thành phần | Công nghệ |
+|---|---|
+| Ngôn ngữ, nền tảng | JavaScript, Node.js |
+| Framework web | Express 5 |
+| Cơ sở dữ liệu | MySQL 8.0 (thư viện mysql2) |
+| Cache | Redis (tùy chọn, dùng cho danh sách chi nhánh) |
+| Xác thực, bảo mật | jsonwebtoken (JWT), bcrypt, crypto (AES-256-GCM) |
+| Giao tiếp giữa service | REST qua axios; http-proxy-middleware tại Gateway |
+| Giao diện | HTML, JavaScript thuần, Bootstrap, Bootstrap Icons |
+| LLM | Qwen2.5-3B-Instruct kèm LoRA `qwen25-retail-unified-v3`, chạy cục bộ qua Ollama hoặc Python adapter; có thể cấu hình Gemini/OpenAI qua `LLM_PROVIDER` |
+| Huấn luyện, thực nghiệm | Python, Kaggle Notebook |
 
-## Chạy demo nhanh trên Windows
+## Cài đặt và chạy
 
-### 1. Clone nhánh `Branch-Demo`
+### Yêu cầu
+
+- Windows, PowerShell, Node.js và npm.
+- MySQL 8.0, cổng mặc định 3306.
+- Ollama với model `qwen25-retail-local` (bản GGUF của mô hình đã fine-tune, được cung cấp riêng, không nằm trong Git).
+- Tùy chọn: Redis (cổng 6379); Python 3.11 và GPU NVIDIA nếu chạy Qwen adapter thay cho Ollama (xem [docs/RUN_LOCAL.md](docs/RUN_LOCAL.md)).
+
+### 1. Clone mã nguồn
 
 ```powershell
-git clone --branch Branch-Demo --single-branch https://github.com/MinhVuong711/SMART-CHAIN-STORE-ASSISTANT-SYSTEM.git
+git clone --branch Branch-Demo https://github.com/MinhVuong711/SMART-CHAIN-STORE-ASSISTANT-SYSTEM.git
 Set-Location .\SMART-CHAIN-STORE-ASSISTANT-SYSTEM
 ```
 
-### 2. Cài dependencies Node
+### 2. Cài thư viện
 
-Chạy tại thư mục gốc. Cài cả package gốc vì module dùng chung trong `shared/` cần các dependency ở root, cùng các package service:
+`node_modules` của auth, product, order và customer-service đã có sẵn trong repository. Chỉ cần cài cho thư mục gốc (thư viện của `shared/`) và các package còn lại:
 
 ```powershell
-$packages = @('.', 'auth-service', 'product-service', 'order-service', 'customer-service', 'store-service', 'analytics-service', 'ai-service', 'gateway-service', 'frontend')
-foreach ($package in $packages) {
-  npm ci --prefix $package
-  if ($LASTEXITCODE -ne 0) { throw "npm ci failed for $package" }
+foreach ($p in '.', 'store-service', 'analytics-service', 'ai-service', 'gateway-service', 'frontend') {
+  npm ci --prefix $p
+  if ($LASTEXITCODE -ne 0) { throw "npm ci failed for $p" }
 }
 ```
 
-### 3. Tạo cấu hình local
+### 3. Cấu hình môi trường
 
-Tạo `.env` từ các mẫu, không ghi đè file đã có:
+Tạo file `.env` cho từng service từ file mẫu `.env.example` (không ghi đè file đã có):
 
 ```powershell
-$envDirs = @('auth-service','product-service','order-service','customer-service','store-service','analytics-service','ai-service','gateway-service','frontend')
-foreach ($dir in $envDirs) {
-  $sample = Join-Path $dir '.env.example'
-  $target = Join-Path $dir '.env'
-  if ((Test-Path -LiteralPath $sample) -and -not (Test-Path -LiteralPath $target)) {
-    Copy-Item -LiteralPath $sample -Destination $target
-  }
+Get-ChildItem -Recurse -Filter .env.example -Exclude node_modules | ForEach-Object {
+  $target = $_.FullName -replace '\.env\.example$', '.env'
+  if (-not (Test-Path -LiteralPath $target)) { Copy-Item -LiteralPath $_.FullName -Destination $target }
 }
 ```
 
-Điền cấu hình riêng trên máy: DB host/user/password và đúng DB name; `JWT_SECRET` dùng chung cho Auth/Gateway/services; URL service; tài khoản Admin local. Các mẫu chứa placeholder, không phải credential dùng được. Launcher đọc DB credential và JWT từ `auth-service/.env`, rồi đặt DB name theo từng service. Auth tạo tài khoản Admin với mật khẩu đã cấu hình nếu database chưa có Admin; repository không cấp sẵn mật khẩu demo. Không commit các file `.env`.
+Sau đó điền giá trị thật cho máy của bạn:
 
-### 4. Tạo database demo
+- Thông tin kết nối MySQL (`DB_HOST`, `DB_USER`, `DB_PASSWORD`).
+- `JWT_SECRET`, giống nhau ở mọi service.
+- `DEFAULT_ADMIN_USERNAME` và `DEFAULT_ADMIN_PASSWORD` trong `auth-service/.env`. Auth Service tự tạo tài khoản Admin này ở lần khởi động đầu tiên nếu database chưa có Admin.
 
-`database/demo/*.sql` tạo năm database và dữ liệu tổng hợp để chạy demo. Cần MySQL client `mysql.exe` trong `PATH`. Từ PowerShell tại thư mục gốc:
+Không commit file `.env`.
+
+### 4. Tạo database
+
+Các file trong `database/demo/` tạo năm database (`auth_db`, `store_db`, `product_db`, `customer_db`, `order_db`) cùng dữ liệu mẫu:
 
 ```powershell
 Get-ChildItem .\database\demo\*.sql | ForEach-Object {
-  $sqlPath = $_.FullName
-  cmd.exe /c "mysql.exe -u root -p < `"$sqlPath`""
-  if ($LASTEXITCODE -ne 0) { throw "Import failed: $($_.Name)" }
+  cmd.exe /c "mysql.exe -u root -p < `"$($_.FullName)`""
 }
 ```
 
-Nhập mật khẩu MySQL khi được hỏi. Với database đã tồn tại, đừng nhập lại dữ liệu demo hoặc chạy toàn bộ migration theo suy đoán. `database/migrations/` chứa các SQL migration riêng; người quản trị cần xác định schema hiện tại, sao lưu và chỉ áp dụng migration cần thiết vào database tương ứng. Không có migration runner tự động trong project.
+Dữ liệu Online Retail II dùng trong thực nghiệm được nạp riêng bằng `node experiment/import-online-retail.js --file <đường dẫn CSV> --store-id <id>`. Với database đã có từ trước, chỉ áp dụng các file còn thiếu trong `database/migrations/`.
 
-### 5. (Tùy chọn) Cài và chạy local Qwen adapter
-
-Chỉ làm bước này nếu đã có base model và thư mục adapter V3 trên máy. Tạo môi trường Python riêng:
-
-```powershell
-Set-Location .\ai-service
-py -3.11 -m venv .venv-inference
-& .\.venv-inference\Scripts\python.exe -m pip install --upgrade pip
-& .\.venv-inference\Scripts\python.exe -m pip install torch==2.8.0 torchvision==0.23.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cu126
-& .\.venv-inference\Scripts\python.exe -m pip install transformers==4.56.2 peft==0.22.0 accelerate==1.16.0 bitsandbytes==0.50.2
-$env:BASE_MODEL_PATH = 'D:\AIModels\Qwen2.5-3B-Instruct'
-$env:ADAPTER_PATH = "$PWD\training\artifacts\qwen25-retail-unified-v3"
-$env:LOCAL_ADAPTER_PORT = '8012'
-$env:LOCAL_ADAPTER_MAX_NEW_TOKENS = '160'
-$env:LOCAL_ADAPTER_MAX_GENERATE_SECONDS = '30'
-$env:HF_HUB_OFFLINE = '1'
-& .\.venv-inference\Scripts\python.exe .\training\local_adapter_server.py
-```
-
-Thay `BASE_MODEL_PATH` và `ADAPTER_PATH` theo nơi đã đặt artifact. Giữ terminal này mở. Bước này cần mạng để cài packages; sau khi artifacts/packages đã có, adapter được cấu hình chạy offline. Nếu không có Qwen adapter, có thể bỏ qua và dùng Ollama local đã chuẩn bị sẵn; các nhánh cần LLM sẽ không sẵn sàng nếu không có provider local hoạt động.
-
-### 6. Khởi động các service và mở ứng dụng
-
-Mở PowerShell thứ hai tại thư mục gốc. Launcher chạy Auth, các service nghiệp vụ, Analytics, AI, Gateway và Frontend ở các cổng trên. Dùng Execution Policy chỉ trong process PowerShell hiện tại:
+### 5. Khởi động hệ thống
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
 .\scripts\start-local-runtime.ps1
 ```
 
-Mở `http://localhost:8080`. Đăng nhập bằng tài khoản Admin local đã cấu hình ở bước 3, rồi chọn Store phù hợp. Dừng các Node service bằng:
+Script khởi động ngầm 9 service. Nếu cổng 8012 có Qwen adapter đang chạy, AI dùng adapter; nếu không, AI dùng Ollama. Log nằm trong `runtime-logs/`.
+
+Mở **http://localhost:8080** và đăng nhập bằng tài khoản Admin đã cấu hình.
+
+Kiểm tra nhanh các service (9 dòng đều trả `200` là ổn):
+
+```powershell
+3001,3002,3003,3004,3005,3006,3007,3000,8080 | ForEach-Object {
+  try { "$($_): " + (Invoke-WebRequest "http://127.0.0.1:$($_)/health" -TimeoutSec 5 -UseBasicParsing).StatusCode }
+  catch { "$($_): lỗi" }
+}
+```
+
+Dừng hệ thống:
 
 ```powershell
 .\scripts\stop-local-runtime.ps1
 ```
 
-Adapter 8012 chạy ở terminal riêng và dừng bằng `Ctrl+C` tại terminal đó.
-
-### 7. Kiểm tra service
-
-```powershell
-3001,3002,3003,3004,3005,3006,3007,3000,8080 | ForEach-Object {
-  try {
-    $r = Invoke-WebRequest "http://127.0.0.1:$($_)/health" -TimeoutSec 5 -UseBasicParsing
-    "$($_): $($r.StatusCode)"
-  } catch { "$($_): health failed" }
-}
-```
-
-Health 200 chỉ xác nhận process phản hồi. AI provider có thể kiểm tra qua `GET /ai/experiment/health` bằng token Admin/Manager; kết quả ready không thay thế kiểm tra câu trả lời nghiệp vụ.
-
 ## Cấu trúc thư mục
 
 ```text
-frontend/            Giao diện web
-gateway-service/     API Gateway
-auth-service/        Xác thực và tài khoản
-product-service/     Sản phẩm, danh mục, tồn kho
-order-service/       Đơn hàng
-customer-service/    Khách hàng
-store-service/       Cửa hàng
-analytics-service/   API chỉ số và chuỗi thời gian
-ai-service/          Pipeline AI và local adapter server
-database/demo/       SQL schema và dữ liệu demo tổng hợp
-database/migrations/ SQL migration theo từng thay đổi schema
-shared/              Middleware và code dùng chung
-scripts/             Launcher/dừng runtime local
-docs/                Hướng dẫn chạy và tài liệu capability/test
-experiment/          Script, dữ liệu và kết quả thực nghiệm (Chương 2)
+├── frontend/             Giao diện web (HTML, JavaScript, Bootstrap)
+├── gateway-service/      API Gateway: định tuyến, kiểm tra token và quyền
+├── auth-service/         Đăng nhập, tài khoản, hồ sơ nhân viên
+├── product-service/      Sản phẩm, danh mục, tồn kho
+├── order-service/        Đơn hàng, duyệt/hoàn tất/hủy, số liệu tổng hợp
+├── customer-service/     Khách hàng
+├── store-service/        Chi nhánh
+├── analytics-service/    Thống kê doanh thu và chuỗi thời gian
+├── ai-service/           Pipeline trợ lý AI, Qwen adapter, dữ liệu và script huấn luyện
+├── shared/               Middleware xác thực và phạm vi chi nhánh dùng chung
+├── database/
+│   ├── demo/             Schema và dữ liệu mẫu cho 5 database
+│   └── migrations/       Các thay đổi schema theo từng phiên bản
+├── experiment/           Script, bộ dữ liệu và kết quả thực nghiệm (Chương 2)
+├── scripts/              Script khởi động và dừng hệ thống
+└── docs/                 Tài liệu chạy local, danh mục năng lực và kế hoạch kiểm thử AI
 ```
+
+Mỗi service backend tổ chức theo cùng một khuôn: `index.js` (khởi động), `routes/` (khai báo API), `controllers/` (nhận và trả request), `services/` (xử lý nghiệp vụ), `db.js` (kết nối database), `tests/` (kiểm thử).
 
 ## Kiểm thử
 
-Từ thư mục gốc, chạy toàn bộ unit/fixture test; không cần bật service, database hay model:
+Chạy toàn bộ unit test và fixture test từ thư mục gốc (không cần bật service, database hay LLM):
 
 ```powershell
-npm.cmd test              # test Node: gateway, 7 service và frontend
-npm.cmd run test:python   # test Python của local adapter và training
+npm test                 # Node: gateway, 7 service và frontend
+npm run test:python      # Python: Qwen adapter và script huấn luyện
 ```
 
-HTTP benchmark nằm trong `ai-service/tests/http/` (`retailqa-http-runner.js`, `retailqa-paraphrase-http-runner.js`, `privacy-redteam-http-runner.js`) và chạy bằng `node ai-service/tests/http/<tên file>` khi runtime đang bật.
+Benchmark AI qua HTTP nằm trong `ai-service/tests/http/` và cần hệ thống đang chạy:
 
-Các HTTP benchmark cần runtime, database/API và tài khoản local hợp lệ; kết quả có thể tạo artifact. Chỉ chạy khi chủ động muốn thực hiện benchmark, và không xem HTTP 200 đơn thuần là semantic PASS. Xem [docs/RUN_LOCAL.md](docs/RUN_LOCAL.md), [trạng thái coverage AI](docs/AI_COVERAGE_STATUS.md), [catalog](docs/AI_BUSINESS_CAPABILITY_CATALOG.md) và [test plan](docs/AI_BUSINESS_CAPABILITY_TEST_PLAN.md).
+```powershell
+node ai-service/tests/http/retailqa-http-runner.js
+node ai-service/tests/http/retailqa-paraphrase-http-runner.js
+node ai-service/tests/http/privacy-redteam-http-runner.js
+```
+
+Kết quả được ghi vào `experiment/results/`.
+
+## Thực nghiệm
+
+Mô hình điều phối được đánh giá trên:
+
+- **Online Retail II:** dữ liệu giao dịch bán lẻ thực tế, dùng làm dữ liệu đơn hàng và sản phẩm.
+- **Mall Customer Segmentation:** dữ liệu khách hàng, dùng cho các truy vấn và phép biến đổi dữ liệu nhạy cảm.
+- **RetailQA:** bộ câu hỏi nghiệp vụ tiếng Việt do nhóm xây dựng.
+
+Bốn cấu hình được so sánh trong cùng điều kiện: RULE_ONLY, STATIC_HYBRID, ADAPTIVE_RULE_LLM và LLM_ONLY. Script và kết quả nằm trong `experiment/`. Thiết lập và phân tích chi tiết được trình bày ở Chương 2 của báo cáo.
+
+## Tài liệu liên quan
+
+- [docs/RUN_LOCAL.md](docs/RUN_LOCAL.md): hướng dẫn chạy local chi tiết, gồm cài đặt Qwen adapter.
+- [docs/AI_COVERAGE_STATUS.md](docs/AI_COVERAGE_STATUS.md): trạng thái năng lực và kết quả kiểm thử của trợ lý AI.
+- [docs/AI_BUSINESS_CAPABILITY_CATALOG.md](docs/AI_BUSINESS_CAPABILITY_CATALOG.md): danh mục năng lực nghiệp vụ của trợ lý AI.
+- [docs/AI_BUSINESS_CAPABILITY_TEST_PLAN.md](docs/AI_BUSINESS_CAPABILITY_TEST_PLAN.md): kế hoạch kiểm thử trợ lý AI.
 
 ## Xử lý lỗi thường gặp
 
-- **Service thiếu biến môi trường:** kiểm tra `.env` tương ứng, đặc biệt `JWT_SECRET`, DB settings và URL service; không chia sẻ giá trị bí mật.
-- **Không kết nối được MySQL:** xác nhận MySQL đang chạy, database đã được tạo và tài khoản có quyền trên đúng database của service.
-- **Cổng đã được sử dụng:** kiểm tra process đang dùng cổng `3000–3007`, `8080` hoặc `8012` trước khi chạy launcher; launcher bỏ qua service mà nó nhận diện đang listen.
-- **AI chưa sẵn sàng:** với adapter, kiểm tra base model, adapter path, Python environment và `http://127.0.0.1:8012/health`; với Ollama, kiểm tra model local `qwen25-retail-local` đã được cài. Không chuyển sang cloud để xử lý lỗi local.
+| Hiện tượng | Cách xử lý |
+|---|---|
+| Service báo `Cannot find module ...` | Chạy lại bước 2 (cài thư viện) cho package đó |
+| Không kết nối được MySQL | Kiểm tra MySQL đang chạy, database đã tạo ở bước 4 và thông tin `DB_*` trong `.env` |
+| Đăng nhập xong vẫn bị báo không có quyền | Kiểm tra `JWT_SECRET` giống nhau ở mọi service |
+| Cổng đã bị chiếm | Kiểm tra tiến trình đang dùng cổng 3000–3007, 8080 hoặc 8012; script tự bỏ qua service đang chạy |
+| Trợ lý AI không trả lời | Kiểm tra Ollama đang chạy và có model `qwen25-retail-local` (`ollama list`) |
+| Service gặp lỗi khác | Xem file log của service đó trong `runtime-logs/` (ví dụ `auth.err.log`) |
