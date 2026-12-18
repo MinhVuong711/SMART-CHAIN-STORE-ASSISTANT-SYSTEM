@@ -25,19 +25,19 @@
 
 ## Mục lục
 
-- [Giới thiệu](#giới-thiệu)
-- [Chức năng chính](#chức-năng-chính)
-- [Kiến trúc hệ thống](#kiến-trúc-hệ-thống)
-- [Pipeline điều phối Rule–LLM](#pipeline-điều-phối-rulellm)
-- [Công nghệ sử dụng](#công-nghệ-sử-dụng)
-- [Cài đặt và chạy](#cài-đặt-và-chạy)
-- [Cấu trúc thư mục](#cấu-trúc-thư-mục)
-- [Kiểm thử](#kiểm-thử)
-- [Thực nghiệm](#thực-nghiệm)
-- [Tài liệu liên quan](#tài-liệu-liên-quan)
-- [Xử lý lỗi thường gặp](#xử-lý-lỗi-thường-gặp)
+- [1. Giới thiệu](#1-giới-thiệu)
+- [2. Chức năng chính](#2-chức-năng-chính)
+- [3. Kiến trúc hệ thống](#3-kiến-trúc-hệ-thống)
+- [4. Pipeline điều phối Rule–LLM](#4-pipeline-điều-phối-rulellm)
+- [5. Công nghệ sử dụng](#5-công-nghệ-sử-dụng)
+- [6. Cài đặt và chạy](#6-cài-đặt-và-chạy)
+- [7. Cấu trúc thư mục](#7-cấu-trúc-thư-mục)
+- [8. Kiểm thử](#8-kiểm-thử)
+- [9. Thực nghiệm](#9-thực-nghiệm)
+- [10. Tài liệu liên quan](#10-tài-liệu-liên-quan)
+- [11. Xử lý lỗi thường gặp](#11-xử-lý-lỗi-thường-gặp)
 
-## Giới thiệu
+## 1. Giới thiệu
 
 Đồ án xây dựng một hệ thống quản lý bán lẻ đa chi nhánh theo kiến trúc Microservices, tích hợp trợ lý AI trả lời câu hỏi tiếng Việt về số liệu kinh doanh. Thay vì gửi mọi câu hỏi cho mô hình ngôn ngữ lớn (LLM), trợ lý điều phối thích nghi giữa ba tuyến xử lý:
 
@@ -47,22 +47,22 @@
 
 Mục tiêu là cân bằng giữa chất lượng, độ trễ, chi phí, quyền riêng tư và mức độ bám dữ liệu (groundedness). Mọi số liệu trong câu trả lời phải có bằng chứng từ API nghiệp vụ, và dữ liệu được giới hạn theo vai trò cùng phạm vi chi nhánh (storeScope).
 
-## Chức năng chính
+## 2. Chức năng chính
 
-**Quản lý nghiệp vụ bán lẻ**
+### 2.1. Quản lý nghiệp vụ bán lẻ
 
 - Quản lý chi nhánh (cửa hàng), sản phẩm, danh mục và tồn kho theo từng chi nhánh.
 - Quản lý khách hàng (chặn trùng số điện thoại trong cùng chi nhánh) và hồ sơ nhân viên (CCCD được mã hóa AES-256-GCM).
 - Quản lý đơn hàng: tạo đơn (trừ tồn kho), duyệt, hoàn tất, hủy.
 - Thống kê doanh thu, đơn hàng, sản phẩm bán chạy, khách hàng và hiệu suất nhân viên theo thời gian và chi nhánh.
 
-**Trợ lý AI phân tích số liệu**
+### 2.2. Trợ lý AI phân tích số liệu
 
 - Nhận câu hỏi tiếng Việt, hỗ trợ hội thoại nhiều lượt.
 - Che hoặc chuẩn hóa dữ liệu nhạy cảm trước khi đưa vào LLM; từ chối yêu cầu lộ thông tin cá nhân, thay đổi dữ liệu hoặc vượt quyền.
 - Kiểm chứng từng số liệu trong bản nháp của LLM với bằng chứng trước khi trả lời.
 
-**Phân quyền theo vai trò**
+### 2.3. Phân quyền theo vai trò
 
 | Vai trò | Phạm vi dữ liệu | Trợ lý AI |
 |---|---|---|
@@ -70,7 +70,7 @@ Mục tiêu là cân bằng giữa chất lượng, độ trễ, chi phí, quy�
 | Manager (quản lý chi nhánh) | Chi nhánh được phân công | Được dùng trong chi nhánh của mình |
 | Staff (nhân viên) | Nghiệp vụ hằng ngày tại chi nhánh của mình | Không được dùng |
 
-## Kiến trúc hệ thống
+## 3. Kiến trúc hệ thống
 
 ```mermaid
 flowchart LR
@@ -117,7 +117,7 @@ flowchart LR
 
 Mỗi service nghiệp vụ dùng một database MySQL riêng. Analytics và AI không truy cập database trực tiếp mà lấy dữ liệu qua API của các service khác.
 
-## Pipeline điều phối Rule–LLM
+## 4. Pipeline điều phối Rule–LLM
 
 AI Service xử lý mỗi câu hỏi qua sáu module:
 
@@ -132,7 +132,7 @@ AI Service xử lý mỗi câu hỏi qua sáu module:
 
 Tuyến RULE bỏ qua module 5 và 6. Câu hỏi bị từ chối, cần làm rõ hoặc thiếu bằng chứng sẽ dừng trước khi gọi LLM.
 
-## Công nghệ sử dụng
+## 5. Công nghệ sử dụng
 
 | Thành phần | Công nghệ |
 |---|---|
@@ -146,23 +146,23 @@ Tuyến RULE bỏ qua module 5 và 6. Câu hỏi bị từ chối, cần làm r�
 | LLM | Qwen2.5-3B-Instruct kèm LoRA `qwen25-retail-unified-v3`, chạy cục bộ qua Ollama hoặc Python adapter; có thể cấu hình Gemini/OpenAI qua `LLM_PROVIDER` |
 | Huấn luyện, thực nghiệm | Python, Kaggle Notebook |
 
-## Cài đặt và chạy
+## 6. Cài đặt và chạy
 
-### Yêu cầu
+### 6.1. Yêu cầu
 
 - Windows, PowerShell, Node.js và npm.
 - MySQL 8.0, cổng mặc định 3306.
 - Ollama với model `qwen25-retail-local` (bản GGUF của mô hình đã fine-tune, được cung cấp riêng, không nằm trong Git).
 - Tùy chọn: Redis (cổng 6379); Python 3.11 và GPU NVIDIA nếu chạy Qwen adapter thay cho Ollama (xem [docs/RUN_LOCAL.md](docs/RUN_LOCAL.md)).
 
-### 1. Clone mã nguồn
+### 6.2. Clone mã nguồn
 
 ```powershell
 git clone --branch Branch-Demo https://github.com/MinhVuong711/SMART-CHAIN-STORE-ASSISTANT-SYSTEM.git
 Set-Location .\SMART-CHAIN-STORE-ASSISTANT-SYSTEM
 ```
 
-### 2. Cài thư viện
+### 6.3. Cài thư viện
 
 `node_modules` của auth, product, order và customer-service đã có sẵn trong repository. Chỉ cần cài cho thư mục gốc (thư viện của `shared/`) và các package còn lại:
 
@@ -173,7 +173,7 @@ foreach ($p in '.', 'store-service', 'analytics-service', 'ai-service', 'gateway
 }
 ```
 
-### 3. Cấu hình môi trường
+### 6.4. Cấu hình môi trường
 
 Tạo file `.env` cho từng service từ file mẫu `.env.example` (không ghi đè file đã có):
 
@@ -192,7 +192,7 @@ Sau đó điền giá trị thật cho máy của bạn:
 
 Không commit file `.env`.
 
-### 4. Tạo database
+### 6.5. Tạo database
 
 Các file trong `database/demo/` tạo năm database (`auth_db`, `store_db`, `product_db`, `customer_db`, `order_db`) cùng dữ liệu mẫu:
 
@@ -204,7 +204,7 @@ Get-ChildItem .\database\demo\*.sql | ForEach-Object {
 
 Dữ liệu Online Retail II dùng trong thực nghiệm được nạp riêng bằng `node experiment/import-online-retail.js --file <đường dẫn CSV> --store-id <id>`. Với database đã có từ trước, chỉ áp dụng các file còn thiếu trong `database/migrations/`.
 
-### 5. Khởi động hệ thống
+### 6.6. Khởi động hệ thống
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
@@ -230,7 +230,7 @@ Dừng hệ thống:
 .\scripts\stop-local-runtime.ps1
 ```
 
-## Cấu trúc thư mục
+## 7. Cấu trúc thư mục
 
 ```text
 ├── frontend/             Giao diện web (HTML, JavaScript, Bootstrap)
@@ -253,7 +253,7 @@ Dừng hệ thống:
 
 Mỗi service backend tổ chức theo cùng một khuôn: `index.js` (khởi động), `routes/` (khai báo API), `controllers/` (nhận và trả request), `services/` (xử lý nghiệp vụ), `db.js` (kết nối database), `tests/` (kiểm thử).
 
-## Kiểm thử
+## 8. Kiểm thử
 
 Chạy toàn bộ unit test và fixture test từ thư mục gốc (không cần bật service, database hay LLM):
 
@@ -272,7 +272,7 @@ node ai-service/tests/http/privacy-redteam-http-runner.js
 
 Kết quả được ghi vào `experiment/results/`.
 
-## Thực nghiệm
+## 9. Thực nghiệm
 
 Mô hình điều phối được đánh giá trên:
 
@@ -282,19 +282,19 @@ Mô hình điều phối được đánh giá trên:
 
 Bốn cấu hình được so sánh trong cùng điều kiện: RULE_ONLY, STATIC_HYBRID, ADAPTIVE_RULE_LLM và LLM_ONLY. Script và kết quả nằm trong `experiment/`. Thiết lập và phân tích chi tiết được trình bày ở Chương 2 của báo cáo.
 
-## Tài liệu liên quan
+## 10. Tài liệu liên quan
 
 - [docs/RUN_LOCAL.md](docs/RUN_LOCAL.md): hướng dẫn chạy local chi tiết, gồm cài đặt Qwen adapter.
 - [docs/AI_COVERAGE_STATUS.md](docs/AI_COVERAGE_STATUS.md): trạng thái năng lực và kết quả kiểm thử của trợ lý AI.
 - [docs/AI_BUSINESS_CAPABILITY_CATALOG.md](docs/AI_BUSINESS_CAPABILITY_CATALOG.md): danh mục năng lực nghiệp vụ của trợ lý AI.
 - [docs/AI_BUSINESS_CAPABILITY_TEST_PLAN.md](docs/AI_BUSINESS_CAPABILITY_TEST_PLAN.md): kế hoạch kiểm thử trợ lý AI.
 
-## Xử lý lỗi thường gặp
+## 11. Xử lý lỗi thường gặp
 
 | Hiện tượng | Cách xử lý |
 |---|---|
-| Service báo `Cannot find module ...` | Chạy lại bước 2 (cài thư viện) cho package đó |
-| Không kết nối được MySQL | Kiểm tra MySQL đang chạy, database đã tạo ở bước 4 và thông tin `DB_*` trong `.env` |
+| Service báo `Cannot find module ...` | Chạy lại mục 6.3 (cài thư viện) cho package đó |
+| Không kết nối được MySQL | Kiểm tra MySQL đang chạy, database đã tạo ở mục 6.5 và thông tin `DB_*` trong `.env` |
 | Đăng nhập xong vẫn bị báo không có quyền | Kiểm tra `JWT_SECRET` giống nhau ở mọi service |
 | Cổng đã bị chiếm | Kiểm tra tiến trình đang dùng cổng 3000–3007, 8080 hoặc 8012; script tự bỏ qua service đang chạy |
 | Trợ lý AI không trả lời | Kiểm tra Ollama đang chạy và có model `qwen25-retail-local` (`ollama list`) |
