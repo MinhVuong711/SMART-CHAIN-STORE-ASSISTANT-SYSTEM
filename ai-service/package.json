@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "test": "node --check index.js && node --check routes/ai.routes.js && node --check controllers/ai.controller.js && node --check services/ai.service.js && node --check services/sisd.service.js && node --check services/pareto-router.service.js && node --check services/evidence-orchestration.service.js && node --check services/differential-masking.service.js && node --check services/grounded-generation.service.js && node --check services/semantic-reanchoring.service.js && node tests/router.service.test.js && node tests/router-selector.service.test.js && node tests/router-v2.service.test.js && node tests/sensitivity.service.test.js && node tests/routes.execution.test.js && node tests/chain-data.test.js && node tests/experiment-readiness.test.js && node tests/masking.service.test.js && node tests/reanchoring.service.test.js && node tests/experiment-logger.service.test.js && node tests/data.service.cancellation.test.js && node tests/llm-provider.service.test.js && node tests/local-llm-provider.service.test.js && node tests/local-adapter-provider.test.js && node tests/authorization.fixture.test.js && node tests/capability-fixture.test.js && node tests/input-output-demo.test.js && node tests/single-module-playground.test.js && node tests/question-coverage/run.js && node tests/business-slot-contract.test.js"
+    "test": "node --check index.js && node --check routes/ai.routes.js && node --check controllers/ai.controller.js && node --check services/ai.service.js && node --check services/sisd.service.js && node --check services/pareto-router.service.js && node --check services/evidence-orchestration.service.js && node --check services/differential-masking.service.js && node --check services/grounded-generation.service.js && node --check services/semantic-reanchoring.service.js && node tests/router.service.test.js && node tests/router-selector.service.test.js && node tests/router-v2.service.test.js && node tests/sensitivity.service.test.js && node tests/routes.execution.test.js && node tests/chain-data.test.js && node tests/experiment-readiness.test.js && node tests/masking.service.test.js && node tests/reanchoring.service.test.js && node tests/experiment-logger.service.test.js && node tests/data.service.cancellation.test.js && node tests/llm-provider.service.test.js && node tests/local-llm-provider.service.test.js && node tests/local-adapter-provider.test.js && node tests/authorization.fixture.test.js && node tests/capability-fixture.test.js && node tests/input-output-demo.test.js && node tests/single-module-playground.test.js && node tests/question-coverage/run.js && node tests/business-slot-contract.test.js && node tests/ai-http-history.integration.test.js && node tests/commentary-contract.test.js && node tests/employee-completion-contract.test.js && node tests/inventory-commentary-contract.test.js && node tests/mall-evidence.service.test.js && node tests/multiturn-scope-time.test.js && node tests/pipeline-fixture-branches.test.js && node tests/pipeline-privacy-boundary.test.js && node tests/privacy-policy.fixture.test.js && node tests/retailqa-coverage.test.js && node tests/runtime-smoke-regressions.test.js && node tests/trend-contract.test.js",
+    "test:python": "python -m unittest tests/local_adapter_contract_test.py tests/test_local_comparison_prompt_contract.py && cd training && python test_local_adapter_json.py && python test_local_adapter_unicode.py && cd scripts && python test_evaluate_behavior_schema.py"
   },
   "keywords": [],
   "author": "",
@@ -14,7 +15,6 @@
     "axios": "^1.16.0",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
-    "express": "^5.2.1",
-    "jsonwebtoken": "^9.0.3"
+    "express": "^5.2.1"
   }
 }

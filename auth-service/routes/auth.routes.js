@@ -4,11 +4,6 @@ const router = express.Router();
 const authController = require("../controllers/auth.controller");
 const { verifyToken, checkRole } = require("../../shared/auth.middleware");
 
-// TEST ROUTE (public)
-router.get("/test", (req, res) => {
-  res.send("AUTH OK");
-});
-
 // REGISTER STAFF (admin only)
 router.post(
   "/register",

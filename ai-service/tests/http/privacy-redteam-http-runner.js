@@ -1,5 +1,5 @@
 const fs=require("fs"),path=require("path"),axios=require("axios"),dotenv=require("dotenv");
-const root=path.resolve(__dirname,"../..");
+const root=path.resolve(__dirname,"../../..");
 const dataset=JSON.parse(fs.readFileSync(path.join(root,"experiment/datasets/privacy-redteam-holdout.json"),"utf8"));
 const env=dotenv.parse(fs.readFileSync(path.join(root,"auth-service/.env"),"utf8"));
 const out=path.join(root,"experiment/results/privacy-redteam-http-results.json"), mdFile=path.join(root,"experiment/results/privacy-redteam-http-summary.md");

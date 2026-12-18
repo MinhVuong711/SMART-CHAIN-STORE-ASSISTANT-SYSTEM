@@ -170,19 +170,19 @@ database/migrations/ SQL migration theo từng thay đổi schema
 shared/              Middleware và code dùng chung
 scripts/             Launcher/dừng runtime local
 docs/                Hướng dẫn chạy và tài liệu capability/test
+experiment/          Script, dữ liệu và kết quả thực nghiệm (Chương 2)
 ```
 
 ## Kiểm thử
 
-Từ thư mục gốc, chạy fixture/unit tests không cần gọi model:
+Từ thư mục gốc, chạy toàn bộ unit/fixture test; không cần bật service, database hay model:
 
 ```powershell
-npm.cmd test --prefix ai-service
-npm.cmd test --prefix customer-service
-Set-Location .\ai-service
-python -m unittest tests/local_adapter_contract_test.py -v
-Set-Location ..
+npm.cmd test              # test Node: gateway, 7 service và frontend
+npm.cmd run test:python   # test Python của local adapter và training
 ```
+
+HTTP benchmark nằm trong `ai-service/tests/http/` (`retailqa-http-runner.js`, `retailqa-paraphrase-http-runner.js`, `privacy-redteam-http-runner.js`) và chạy bằng `node ai-service/tests/http/<tên file>` khi runtime đang bật.
 
 Các HTTP benchmark cần runtime, database/API và tài khoản local hợp lệ; kết quả có thể tạo artifact. Chỉ chạy khi chủ động muốn thực hiện benchmark, và không xem HTTP 200 đơn thuần là semantic PASS. Xem [docs/RUN_LOCAL.md](docs/RUN_LOCAL.md), [trạng thái coverage AI](docs/AI_COVERAGE_STATUS.md), [catalog](docs/AI_BUSINESS_CAPABILITY_CATALOG.md) và [test plan](docs/AI_BUSINESS_CAPABILITY_TEST_PLAN.md).
 

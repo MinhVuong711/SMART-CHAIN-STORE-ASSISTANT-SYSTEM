@@ -6,7 +6,8 @@ const cors = require("cors");
 const app = express();
 
 app.use(cors());
-// app.use(express.json());
+// Không dùng express.json() ở Gateway: body parser sẽ đọc hết luồng request,
+// khiến http-proxy-middleware không còn body để chuyển tiếp cho các POST/PUT/PATCH.
 
 app.get("/health", (req, res) => {
   res.json({

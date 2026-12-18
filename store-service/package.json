@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --check index.js && node --check db.js && node --check routes/store.routes.js && node --check controllers/store.controller.js && node --check services/store.service.js && node --check utils/redis.js"
   },
   "keywords": [],
   "author": "",
@@ -13,7 +13,6 @@
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
-    "jsonwebtoken": "^9.0.3",
     "mysql2": "^3.22.1",
     "redis": "^5.12.1"
   }

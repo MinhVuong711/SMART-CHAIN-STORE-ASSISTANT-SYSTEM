@@ -51,18 +51,6 @@ async function fetchOrders(store_id, token) {
   return res.data;
 }
 
-// Helper: lấy chi tiết 1 order
-async function fetchOrderDetails(order_id, token) {
-  const res = await axios.get(
-    `${ORDER_SERVICE_URL}/orders/${order_id}/details`,
-    {
-      headers: { Authorization: `Bearer ${token}` },
-      timeout: 5000,
-    },
-  );
-  return res.data;
-}
-
 function monthDateRange(month) {
   if (!month) return {};
   const [year, monthNumber] = month.split("-").map(Number);

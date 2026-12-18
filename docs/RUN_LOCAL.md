@@ -1,22 +1,27 @@
 # Chạy hệ thống local
 
-Hướng dẫn cho Windows PowerShell và một clone mới. Database cùng dữ liệu nghiệp vụ được cấp riêng; repository không chứa dump database hay thông tin đăng nhập dùng được.
+Hướng dẫn cho Windows PowerShell và một clone mới. Repository có schema và dữ liệu mẫu tổng hợp để tạo database demo, nhưng không chứa dữ liệu thật, mô hình AI hay thông tin đăng nhập dùng được.
 
 ## 1. Điều kiện cần
 
-- Windows PowerShell, Node.js/npm và MySQL đang chạy.
-- Python 3.11 cho local adapter.
-- Base model `Qwen/Qwen2.5-3B-Instruct` đã tải/có sẵn cục bộ.
-- Adapter `qwen25-retail-unified-v3` được lấy riêng từ artifact/release nội bộ và giải nén tại `ai-service/training/artifacts/qwen25-retail-unified-v3/`.
-- GPU NVIDIA/CUDA được khuyến nghị. Adapter server dùng 4-bit NF4 khi CUDA khả dụng; không dùng cloud inference.
+- Windows PowerShell, Node.js/npm và MySQL 8 (cổng mặc định 3306).
+- Một trong hai cách chạy mô hình AI (không dùng cloud inference):
+  - **Ollama (mặc định):** Ollama chạy ở `127.0.0.1:11434` với model `qwen25-retail-local`. Model này là bản GGUF Q5_K_M của mô hình Qwen đã fine-tune, được nhận riêng cùng các artifact khác, không có trong Git. Kiểm tra bằng `ollama list`.
+  - **Adapter Python (tùy chọn, xem mục 4):** Python 3.11, base model `Qwen/Qwen2.5-3B-Instruct` có sẵn cục bộ, adapter `qwen25-retail-unified-v3` giải nén tại `ai-service/training/artifacts/qwen25-retail-unified-v3/`. Khuyến nghị GPU NVIDIA/CUDA; adapter server dùng 4-bit NF4 khi CUDA khả dụng.
+- Khi cổng 8012 có adapter Python đang chạy, launcher ưu tiên adapter; nếu không, launcher dùng Ollama.
+- Python 3 cũng cần cho `npm run test:python` (mục 6).
 
-Clone mới cần được cấp riêng các database/schema/seed phù hợp với từng service. Repository không có production dump. Không chạy reset hoặc migration nếu chưa biết baseline schema; mọi migration phải được áp dụng vào đúng database service theo quy trình của người quản trị dữ liệu.
+**Database:**
+- **Clone mới:** tạo 5 database `auth_db`, `store_db`, `product_db`, `customer_db`, `order_db` từ `database/demo/` theo [database/demo/README.md](../database/demo/README.md). Các file này đã có schema mới nhất (kể cả bảng `audit_logs`) cùng vài dòng dữ liệu mẫu tổng hợp.
+- **Dữ liệu bán lẻ dùng trong thực nghiệm** (Online Retail II) được nạp riêng bằng `node experiment/import-online-retail.js --file <đường dẫn CSV> --store-id <id>`.
+- **Database đã có từ trước:** áp dụng các file trong `database/migrations/` còn thiếu vào đúng database của từng service. Không chạy reset.
 
 ## 2. Cài dependencies
 
 Ở thư mục gốc repository, cài theo lockfile của từng package:
 
 ```powershell
+npm ci   # thư mục gốc: cài jsonwebtoken cho shared/auth.middleware.js
 $packages = @('auth-service','product-service','order-service','customer-service','store-service','analytics-service','ai-service','gateway-service','frontend')
 foreach ($package in $packages) {
   npm ci --prefix $package
@@ -24,7 +29,7 @@ foreach ($package in $packages) {
 }
 ```
 
-Tạo Python environment riêng trong `ai-service` và cài CUDA wheels chính thức cùng runtime dependencies:
+Chỉ khi dùng adapter Python (mục 4): tạo Python environment riêng trong `ai-service` và cài CUDA wheels chính thức cùng runtime dependencies:
 
 ```powershell
 Set-Location .\ai-service
@@ -40,7 +45,7 @@ Chỉ kỳ vọng GPU inference khi `torch.cuda.is_available()` là `True`; nế
 
 ## 3. Cấu hình môi trường
 
-Commit bàn giao này bỏ theo dõi `auth-service/.env`, `order-service/.env` và `product-service/.env`. Trước khi pull, người đã có repository phải sao lưu ba file cấu hình vào vị trí riêng ngoài repository: Git có thể xóa bản tracked sạch hoặc chặn pull khi bản local đã thay đổi. Sau pull, khôi phục cấu hình từ bản sao lưu nếu cần. Không dùng force/reset để giải quyết cảnh báo local changes. Clone mới tạo `.env` từ `.env.example` rồi điền cấu hình riêng. Các bản `.env` cũ vẫn tồn tại trong lịch sử remote; kiểm tra và thay credential từng xuất hiện nếu đó là credential thật.
+Các file `.env` không nằm trong Git; mỗi service có một `.env.example` làm mẫu. Các bản `.env` cũ từng được commit vẫn còn trong lịch sử Git, vì vậy credential thật từng xuất hiện ở đó cần được thay.
 
 Tạo `.env` từ các `.env.example` tương ứng, nhưng không ghi đè file local đã tồn tại:
 
@@ -56,6 +61,7 @@ Get-ChildItem -Recurse -Filter .env.example | ForEach-Object {
 - DB: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`. Mỗi service có database riêng; launcher đặt các tên DB theo cấu hình hiện tại trong `scripts/start-local-runtime.ps1`.
 - Các pool MySQL hiện đọc host/user/password/name; chưa đọc `DB_PORT`, nên dùng cổng MySQL mặc định 3306. Launcher kế thừa DB host/user/password từ Auth cho các child; mô hình này yêu cầu tài khoản DB local dùng chung được cấp quyền đúng database. Nếu máy dùng tài khoản riêng từng service, chạy riêng service với môi trường phù hợp thay vì giả định launcher đã nạp từng `.env`.
 - Auth: `JWT_SECRET` và cấu hình DB. Launcher đọc `JWT_SECRET`/`DB_PASSWORD` từ `auth-service/.env` để child services kế thừa; Gateway xác thực token bằng cùng JWT secret.
+- Admin mặc định: `DEFAULT_ADMIN_USERNAME`/`DEFAULT_ADMIN_PASSWORD` chỉ được dùng để tạo tài khoản admin ở lần khởi động đầu, khi DB chưa có admin. Nếu sau đó đổi mật khẩu admin trên giao diện, cần cập nhật lại `DEFAULT_ADMIN_PASSWORD`, vì các HTTP runner ở mục 6 đăng nhập bằng giá trị này.
 - Service URLs: dùng các URL local trong `.env.example`; launcher hiện đặt Gateway proxy targets và các URL downstream cần cho Analytics/AI.
 - AI: nếu cổng 8012 đang chạy thì `LLM_PROVIDER=LOCAL_QWEN_ADAPTER`, `LOCAL_ADAPTER_URL=http://127.0.0.1:8012`, `LOCAL_ADAPTER_TIMEOUT_MS=35000`; nếu không thì `LLM_PROVIDER=local` với Ollama. `ANALYTICS_SERVICE_URL=http://127.0.0.1:3006`. Launcher đặt các giá trị local này cho AI child process.
 - Nếu dùng mã hóa hồ sơ nhân viên, cấu hình `EMPLOYEE_PII_ENCRYPTION_KEY` theo hướng dẫn trong Auth `.env.example`; giữ khóa riêng và sao lưu an toàn.
@@ -117,19 +123,16 @@ Dừng Node runtime bằng `scripts/stop-local-runtime.ps1`. Script này không 
 Fixture/unit tests không cần runtime, database hay LLM:
 
 ```powershell
-npm.cmd test --prefix ai-service
-npm.cmd test --prefix customer-service
-Set-Location .\ai-service
-python -m unittest tests/local_adapter_contract_test.py -v
-Set-Location ..
+npm.cmd test              # toàn bộ test Node: 7 service, gateway và frontend
+npm.cmd run test:python   # test Python của local adapter và training
 ```
 
 Các HTTP runner dưới đây cần toàn bộ runtime healthy, tài khoản hợp lệ trong `.env` local và dataset/API tương ứng. Chúng gửi câu hỏi UTF-8 qua Gateway và có thể tạo artifact kết quả; xem output sau khi chạy, không gọi HTTP 200 đơn thuần là semantic PASS.
 
 ```powershell
-node ai-service/tests/retailqa-http-runner.js
-node ai-service/tests/retailqa-paraphrase-http-runner.js
-node ai-service/tests/privacy-redteam-http-runner.js
+node ai-service/tests/http/retailqa-http-runner.js
+node ai-service/tests/http/retailqa-paraphrase-http-runner.js
+node ai-service/tests/http/privacy-redteam-http-runner.js
 ```
 
 Paraphrase/privacy holdout là benchmark, không phải dataset train. Không đưa output có thể chứa request/answer vào Git khi chưa rà PII.
@@ -137,6 +140,6 @@ Paraphrase/privacy holdout là benchmark, không phải dataset train. Không đ
 ## 7. Artifact riêng và phạm vi đã kiểm chứng
 
 - Adapter V3 cần được nhận riêng; manifest: `ai-service/training/qwen25-retail-unified-v3.manifest.json`.
-- Base model, adapter weights, checkpoint, GGUF, model cache, `.env`, Python venv, `node_modules` và runtime logs không được commit vào Git thường.
-- Có file GGUF Q5_K_M trên máy phát triển; nó không tự thay thế adapter server 8012. Ollama/GGUF runtime chưa được xác nhận trong hướng dẫn này.
+- Base model, adapter weights, checkpoint, GGUF, model cache, `.env`, Python venv và runtime logs không được commit vào Git thường. `node_modules` của auth, order, product và customer-service vẫn được giữ trong Git như trước; các package còn lại cài bằng `npm ci` (mục 2).
+- File GGUF Q5_K_M (SHA256 `fbfe3c09476f1e1a3dcf18214c2d5bafe1e43b119fdf1ba3052ac3ed145f5807`, trùng với file model trong Ollama) là bản được nạp vào Ollama dưới tên `qwen25-retail-local`. Ngày 18/12/2026, launcher đã chạy AI qua Ollama với model này và trả lời được các câu hỏi thử qua Gateway. File `training/ollama/Modelfile.chat` là biến thể khác (tên `qwen25-retail-chat`, template chat riêng), không phải bản launcher dùng.
 - [Coverage status](AI_COVERAGE_STATUS.md) tách bằng chứng của source hiện tại khỏi kết quả historical và giới hạn còn lại.

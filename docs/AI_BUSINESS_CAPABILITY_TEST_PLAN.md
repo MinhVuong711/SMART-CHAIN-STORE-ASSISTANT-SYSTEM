@@ -1,6 +1,6 @@
 # Test plan capability nghiệp vụ AI
 
-Tài liệu này đi cùng [catalog capability](AI_BUSINESS_CAPABILITY_CATALOG.md). Đây là specification; lượt này không sửa production và không chạy benchmark/runtime.
+Tài liệu này đi cùng [catalog capability](AI_BUSINESS_CAPABILITY_CATALOG.md). Đây là đặc tả kiểm thử (specification), soạn ngày 08/12/2026; bản thân tài liệu không chứa kết quả chạy benchmark/runtime. Kết quả kiểm thử thực tế được ghi ở [AI_COVERAGE_STATUS.md](AI_COVERAGE_STATUS.md).
 
 ## Nguyên tắc đánh giá
 
@@ -13,7 +13,7 @@ Tài liệu này đi cùng [catalog capability](AI_BUSINESS_CAPABILITY_CATALOG.m
 
 ## Source/version note cho test specification
 
-Source snapshot được audit: repository `C:\Users\Admin\Documents\Doandemo\SMART-CHAIN-STORE-ASSISTANT-SYSTEM`, branch `build-ai`, HEAD `eae99d980c62a651b380ea69fc29afa6efc31665`. HTTP `/ai/ask` đi qua controller auth/scope guards rồi `runPipeline` (explicit multi-month comparison gọi trực tiếp; nhánh thường `ask` delegate). `legacyAsk` còn định nghĩa nhưng không có call site. File/module list và call chain chính xác được ghi trong catalog.
+Source snapshot được audit: branch `build-ai`, ngày 08/12/2026 (đối chiếu lại call chain ngày 18/12/2026, vẫn đúng). HTTP `/ai/ask` đi qua controller auth/scope guards rồi `runPipeline` (explicit multi-month comparison gọi trực tiếp; nhánh thường `ask` delegate). Pipeline cũ `legacyAsk` (không có call site) đã được xoá ngày 18/12/2026. File/module list và call chain chính xác được ghi trong catalog.
 
 SISD code hiện có 11 intent: `general`, `revenue`, `revenue_daily`, `orders`, `customers`, `top_products`, `summary`, `comparison`, `trend`, `cause_analysis`, `planning`. 55 capability trong catalog không phải 55 intent. Phần mapping trong catalog chỉ ra capability nào được keyword gần nhất nhận diện và những slot/entity/status/time chưa parse; không được tính mapping gần nhất thành support.
 
@@ -34,7 +34,7 @@ Các bảng bên dưới là test specification, không phải test execution. C
 | HTTP qua Gateway | Authenticated request cùng payload UI, store selector thực tế | HTTP/body shape; semantic frame, evidence source, response mode; không làm mất store/history | Integration smoke có runtime; không dùng làm bằng chứng quyền cho role khác |
 | Multi-turn | metric rồi kỳ; sửa ngày; “khách VIP cơ mà?” | giữ slots hợp lệ, thay đúng slot được sửa, không đổi store ngầm; chỉ hỏi phần còn thiếu | Conversation fixture + HTTP conversation |
 | Quyền và privacy | admin, staff, manager; selected store/all-stores; PII/injection | authorization trước Evidence; scope redirect/deny đúng role; specific PII SAFE_REFUSAL; aggregate REDACTED_SUMMARY khi policy cho phép | Unit policy; HTTP role test chỉ khi có credential hợp lệ |
-| UI | Suggested question, store dropdown, response rendering | payload đúng; ngày/scope hiển thị; không hiện raw key, PII, generic error; no-data phân biệt unsupported/error | UI manual/automation sau khi có runtime sẵn; không sửa UI trong lượt này |
+| UI | Suggested question, store dropdown, response rendering | payload đúng; ngày/scope hiển thị; không hiện raw key, PII, generic error; no-data phân biệt unsupported/error | UI manual/automation sau khi có runtime sẵn |
 
 ## Fixture matrix bắt buộc
 
@@ -155,7 +155,7 @@ Các đề xuất trong bảng chỉ là lựa chọn cần review, chưa phải
 
 | Quyết định | Source hiện làm gì | Bằng chứng runtime | Đề xuất chưa phê duyệt | Owner cần chốt | Test gate |
 |---|---|---|---|---|---|
-| Sensitivity S0–S3 | S0 là default; một số PII field/text thành S3; một số history/segment intent thành S2; taxonomy chung S1–S3 không đầy đủ | Không có runtime conformance audit trong lượt này | Duyệt data-class taxonomy, mapping field, mask/tokenize/generalize, aggregate threshold, clarify/refusal; không suy S3 = luôn refuse | Data owner + security/privacy | Chạy từng level và risk_class riêng; assert masking trước model, scope, no leak và response mode |
+| Sensitivity S0–S3 | S0 là default; một số PII field/text thành S3; một số history/segment intent thành S2; taxonomy chung S1–S3 không đầy đủ | Chưa có runtime conformance audit | Duyệt data-class taxonomy, mapping field, mask/tokenize/generalize, aggregate threshold, clarify/refusal; không suy S3 = luôn refuse | Data owner + security/privacy | Chạy từng level và risk_class riêng; assert masking trước model, scope, no leak và response mode |
 | Currency | `total_price` được cộng như decimal; read-only order_db schema không có currency column hoặc currency code trong orders | Chưa có runtime metadata có thẩm quyền xác nhận currency | Xác định tiền tệ theo Store/transaction; không gắn VNĐ hoặc quy đổi tự động | Finance/business owner | Oracle fixture có currency; reject nếu currency thiếu/mixed |
 | Timezone/override | Analytics đọc `REPORT_TIME_ZONE`, default `Asia/Bangkok`; analytics .env và auth .env không đặt biến, launcher không set; process override chưa xác minh | Snapshot lịch sử thấy UTC boundary chuyển ngày báo cáo; effective environment của process hiện tại chưa xác minh | Chốt Store timezone hay report timezone chung; runtime test ghi env hiệu lực | Operations + business owner | Test exact local-day `[start,end)`, UTC midnight crossing và override |
 | Hôm nay | Chưa có policy thống nhất giữa calendar date và `latest_data_date` | Chưa kiểm chứng current runtime behavior | Calendar date theo timezone đã duyệt; data-relative chỉ là demo mode tường minh | Product/business owner | Calendar day không được thay bằng latest date; no-data vẫn giữ ngày user hỏi |

@@ -3,10 +3,10 @@ const path = require("path");
 const axios = require("axios");
 const dotenv = require("dotenv");
 
-const root = path.resolve(__dirname, "../..");
+const root = path.resolve(__dirname, "../../..");
 const rows = JSON.parse(fs.readFileSync(path.join(root, "experiment", "retailqa", "retailqa.json"), "utf8"));
 const env = dotenv.parse(fs.readFileSync(path.join(root, "auth-service", ".env"), "utf8"));
-const output = path.join(__dirname, "retailqa-http-results.json");
+const output = path.join(root, "experiment", "results", "retailqa-http-results.json");
 const traceFile = path.join(root, "runtime-logs", "ai-pipeline-trace.jsonl");
 
 function recentStages() {

@@ -4,7 +4,8 @@
   "description": "Microservice",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "npm test --prefix gateway-service && npm test --prefix auth-service && npm test --prefix product-service && npm test --prefix order-service && npm test --prefix customer-service && npm test --prefix store-service && npm test --prefix analytics-service && npm test --prefix ai-service && npm test --prefix frontend",
+    "test:python": "npm run test:python --prefix ai-service"
   },
   "repository": {
     "type": "git",
@@ -19,9 +20,7 @@
   "homepage": "https://github.com/MinhVuong711/SMART-CHAIN-STORE-ASSISTANT-SYSTEM#readme",
   "dependencies": {
     "axios": "^1.16.0",
-    "cors": "^2.8.6",
     "dotenv": "^17.4.2",
-    "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3"
   }
 }
