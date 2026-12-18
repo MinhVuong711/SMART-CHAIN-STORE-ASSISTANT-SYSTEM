@@ -19,6 +19,10 @@
 | 4 | Manual Test (UI testing, functional testing, api testing, integration testing) | Phan Minh Vương |
 | 5 | Viết báo cáo | Phan Minh Vương (60%)<br>Trịnh Ngọc Lâm (40%) |
 
+## Video demo
+
+▶️ **[Xem video demo hệ thống trên Google Drive](https://drive.google.com/file/d/1n0cxW3T1mxXmtchNy4fAGYzBq3QkyfeE/view?usp=drive_link)**
+
 ## Mục lục
 
 - [Giới thiệu](#giới-thiệu)
