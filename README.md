@@ -70,6 +70,8 @@ Mục tiêu là cân bằng giữa chất lượng, độ trễ, chi phí, quy�
 | Manager (quản lý chi nhánh) | Chi nhánh được phân công | Được dùng trong chi nhánh của mình |
 | Staff (nhân viên) | Nghiệp vụ hằng ngày tại chi nhánh của mình | Không được dùng |
 
+Các thao tác quan trọng được ghi vào nhật ký `audit_logs` (người thực hiện, vai trò, hành động, chi nhánh, thời điểm): tạo/khóa/xóa tài khoản, đổi vai trò, đổi mật khẩu, xem CCCD; duyệt/hoàn thành/sửa/hủy đơn hàng; điều chỉnh tồn kho.
+
 ## 3. Kiến trúc hệ thống
 
 ```mermaid
