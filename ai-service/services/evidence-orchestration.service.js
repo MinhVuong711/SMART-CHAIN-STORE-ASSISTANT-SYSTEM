@@ -176,6 +176,7 @@ async function collect({ intent, storeId, storeIds, token, signal, period, perio
     else if (intent === "customers") data = await getCustomerTypeCounts(storeId, token, signal);
     else data = await getSummary(storeId, token, signal, period);
     if (withCustomerCount) { const counts = await Promise.all((storeId === "all" ? storeIds : [storeId]).map((id) => getCustomerTypeCounts(id, token, signal))); data = { ...data, customer_count: counts.reduce((sum, item) => sum + Number(item?.customer_count || 0), 0) }; }
+    if (intent === "summary") data = { ...data, report_period: period || "current" };
     const evidence = toEvidenceBundle(intent === "orders" || intent === "customers" ? intent : "analytics", periods.length >= 2 ? periods : (period || "current"), { store_id: storeId }, data);
     if (intent === "trend" && Array.isArray(data)) {
       // Keep the full daily series as the only trainable trend metric. Scalar
@@ -206,6 +207,13 @@ async function resolveDefaultPeriods(queryProfile = {}, storeId, token, signal, 
     // Analytics/Order endpoints accept inclusive calendar-date bounds and
     // translate the upper date to the next-day exclusive SQL boundary.
     return { period: { from: date, to: date }, periods: [] };
+  }
+  // Ưu tiên kỳ lịch mà người dùng nêu rõ trước kỳ có dữ liệu gần nhất.
+  // Giữ múi giờ báo cáo mà localToday() sử dụng.
+  const explicitRelative = new Set(["today", "yesterday", "this_week", "last_week", "this_month", "last_month", "this_year", "this_quarter", "last_quarter"]);
+  if (explicitRelative.has(queryProfile.timeRange)) {
+    const range = relativeRange({ relative: queryProfile.timeRange }, localToday());
+    return { period: range, periods: [] };
   }
   if (!["LATEST_AVAILABLE", "LATEST_COMPLETE_PERIODS", "LATEST_COMPLETE_WEEKS", "LATEST_COMPLETE_DAYS", "LATEST_COMPLETE_WEEK", "EXPLICIT_DAY"].includes(policy)) return { period: queryProfile.timeRange || null, periods: [] };
   const referenceStore = storeId === "all" ? storeIds?.[0] : storeId;
@@ -1097,6 +1105,19 @@ async function collectCapability(queryProfile, { storeId, storeIds, token, signa
   let text;
   try {
     text = storesOf(context).length ? await CAPABILITIES[step.id](step, context) : "Vui lòng chọn ít nhất một cửa hàng.";
+    // Báo cáo bán hàng có thể cần thêm tổng số khách hiện tại.
+    // Chỉ truy vấn số lượng, không lấy hồ sơ từng khách hàng.
+    if (step.id === "sales" && queryProfile.intent === "summary" && queryProfile.metrics?.includes("customer_count")) {
+      try {
+        const counts = await Promise.all(storesOf(context).map((id) => getCustomerTypeCounts(id, token, signal)));
+        const customerCount = counts.reduce((sum, item) => sum + Number(item?.customer_count || 0), 0);
+        context.metrics.customer_count = customerCount;
+        text += ` Hiện có ${num(customerCount)} khách hàng.`;
+      } catch (error) {
+        if (signal?.aborted) throw error;
+        text += " Chưa lấy được aggregate số khách hàng hiện tại.";
+      }
+    }
   } catch (error) {
     if (signal?.aborted) throw error;
     console.error(JSON.stringify({ event: "capability_error", capability: step.id, status: error.response?.status ?? null, code: error.code ?? null }));
@@ -1237,6 +1258,37 @@ function answer(intent, data, profile = {}) {
 }
 
 const baseAnswer = answer;
+function summaryPeriodLabel(period) {
+  if (typeof period === "string" && /^\d{4}-\d{2}$/.test(period)) return `tháng ${period.slice(5, 7)}/${period.slice(0, 4)}`;
+  if (period === "current" || period == null) return "toàn bộ dữ liệu";
+  if (period && typeof period === "object") {
+    if (typeof period.label === "string" && period.label.trim()) return period.label;
+    const render = (value) => /^\d{4}-\d{2}-\d{2}$/.test(String(value || "")) ? vn(String(value)) : String(value || "");
+    if (period.from && period.to) return period.from === period.to ? `ngày ${render(period.from)}` : `từ ${render(period.from)} đến ${render(period.to)}`;
+  }
+  return String(period);
+}
+function summaryAnswer(data = {}) {
+  const period = summaryPeriodLabel(data.report_period);
+  const orderCount = data.total_orders == null ? null : Number(data.total_orders);
+  const revenue = data.total_revenue == null ? null : Number(data.total_revenue);
+  const daily = Array.isArray(data.daily_revenue) ? data.daily_revenue : [];
+  const noTransactions = orderCount === 0 && revenue === 0 && daily.length === 0;
+  let text;
+  if (noTransactions) {
+    text = `Không có dữ liệu giao dịch trong ${period}; doanh thu ${num(revenue)} và số đơn hàng ${num(orderCount)}.`;
+  } else {
+    const sales = [];
+    if (Number.isFinite(revenue)) sales.push(`doanh thu ${num(revenue)}`);
+    if (Number.isFinite(orderCount)) sales.push(`${num(orderCount)} đơn hàng`);
+    if (!sales.length) sales.push("chưa có evidence doanh thu hoặc số đơn hàng");
+    text = `Báo cáo tổng quan trong ${period}: ${sales.join("; ")}.`;
+  }
+  const snapshots = [];
+  if (data.total_products != null && Number.isFinite(Number(data.total_products))) snapshots.push(`${num(data.total_products)} sản phẩm hiện có`);
+  if (data.customer_count != null && Number.isFinite(Number(data.customer_count))) snapshots.push(`${num(data.customer_count)} khách hàng hiện có`);
+  return snapshots.length ? `${text} Số liệu hiện tại: ${snapshots.join("; ")}.` : text;
+}
 function answerWithPrivacy(intent, data, profile = {}) {
   if (data?.capability) return data.answer;
   const metricData = data?.metrics && typeof data.metrics === "object" ? { ...data, ...data.metrics } : (data || {});
@@ -1308,6 +1360,7 @@ function answerWithPrivacy(intent, data, profile = {}) {
     const top = Array.isArray(data?.top_customers) ? data.top_customers : [];
     return top.length ? `Nhóm khách hàng có số đơn cao nhất đã được tổng hợp từ ${top.length} khách hàng (định danh đã ẩn).` : "Chưa có dữ liệu xếp hạng khách hàng.";
   }
+  if (intent === "summary") return summaryAnswer(metricData);
   if (intent === "customers" && data?.customer_comparison) {
     const entries = Object.entries(data.customer_comparison);
     if (entries.length >= 2) { const values = entries.map(([p,v]) => [p, Number(v.customer_count || v.total_customers || v.total_orders || 0)]); const delta = values[1][1] - values[0][1]; return `Số khách hàng kỳ ${values[0][0]} là ${values[0][1].toLocaleString("vi-VN")}, kỳ ${values[1][0]} là ${values[1][1].toLocaleString("vi-VN")}; thay đổi ${Math.abs(delta).toLocaleString("vi-VN")} (${delta >= 0 ? "tăng" : "giảm"}).`; }

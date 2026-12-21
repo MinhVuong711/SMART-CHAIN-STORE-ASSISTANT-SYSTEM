@@ -24,7 +24,7 @@ function observationClaim(claim, evidence) {
   return { kind: "PASS" };
 }
 function normalizeRankingClaim(claim) { if (!claim || claim.type !== "ranking" || typeof claim.value !== "string") return claim; const match = claim.value.trim().match(/^\[\s*(-?\d+(?:\s*,\s*-?\d+)*)\s*\]$/); return match ? { ...claim, items: match[1].split(/\s*,\s*/).map(Number) } : claim; }
-function requiredMetrics(routePlan, evidence) { const profile=routePlan?.queryProfile || routePlan?.profile || {}; const intent=String(profile.intent || routePlan?.intent || '').toLowerCase(); const available=Object.keys(evidence?.metrics || {}); if (intent === 'inventory_analysis') return (profile.metrics || []).filter((metric) => available.includes(metric)); if (intent === 'commentary') return Object.keys(evidence?.metrics?.commentaryObservations || {}); if (intent === 'summary') return available.filter((m) => ['revenue','total_revenue','orders','total_orders','order_count','customers','customer_count'].includes(m)); if (intent === 'comparison' && evidence?.metrics?.comparison && typeof evidence.metrics.comparison === 'object') { const orderComparison = Array.isArray(profile.metrics) && profile.metrics.some((metric) => ['orders','order_count','total_orders'].includes(metric)); const metric = orderComparison ? 'total_orders' : 'total_revenue'; return Object.keys(evidence.metrics.comparison).map((period) => `${metric}_${String(period).replace(/[^0-9a-z]+/gi, '_').replace(/^_+|_+$/g, '').toLowerCase()}`); } if (intent === 'trend') return Array.isArray(evidence?.metrics?.revenue) && evidence.metrics.revenue.length >= 2 ? ['revenue'] : []; if (intent === 'comparison') return available.filter((m) => m === 'revenue' || m === 'total_revenue' || m === 'previous_revenue'); return []; }
+function requiredMetrics(routePlan, evidence) { const profile=routePlan?.queryProfile || routePlan?.profile || {}; const intent=String(profile.intent || routePlan?.intent || '').toLowerCase(); const available=Object.keys(evidence?.metrics || {}); if (intent === 'inventory_analysis') return (profile.metrics || []).filter((metric) => available.includes(metric)); if (intent === 'commentary') return Object.keys(evidence?.metrics?.commentaryObservations || {}); if (intent === 'summary') { const aliases = { revenue: 'total_revenue', orders: 'total_orders', order_count: 'total_orders', customers: 'customer_count', products: 'total_products' }; const requested = (profile.metrics || []).map((metric) => aliases[metric] || metric).filter((metric) => ['total_revenue','total_orders','customer_count','total_products'].includes(metric)); return requested.length ? [...new Set(requested)] : available.filter((metric) => ['revenue','total_revenue','orders','total_orders','order_count','customers','customer_count','total_products'].includes(metric)); } if (intent === 'comparison' && evidence?.metrics?.comparison && typeof evidence.metrics.comparison === 'object') { const orderComparison = Array.isArray(profile.metrics) && profile.metrics.some((metric) => ['orders','order_count','total_orders'].includes(metric)); const metric = orderComparison ? 'total_orders' : 'total_revenue'; return Object.keys(evidence.metrics.comparison).map((period) => `${metric}_${String(period).replace(/[^0-9a-z]+/gi, '_').replace(/^_+|_+$/g, '').toLowerCase()}`); } if (intent === 'trend') return Array.isArray(evidence?.metrics?.revenue) && evidence.metrics.revenue.length >= 2 ? ['revenue'] : []; if (intent === 'comparison') return available.filter((m) => m === 'revenue' || m === 'total_revenue' || m === 'previous_revenue'); return []; }
 function rankingClaim(claim, evidence) { const rows = evidence?.records || []; const expected = rows.slice().sort((a, b) => Number(b[claim.metric]) - Number(a[claim.metric])).map((r) => r[claim.label || "id"] ?? r.name); const actual = Array.isArray(claim.items) ? claim.items : claim.value == null ? [] : [claim.value]; if (!expected.length || !actual.length) return { kind: "FAIL", issue: `ranking evidence missing: ${claim.metric}` }; const overlap = actual.filter((item, i) => item === expected[i]).length; if (overlap === actual.length) return { kind: "PASS" }; if (overlap >= Math.max(1, actual.length - 1)) return { kind: "REPAIR", issue: "ranking order corrected", replacement: expected.slice(0, actual.length) }; return { kind: "FAIL", issue: "ranking claim conflicts with evidence" }; }
 function reanchor(response, evidenceBundle) { const parsed = parseResponse(response); const claims = Array.isArray(parsed.claims) ? parsed.claims.map(normalizeRankingClaim) : []; if (!claims.length) return { status: "FAIL", answer: parsed.answer || "", claims, issues: ["structured claims are required"], fallbackRequired: true, fallbackReason: "NO_STRUCTURED_CLAIMS" }; const issues = []; const repairedClaims = []; let repaired = false; let failed = false; for (const claim of claims) { const result = claim.type === "numeric" ? numericClaim(claim, evidenceBundle) : claim.type === "trend" ? trendClaim(claim, evidenceBundle) : claim.type === "observation" ? observationClaim(claim, evidenceBundle) : claim.type === "ranking" ? rankingClaim(claim, evidenceBundle) : { kind: "FAIL", issue: `unsupported claim type: ${claim.type}` }; repairedClaims.push(result.replacement === undefined ? claim : { ...claim, value: result.replacement, items: Array.isArray(result.replacement) ? result.replacement : claim.items }); if (result.kind !== "PASS") issues.push(result.issue); if (result.kind === "FAIL") failed = true; if (result.kind === "REPAIR") repaired = true; } if (failed) return { status: "FAIL", answer: parsed.answer || "", claims, verification: issues, issues, fallbackRequired: true, fallbackReason: "CLAIM_CONFLICT" }; const answer = repaired ? `${parsed.answer || ""}\n\n(Đã hiệu chỉnh theo dữ liệu hệ thống: ${issues.join("; ")})` : parsed.answer || ""; return { status: repaired ? "REPAIR" : "PASS", answer, claims: repaired ? repairedClaims : claims, verification: issues.length ? issues : ["all claims grounded"], issues, fallbackRequired: false, fallbackReason: null }; }
 function verify({ response, evidence }) { const result = reanchor(response, evidence); return { status: result.status === "PASS" ? "ok" : result.status === "REPAIR" ? "repair" : "error", reanchorStatus: result.status, ...result, metadata: { claims: result.claims || [] } }; }
@@ -38,6 +38,54 @@ function requiredMetricsForQuery(routePlan, evidence) {
 function meaningful(text) {
   const value = String(text || "").trim();
   return value.split(/\s+/).length >= 2 && !/[a-z]+_[a-z_]+|\[object Object\]|\bundefined\b|\bNaN\b/.test(value);
+}
+function folded(text) { return String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase(); }
+function summaryNumberVariants(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return [];
+  return [...new Set([String(number), number.toLocaleString("vi-VN"), number.toLocaleString("en-US")])].filter(Boolean).map(folded);
+}
+function summaryMetricVisible(answer, metric, claim) {
+  const labels = {
+    revenue: ["doanh thu"], total_revenue: ["doanh thu"],
+    orders: ["don hang", "so don", "don"], total_orders: ["don hang", "so don", "don"], order_count: ["don hang", "so don", "don"],
+    customers: ["khach hang", "so khach", "khach"], customer_count: ["khach hang", "so khach", "khach"],
+    total_products: ["san pham", "mat hang"],
+  }[metric] || [];
+  const text = folded(answer);
+  return labels.some((label) => summaryNumberVariants(claim?.value).some((value) => {
+    const escapedLabel = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const escapedValue = value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`${escapedLabel}[^\\d]{0,32}${escapedValue}(?!\\d)`).test(text)
+      || new RegExp(`${escapedValue}[^\\d]{0,24}${escapedLabel}`).test(text);
+  }));
+}
+function summaryPeriodVisible(answer, period) {
+  const text = folded(answer);
+  const relativeLabels = { today: "hom nay", yesterday: "hom qua", this_week: "tuan nay", last_week: "tuan truoc", this_month: "thang nay", last_month: "thang truoc", this_year: "nam nay", this_quarter: "quy nay", last_quarter: "quy truoc" };
+  if (typeof period === "string" && relativeLabels[period]) return text.includes(relativeLabels[period]);
+  if (typeof period === "string" && /^\d{4}-\d{2}$/.test(period)) {
+    const year = period.slice(0, 4), month = String(Number(period.slice(5, 7)));
+    return text.includes(period) || text.includes(`thang ${month}/${year}`) || text.includes(`thang ${month} nam ${year}`);
+  }
+  if (period && typeof period === "object") {
+    const render = (value) => String(value || "").split("-").reverse().join("/");
+    return Boolean(period.from && period.to && [String(period.from), render(period.from), String(period.to), render(period.to)].every((value) => text.includes(folded(value))));
+  }
+  return text.includes("toan bo du lieu") || text.includes("du lieu hien co");
+}
+function summaryAnswerProblem(answer, claims, routePlan, evidence) {
+  const required = requiredMetrics(routePlan, evidence);
+  const submitted = Array.isArray(claims) ? claims : [];
+  const text = folded(answer);
+  for (const metric of required) {
+    const claim = submitted.find((item) => item?.type === "numeric" && item.metric === metric);
+    if (!claim) return "SUMMARY_CLAIM_COVERAGE";
+    if (!summaryMetricVisible(answer, metric, claim)) return "SUMMARY_ANSWER_COVERAGE";
+    if (metric === "customer_count" && !/snapshot hien tai|khach hang hien co/.test(text)) return "SUMMARY_SNAPSHOT_SCOPE";
+    if (metric === "total_products" && !/snapshot hien tai|san pham hien co|mat hang hien co/.test(text)) return "SUMMARY_SNAPSHOT_SCOPE";
+  }
+  return summaryPeriodVisible(answer, evidence?.period) ? null : "SUMMARY_PERIOD_COVERAGE";
 }
 function commentaryAnswerProblem(answer, claims) {
   const text = String(answer || "").trim();
@@ -74,6 +122,10 @@ function verifyDraft({ draftResponse, evidenceBundle, routePlan }) {
   }
   const result = reanchor(draftResponse, evidenceBundle);
   if (draftResponse?.answer !== undefined && !meaningful(draftResponse.answer)) return { ...result, status:"FAIL", fallbackRequired:true, fallbackReason:"MEANINGLESS_ANSWER", issues:[...(result.issues||[]),"answer is not a readable sentence"] };
+  if (profile.intent === "summary") {
+    const problem = summaryAnswerProblem(draftResponse?.answer, result.claims, routePlan, evidenceBundle);
+    if (problem) return { ...result, status: "FAIL", fallbackRequired: true, fallbackReason: problem, issues: [...(result.issues || []), problem] };
+  }
   if (profile.intent === "commentary") {
     const problem = commentaryAnswerProblem(draftResponse?.answer, draftResponse?.claims);
     if (problem) return { ...result, status: "FAIL", fallbackRequired: true, fallbackReason: problem, issues: [...(result.issues || []), problem] };

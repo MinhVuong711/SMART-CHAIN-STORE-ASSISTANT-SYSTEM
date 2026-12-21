@@ -53,6 +53,10 @@ function safePeriodLabels(evidence = {}) {
 function verificationIssueCodes(issues = []) {
   return issues.map((issue) => {
     const text = String(issue).toLowerCase();
+    if (text.includes("summary_answer_coverage")) return "SUMMARY_ANSWER_COVERAGE";
+    if (text.includes("summary_period_coverage")) return "SUMMARY_PERIOD_COVERAGE";
+    if (text.includes("summary_claim_coverage")) return "SUMMARY_CLAIM_COVERAGE";
+    if (text.includes("summary_snapshot_scope")) return "SUMMARY_SNAPSHOT_SCOPE";
     if (text.includes("missing required metrics")) return "REQUIRED_METRIC_COVERAGE";
     if (text.includes("numeric evidence missing")) return "EVIDENCE_METRIC_MISSING";
     if (text.includes("numeric claim conflicts")) return "CLAIM_VALUE_MISMATCH";
@@ -196,6 +200,18 @@ async function runPipeline({ question, user = {}, storeId, storeIds, token, evid
   }
   if (evidenceResult.status !== "ok") return { status: "error", reason: evidenceResult.reason || "EVIDENCE_ERROR", queryProfile, routePlan, evidenceBundle: evidenceResult.evidence, answer: "Hiện chưa lấy được dữ liệu từ hệ thống. Vui lòng thử lại sau." };
   const evidenceBundle = evidenceResult.evidence;
+  // Bỏ qua bước sinh báo cáo khi kỳ được chọn không có dữ liệu giao dịch.
+  // Phản hồi thiếu dữ liệu vẫn phải nêu đúng kỳ đó.
+  const summaryData = evidenceResult.data;
+  const summaryHasNoTransactions = queryProfile.intent === "summary" && !queryProfile.capability
+    && Number(summaryData?.total_orders) === 0 && Number(summaryData?.total_revenue) === 0
+    && (!Array.isArray(summaryData?.daily_revenue) || summaryData.daily_revenue.length === 0);
+  if (summaryHasNoTransactions) {
+    const answer = evidenceOrchestration.buildRuleAnswer("summary", summaryData, queryProfile);
+    return { status: "ok", queryProfile, routePlan, evidenceBundle, safeEvidence: null, draftResponse: null,
+      verifiedResponse: { status: "NOT_APPLICABLE", answer, claims: [], fallbackReason: "SUMMARY_PERIOD_NO_DATA" },
+      fallbackRequired: false, fallbackReason: "SUMMARY_PERIOD_NO_DATA", answer };
+  }
   if (queryProfile.intent === "trend" && !(Array.isArray(evidenceBundle?.metrics?.revenue) && evidenceBundle.metrics.revenue.length >= 2)) {
     const answer = evidenceOrchestration.buildRuleAnswer(queryProfile.intent, evidenceResult.data, queryProfile);
     return { status: "ok", queryProfile, routePlan, evidenceBundle, safeEvidence: null, draftResponse: null, verifiedResponse: { status: "NOT_APPLICABLE", answer, claims: [], fallbackReason: "TREND_SERIES_INSUFFICIENT" }, fallbackRequired: false, answer, fallbackReason: "TREND_SERIES_INSUFFICIENT" };
