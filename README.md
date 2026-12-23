@@ -53,24 +53,77 @@ Mục tiêu là cân bằng giữa chất lượng, độ trễ, chi phí, quy�
 
 - Quản lý chi nhánh (cửa hàng), sản phẩm, danh mục và tồn kho theo từng chi nhánh.
 - Quản lý khách hàng (chặn trùng số điện thoại trong cùng chi nhánh) và hồ sơ nhân viên (CCCD được mã hóa AES-256-GCM).
-- Quản lý đơn hàng: tạo đơn (trừ tồn kho), duyệt, hoàn tất, hủy.
+- Quản lý đơn hàng bán tại quầy: tạo đơn (giữ tồn kho ngay khi tạo), duyệt đơn ngoại lệ, hoàn thành, hủy (hoàn lại tồn kho).
+- Báo cáo chốt ca 17:00 hằng ngày, Admin duyệt và đánh giá; KPI nhân viên và KPI quản lý theo tháng.
 - Thống kê doanh thu, đơn hàng, sản phẩm bán chạy, khách hàng và hiệu suất nhân viên theo thời gian và chi nhánh.
+- Chuông thông báo theo thời gian thực cho Admin và quản lý (đơn chờ duyệt, phiếu chốt ca, cửa hàng chưa gửi phiếu).
 
-### 2.2. Trợ lý AI phân tích số liệu
+### 2.2. Luồng bán hàng tại quầy và chốt ca
+
+```mermaid
+flowchart TD
+    A[Nhân viên tạo đơn tại quầy] --> B{"Tổng tiền > ngưỡng?<br/>mặc định 10.000.000 đ"}
+    B -- "Không: đơn thường" --> C[Chờ xử lý]
+    B -- "Có: đơn ngoại lệ" --> D[Chờ duyệt]
+    D -- "Quản lý/Admin duyệt<br/>hoặc quản lý nhập mã PIN tại quầy" --> C
+    C -- "Nhân viên tạo đơn (hoặc quản lý)<br/>bấm hoàn thành" --> E["Hoàn thành<br/>doanh thu tính ngay"]
+    E --> F["17:00 chốt ca<br/>quản lý lập phiếu ngày"]
+    F -- "Gửi trước 12:00 hôm sau" --> G[Phiếu đúng hạn]
+    F -- Gửi sau hạn --> H[Phiếu gắn nhãn Gửi muộn]
+    G --> I{Admin xem phiếu}
+    H --> I
+    I -- "Duyệt, có thể bỏ tick đơn" --> J["Tính KPI nhân viên<br/>và KPI quản lý nếu đúng hạn"]
+    I -- Từ chối kèm lý do --> F
+    I -. "Đánh giá 1–5 sao" .-> I
+```
+
+**Đơn hàng**
+
+| Loại đơn | Điều kiện | Xử lý |
+|---|---|---|
+| Đơn thường | Tổng tiền ≤ ngưỡng `ORDER_APPROVAL_THRESHOLD` (mặc định 10.000.000 đ), hoặc đơn do quản lý/Admin tạo | Người tạo đơn hoàn thành ngay |
+| Đơn ngoại lệ | Nhân viên tạo đơn vượt ngưỡng | Chuyển sang **Chờ duyệt**; quản lý (hoặc Admin) duyệt trên hệ thống, hoặc quản lý nhập **mã PIN duyệt** ngay tại quầy |
+
+- Tồn kho được giữ ngay khi tạo đơn và hoàn lại khi hủy. Chỉ hủy được đơn đang chờ duyệt hoặc chờ xử lý; **đơn đã hoàn thành không được hủy**.
+- Nhân viên không sửa, không hủy đơn và chỉ hoàn thành được đơn do chính mình tạo.
+
+**Mã PIN duyệt của quản lý**
+
+- Mỗi quản lý có mã PIN riêng gồm 6 chữ số; quản lý tự đặt, Admin đặt lại được cho mọi quản lý. PIN được lưu dạng băm bcrypt và bản mã AES-256-GCM, không lưu số gốc.
+- Nhập sai 5 lần, PIN bị tạm khóa 5 phút.
+- Xem lại PIN: quản lý xem PIN của mình, Admin xem PIN của các quản lý, sau khi nhập lại mật khẩu đăng nhập. Mã tự ẩn sau 30 giây; sai mật khẩu 5 lần bị khóa 5 phút; mỗi lần xem được ghi nhật ký.
+
+**Báo cáo chốt ca (17:00)**
+
+- Phiếu ngày D gồm các đơn hoàn thành từ 17:00 ngày D-1 đến trước 17:00 ngày D; mỗi cửa hàng một phiếu mỗi ngày, lập sau 17:00.
+- Quản lý ghi tình trạng ca và gửi Admin. Admin **duyệt** (có thể bỏ tick đơn không tính KPI, doanh thu vẫn giữ), **từ chối** kèm lý do (quản lý sửa và gửi lại) hoặc **đánh giá** 1–5 sao.
+- **Hạn gửi là 12:00 trưa hôm sau.** Gửi sau hạn vẫn được nhận nhưng phiếu bị gắn nhãn **Gửi muộn**; gửi lại sau khi bị từ chối vẫn tính theo lần gửi đầu.
+- Quản lý được nhắc trên chuông cho từng ngày còn thiếu phiếu hoặc phiếu bị từ chối. Admin được báo các cửa hàng đã quá hạn mà chưa gửi, và lọc được trạng thái **Chưa gửi** trên màn Báo cáo chốt ca.
+
+**KPI**
+
+| Chỉ tiêu | Cách tính |
+|---|---|
+| KPI nhân viên (Top nhân viên xuất sắc) | Đơn nằm trong phiếu đã được Admin duyệt và còn được tick. Ghi cho người bán trực tiếp (người tạo đơn là nhân viên); đơn do quản lý tạo thì ghi cho người hoàn thành. Phiếu gửi muộn vẫn tính KPI nhân viên. |
+| KPI quản lý | Số ngày có phiếu được Admin duyệt **và gửi đúng hạn**. Tab **KPI quản lý** hiển thị theo tháng (ngày phải nộp, đã gửi, gửi muộn, chưa gửi, đã duyệt, tỉ lệ đạt, đánh giá trung bình) và lịch sử 3/6/12 tháng. |
+
+Đơn tạo trước thời điểm áp dụng quy trình chốt ca (`kpi_rule_settings`) vẫn tính KPI theo quy tắc cũ và không bị tính lặp.
+
+### 2.3. Trợ lý AI phân tích số liệu
 
 - Nhận câu hỏi tiếng Việt, hỗ trợ hội thoại nhiều lượt.
 - Che hoặc chuẩn hóa dữ liệu nhạy cảm trước khi đưa vào LLM; từ chối yêu cầu lộ thông tin cá nhân, thay đổi dữ liệu hoặc vượt quyền.
 - Kiểm chứng từng số liệu trong bản nháp của LLM với bằng chứng trước khi trả lời.
 
-### 2.3. Phân quyền theo vai trò
+### 2.4. Phân quyền theo vai trò
 
-| Vai trò | Phạm vi dữ liệu | Trợ lý AI |
-|---|---|---|
-| Admin (chủ chuỗi) | Toàn chuỗi, mọi chi nhánh | Được dùng, kể cả so sánh nhiều chi nhánh |
-| Manager (quản lý chi nhánh) | Chi nhánh được phân công | Được dùng trong chi nhánh của mình |
-| Staff (nhân viên) | Nghiệp vụ hằng ngày tại chi nhánh của mình | Không được dùng |
+| Vai trò | Phạm vi dữ liệu | Đơn hàng và chốt ca | Trợ lý AI |
+|---|---|---|---|
+| Admin (chủ chuỗi) | Toàn chuỗi, mọi chi nhánh | Duyệt đơn ngoại lệ; duyệt, từ chối, đánh giá phiếu chốt ca; xem KPI quản lý mọi chi nhánh; đặt lại và xem PIN của quản lý | Được dùng, kể cả so sánh nhiều chi nhánh |
+| Manager (quản lý chi nhánh) | Chi nhánh được phân công | Duyệt đơn ngoại lệ (trên hệ thống hoặc bằng PIN); sửa, hủy đơn chưa hoàn thành; lập và gửi phiếu chốt ca; xem KPI quản lý của chi nhánh | Được dùng trong chi nhánh của mình |
+| Staff (nhân viên) | Nghiệp vụ hằng ngày tại chi nhánh của mình | Tạo đơn, hoàn thành đơn của mình, nhờ quản lý nhập PIN cho đơn ngoại lệ; không sửa, không hủy đơn | Không được dùng |
 
-Các thao tác quan trọng được ghi vào nhật ký `audit_logs` (người thực hiện, vai trò, hành động, chi nhánh, thời điểm): tạo/khóa/xóa tài khoản, đổi vai trò, đổi mật khẩu, xem CCCD; duyệt/hoàn thành/sửa/hủy đơn hàng; điều chỉnh tồn kho.
+Các thao tác quan trọng được ghi vào nhật ký `audit_logs` (người thực hiện, vai trò, hành động, chi nhánh, thời điểm): tạo/khóa/xóa tài khoản, đổi vai trò, đổi mật khẩu, xem CCCD, đổi và xem mã PIN duyệt; duyệt (kể cả bằng PIN)/hoàn thành/sửa/hủy đơn hàng; gửi, gửi lại, duyệt, từ chối, đánh giá phiếu chốt ca; điều chỉnh tồn kho.
 
 ## 3. Kiến trúc hệ thống
 
@@ -89,6 +142,8 @@ flowchart LR
     ANALYTICS -. API .-> PRODUCT
     ANALYTICS -. API .-> ORDER
     ANALYTICS -. API .-> CUSTOMER
+    ORDER -. API .-> AUTH
+    ORDER -. API .-> STORE
     AI -. API .-> AUTH
     AI -. API .-> PRODUCT
     AI -. API .-> ORDER
@@ -108,16 +163,16 @@ flowchart LR
 |---|---|---:|
 | Frontend | Giao diện web | 8080 |
 | API Gateway | Định tuyến request, kiểm tra token và quyền | 3000 |
-| Auth Service | Đăng nhập, JWT, tài khoản và hồ sơ nhân viên | 3001 |
+| Auth Service | Đăng nhập, JWT, tài khoản, hồ sơ nhân viên và mã PIN duyệt của quản lý | 3001 |
 | Product Service | Sản phẩm, danh mục, tồn kho | 3002 |
-| Order Service | Đơn hàng và số liệu tổng hợp đơn hàng | 3003 |
+| Order Service | Đơn hàng, duyệt đơn ngoại lệ, báo cáo chốt ca, KPI và số liệu tổng hợp đơn hàng | 3003 |
 | Customer Service | Khách hàng và phân loại khách | 3004 |
 | Store Service | Thông tin chi nhánh | 3005 |
 | Analytics Service | Chỉ số doanh thu và chuỗi thời gian | 3006 |
 | AI Service | Pipeline trợ lý AI điều phối Rule–LLM | 3007 |
 | Qwen adapter (tùy chọn) | Suy luận LoRA bằng Python | 8012 |
 
-Mỗi service nghiệp vụ dùng một database MySQL riêng. Analytics và AI không truy cập database trực tiếp mà lấy dữ liệu qua API của các service khác.
+Mỗi service nghiệp vụ dùng một database MySQL riêng. Analytics và AI không truy cập database trực tiếp mà lấy dữ liệu qua API của các service khác. Order Service gọi Auth Service để xác minh mã PIN duyệt và lấy danh sách nhân viên (ghi KPI), gọi Store Service để lấy danh sách chi nhánh (phát hiện ngày chưa gửi phiếu, tổng hợp KPI quản lý), bằng token nội bộ.
 
 ## 4. Pipeline điều phối Rule–LLM
 
@@ -192,6 +247,14 @@ Sau đó điền giá trị thật cho máy của bạn:
 - `JWT_SECRET`, giống nhau ở mọi service.
 - `DEFAULT_ADMIN_USERNAME` và `DEFAULT_ADMIN_PASSWORD` trong `auth-service/.env`. Auth Service tự tạo tài khoản Admin này ở lần khởi động đầu tiên nếu database chưa có Admin.
 
+Các biến tùy chọn (có giá trị mặc định):
+
+| Biến | Service | Ý nghĩa |
+|---|---|---|
+| `ORDER_APPROVAL_THRESHOLD` | order-service | Ngưỡng đơn ngoại lệ (VNĐ), mặc định `10000000` |
+| `AUTH_SERVICE_URL`, `STORE_SERVICE_URL` | order-service | Địa chỉ Auth/Store Service, mặc định `http://127.0.0.1:3001` và `http://127.0.0.1:3005` |
+| `APPROVAL_PIN_ENCRYPTION_KEY` | auth-service | Khóa mã hóa mã PIN; nếu bỏ trống được dẫn xuất từ `JWT_SECRET` |
+
 Không commit file `.env`.
 
 ### 6.5. Tạo database
@@ -204,7 +267,7 @@ Get-ChildItem .\database\demo\*.sql | ForEach-Object {
 }
 ```
 
-Dữ liệu Online Retail II dùng trong thực nghiệm được nạp riêng bằng `node experiment/import-online-retail.js --file <đường dẫn CSV> --store-id <id>`. Với database đã có từ trước, chỉ áp dụng các file còn thiếu trong `database/migrations/`.
+Dữ liệu Online Retail II dùng trong thực nghiệm được nạp riêng bằng `node experiment/import-online-retail.js --file <đường dẫn CSV> --store-id <id>`. Với database đã có từ trước, chỉ áp dụng các file còn thiếu trong `database/migrations/`; luồng bán tại quầy và chốt ca cần `add_manager_approval_pin.sql` và `add_daily_shift_reports.sql` (chạy lại nhiều lần không lỗi).
 
 ### 6.6. Khởi động hệ thống
 
@@ -237,9 +300,9 @@ Dừng hệ thống:
 ```text
 ├── frontend/             Giao diện web (HTML, JavaScript, Bootstrap)
 ├── gateway-service/      API Gateway: định tuyến, kiểm tra token và quyền
-├── auth-service/         Đăng nhập, tài khoản, hồ sơ nhân viên
+├── auth-service/         Đăng nhập, tài khoản, hồ sơ nhân viên, mã PIN duyệt
 ├── product-service/      Sản phẩm, danh mục, tồn kho
-├── order-service/        Đơn hàng, duyệt/hoàn tất/hủy, số liệu tổng hợp
+├── order-service/        Đơn hàng, duyệt ngoại lệ, báo cáo chốt ca, KPI, số liệu tổng hợp
 ├── customer-service/     Khách hàng
 ├── store-service/        Chi nhánh
 ├── analytics-service/    Thống kê doanh thu và chuỗi thời gian
@@ -300,4 +363,6 @@ Bốn cấu hình được so sánh trong cùng điều kiện: RULE_ONLY, STATI
 | Đăng nhập xong vẫn bị báo không có quyền | Kiểm tra `JWT_SECRET` giống nhau ở mọi service |
 | Cổng đã bị chiếm | Kiểm tra tiến trình đang dùng cổng 3000–3007, 8080 hoặc 8012; script tự bỏ qua service đang chạy |
 | Trợ lý AI không trả lời | Kiểm tra Ollama đang chạy và có model `qwen25-retail-local` (`ollama list`) |
+| Màn Báo cáo chốt ca báo "Chưa cài đặt chức năng báo cáo chốt ca" | Chạy migration `database/migrations/add_daily_shift_reports.sql` rồi khởi động lại order-service |
+| Thẻ mã PIN báo PIN được đặt trước khi có chức năng xem | Bấm **Đổi mã PIN** một lần để lưu bản mã hóa, sau đó xem được |
 | Service gặp lỗi khác | Xem file log của service đó trong `runtime-logs/` (ví dụ `auth.err.log`) |

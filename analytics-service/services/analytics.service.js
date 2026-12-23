@@ -15,10 +15,18 @@ function formatReportDate(dateValue) {
   }).format(new Date(dateValue));
 }
 
+// Doanh thu chỉ tính đơn đã hoàn thành; số đơn vẫn đếm mọi đơn đã tạo.
+function completedRevenue(orders) {
+  return orders.reduce(
+    (sum, order) => (String(order.status || "").toLowerCase() === "completed" ? sum + Number(order.total_price) : sum),
+    0,
+  );
+}
+
 function summarizeOrders(orders) {
   return {
     order_count: orders.length,
-    revenue: orders.reduce((sum, order) => sum + Number(order.total_price), 0),
+    revenue: completedRevenue(orders),
   };
 }
 
@@ -224,9 +232,7 @@ function buildTopProducts(products, productSales, limit) {
 exports.getRevenue = async (store_id, token) => {
   const orders = await fetchOrders(store_id, token);
 
-  const totalRevenue = orders.reduce((sum, order) => {
-    return sum + Number(order.total_price);
-  }, 0);
+  const totalRevenue = completedRevenue(orders);
 
   return {
     store_id,

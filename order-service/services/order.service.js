@@ -21,6 +21,20 @@ function orderError(message, statusCode) {
   return error;
 }
 
+// Đơn của nhân viên có giá trị vượt ngưỡng này là "đơn ngoại lệ": phải được quản lý/Admin
+// duyệt trước khi nhân viên bấm Hoàn thành. Đơn thường nhân viên hoàn thành ngay tại quầy.
+const APPROVAL_THRESHOLD = Number(process.env.ORDER_APPROVAL_THRESHOLD) > 0
+  ? Number(process.env.ORDER_APPROVAL_THRESHOLD)
+  : 10000000;
+const AUTH_SERVICE_URL = process.env.AUTH_SERVICE_URL || "http://127.0.0.1:3001";
+
+exports.APPROVAL_THRESHOLD = APPROVAL_THRESHOLD;
+
+function requiresManagerApproval(user, total) {
+  return user.role === "staff" && Number(total) > APPROVAL_THRESHOLD;
+}
+exports.requiresManagerApproval = requiresManagerApproval;
+
 // CREATE
 exports.create = async (user, data, token) => {
   const { items, customer_id } = data;
@@ -115,7 +129,7 @@ exports.create = async (user, data, token) => {
   const conn = await db.getConnection();
   const inventoryToken = stockToken(user);
   const reservedStock = [];
-  const initialStatus = user.role === "staff" ? "pending_approval" : "pending";
+  const initialStatus = requiresManagerApproval(user, total) ? "pending_approval" : "pending";
   let transactionStarted = false;
 
   try {
@@ -287,10 +301,102 @@ exports.approveOrder = async (orderId, user) => {
   }
 };
 
-exports.completeOrder = async (orderId, user) => {
-  if (user.role === "staff") {
-    throw orderError("Staff cannot complete orders", 403);
+// Nhân viên nhờ quản lý có mặt tại quầy nhập mã PIN để duyệt đơn ngoại lệ ngay trên máy
+// của nhân viên. Audit ghi người duyệt là quản lý (actor), kèm nhân viên yêu cầu.
+exports.approveOrderWithPin = async (orderId, user, { managerId, pin }) => {
+  if (user.role !== "staff") {
+    throw orderError("Chỉ nhân viên dùng mã PIN của quản lý để duyệt đơn; quản lý hãy bấm Duyệt đơn.", 403);
   }
+  if (!Number.isInteger(managerId) || managerId <= 0) {
+    throw orderError("Vui lòng chọn quản lý duyệt đơn.", 400);
+  }
+  if (typeof pin !== "string" || !/^\d{6}$/.test(pin)) {
+    throw orderError("Mã PIN phải gồm đúng 6 chữ số.", 400);
+  }
+
+  const [preview] = await db.query(
+    "SELECT id, store_id, status, created_by FROM orders WHERE id = ? AND is_deleted = 0",
+    [orderId],
+  );
+  if (!preview.length) throw orderError("Order not found", 404);
+  const target = preview[0];
+  if (Number(target.store_id) !== Number(user.store_id)) throw orderError("Forbidden", 403);
+  if (Number(target.created_by) !== Number(user.id)) {
+    throw orderError("Bạn chỉ có thể xin duyệt đơn do chính mình tạo.", 403);
+  }
+  if (String(target.status).toLowerCase() !== "pending_approval") {
+    throw orderError("Đơn hàng không còn ở trạng thái chờ duyệt.", 409);
+  }
+
+  // Xác minh PIN ở auth-service trước khi khóa đơn để không giữ khóa trong lúc gọi mạng.
+  let manager;
+  try {
+    const response = await axios.post(
+      `${AUTH_SERVICE_URL}/auth/internal/approval-pin/verify`,
+      { manager_id: managerId, store_id: Number(target.store_id), pin },
+      { timeout: 5000, headers: { Authorization: `Bearer ${stockToken(user)}` } },
+    );
+    manager = response.data.manager;
+  } catch (error) {
+    const statusCode = error.response?.status;
+    if ([400, 401, 403, 409, 423].includes(statusCode)) {
+      const pinFailure = orderError(error.response.data?.error || "Không thể xác minh mã PIN.", statusCode === 401 ? 422 : statusCode);
+      pinFailure.code = error.response.data?.code;
+      throw pinFailure;
+    }
+    if (statusCode === 503) throw orderError(error.response.data?.error || "Chức năng mã PIN chưa sẵn sàng.", 503);
+    throw orderError("Không thể kết nối dịch vụ tài khoản để xác minh mã PIN.", 502);
+  }
+
+  const connection = await db.getConnection();
+  let transactionStarted = false;
+  try {
+    await connection.beginTransaction();
+    transactionStarted = true;
+    const [orders] = await connection.query(
+      "SELECT id, store_id, status, approved_at FROM orders WHERE id = ? AND is_deleted = 0 FOR UPDATE",
+      [orderId],
+    );
+    if (!orders.length) throw orderError("Order not found", 404);
+    const order = orders[0];
+    if (String(order.status).toLowerCase() !== "pending_approval") {
+      throw orderError("Đơn hàng không còn ở trạng thái chờ duyệt.", 409);
+    }
+    const [updateResult] = await connection.query(
+      "UPDATE orders SET status = 'pending', approved_at = NOW() WHERE id = ? AND LOWER(status) = 'pending_approval'",
+      [orderId],
+    );
+    if (updateResult.affectedRows !== 1) throw orderError("Đơn hàng không còn ở trạng thái chờ duyệt.", 409);
+    const [updatedOrders] = await connection.query(
+      "SELECT id, store_id, status, approved_at FROM orders WHERE id = ?",
+      [orderId],
+    );
+    await connection.query(
+      `INSERT INTO audit_logs
+        (actor_id, actor_role, action, entity_type, entity_id, store_id, metadata)
+       VALUES (?, 'manager', 'order.approve', 'order', ?, ?, ?)`,
+      [Number(manager.id), String(orderId), Number(order.store_id), JSON.stringify({
+        status_from: order.status,
+        status_to: "pending",
+        method: "pin",
+        requested_by: Number(user.id),
+      })],
+    );
+    await connection.commit();
+    transactionStarted = false;
+    return {
+      ...updatedOrders[0],
+      approved_by: { id: Number(manager.id), name: manager.full_name || manager.username },
+    };
+  } catch (error) {
+    if (transactionStarted) await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
+};
+
+exports.completeOrder = async (orderId, user) => {
   const connection = await db.getConnection();
   let transactionStarted = false;
 
@@ -298,7 +404,7 @@ exports.completeOrder = async (orderId, user) => {
     await connection.beginTransaction();
     transactionStarted = true;
     const [orders] = await connection.query(
-      "SELECT id, store_id, status, completed_by, completed_at FROM orders WHERE id = ? AND is_deleted = 0 FOR UPDATE",
+      "SELECT id, store_id, status, created_by, completed_by, completed_at FROM orders WHERE id = ? AND is_deleted = 0 FOR UPDATE",
       [orderId],
     );
 
@@ -309,6 +415,13 @@ exports.completeOrder = async (orderId, user) => {
     const order = orders[0];
     if (user.role !== "admin" && Number(order.store_id) !== Number(user.store_id)) {
       throw orderError("Forbidden", 403);
+    }
+    // Nhân viên chỉ hoàn thành đơn do chính mình tạo (bán tại quầy, khách đã thanh toán).
+    if (user.role === "staff" && Number(order.created_by) !== Number(user.id)) {
+      throw orderError("Bạn chỉ có thể hoàn thành đơn do chính mình tạo.", 403);
+    }
+    if (user.role === "staff" && String(order.status).toLowerCase() === "pending_approval") {
+      throw orderError("Đơn vượt ngưỡng cần quản lý duyệt trước khi hoàn thành.", 409);
     }
 
     if (String(order.status).toLowerCase() === "completed") {
@@ -577,26 +690,46 @@ exports.getAll = async (store_id, limit = null, from = null, to = null, status =
     conditions.push("LOWER(status) = ?");
     values.push(String(status).toLowerCase());
   }
-  const completedByRole = `(SELECT audit.actor_role FROM audit_logs AS audit
-      WHERE audit.entity_type = 'order'
-        AND audit.action = 'order.complete'
-        AND CAST(audit.entity_id AS UNSIGNED) = orders.id
-        AND audit.store_id = orders.store_id
-        AND audit.actor_id = orders.completed_by
-      ORDER BY audit.id DESC
-      LIMIT 1) AS completed_by_role`;
+
   const [rows] = limit === null
     ? await db.query(
-      `SELECT orders.*, ${completedByRole} FROM orders WHERE ${conditions.join(" AND ")} ORDER BY id DESC`,
+      `SELECT orders.* FROM orders WHERE ${conditions.join(" AND ")} ORDER BY id DESC`,
       values,
     )
     : await db.query(
-      `SELECT orders.*, ${completedByRole} FROM orders WHERE ${conditions.join(" AND ")} ORDER BY created_at DESC, id DESC LIMIT ?`,
+      `SELECT orders.* FROM orders WHERE ${conditions.join(" AND ")} ORDER BY created_at DESC, id DESC LIMIT ?`,
       [...values, limit],
     );
 
-  return rows;
+  return attachCompletedByRole(rows, Number(store_id));
 };
+
+// completed_by_role = vai trò trong audit "order.complete" mới nhất khớp mã đơn, cửa hàng
+// và người hoàn thành. Trước đây tính bằng subquery cho từng đơn (quét toàn bộ audit_logs
+// mỗi dòng, rất chậm); nay đọc audit của cửa hàng một lần rồi ghép, kết quả giữ nguyên.
+async function attachCompletedByRole(rows, storeId) {
+  if (!rows.length) return rows;
+  const [audits] = await db.query(
+    `SELECT audit.id, CAST(audit.entity_id AS UNSIGNED) AS order_id, audit.actor_id, audit.actor_role
+       FROM audit_logs AS audit
+      WHERE audit.entity_type = 'order'
+        AND audit.action = 'order.complete'
+        AND audit.store_id = ?
+      ORDER BY audit.id DESC`,
+    [storeId],
+  );
+  const latestRole = new Map();
+  for (const audit of audits) {
+    const key = `${Number(audit.order_id)}:${Number(audit.actor_id)}`;
+    if (!latestRole.has(key)) latestRole.set(key, audit.actor_role);
+  }
+  return rows.map((row) => ({
+    ...row,
+    completed_by_role: row.completed_by == null
+      ? null
+      : latestRole.get(`${Number(row.id)}:${Number(row.completed_by)}`) ?? null,
+  }));
+}
 
 exports.getRecent = async (store_id, limit = 5, user = null) => {
   if (!Number.isInteger(Number(store_id)) || Number(store_id) <= 0) {
@@ -664,8 +797,11 @@ exports.getNewCustomerAggregate = async (storeId, from, to) => {
   return { new_customer_count: Number(rows[0]?.new_customer_count || 0) };
 };
 
+// Doanh thu chỉ ghi nhận khi đơn đã hoàn thành (Staff tạo đơn, Manager hoặc Admin bấm Hoàn thành).
+const COMPLETED_REVENUE = "COALESCE(SUM(CASE WHEN status = 'completed' THEN total_price ELSE 0 END), 0)";
+
 exports.getProductSalesAggregate = async (store_id, from, to) => {
-  const conditions = ["o.store_id = ?", "o.is_deleted = 0"];
+  const conditions = ["o.store_id = ?", "o.is_deleted = 0", "o.status = 'completed'"];
   const params = [store_id];
   addDateRangeConditions(conditions, params, "o.created_at", from, to);
   const [rows] = await db.query(`SELECT od.product_id, SUM(od.quantity) AS total_quantity, SUM(od.price * od.quantity) AS total_revenue FROM orders o JOIN order_details od ON od.order_id = o.id WHERE ${conditions.join(" AND ")} GROUP BY od.product_id ORDER BY total_quantity DESC`, params);
@@ -688,7 +824,7 @@ exports.getSummaryAggregate = async (storeId, { from, to, today, yesterday } = {
     [yesterdayRows],
   ] = await Promise.all([
     db.query(
-      `SELECT COUNT(*) AS total_orders, COALESCE(SUM(total_price), 0) AS total_revenue FROM orders ${where}`,
+      `SELECT COUNT(*) AS total_orders, ${COMPLETED_REVENUE} AS total_revenue FROM orders ${where}`,
       params,
     ),
     db.query(
@@ -696,18 +832,18 @@ exports.getSummaryAggregate = async (storeId, { from, to, today, yesterday } = {
       statusParams,
     ),
     db.query(
-      `SELECT DATE(created_at) AS date, COUNT(*) AS order_count, COALESCE(SUM(total_price), 0) AS revenue FROM orders ${where} GROUP BY DATE(created_at) ORDER BY date DESC`,
+      `SELECT DATE(created_at) AS date, COUNT(*) AS order_count, ${COMPLETED_REVENUE} AS revenue FROM orders ${where} GROUP BY DATE(created_at) ORDER BY date DESC`,
       params,
     ),
     today
       ? db.query(
-      "SELECT COUNT(*) AS order_count, COALESCE(SUM(total_price), 0) AS revenue FROM orders WHERE store_id = ? AND is_deleted = 0 AND created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)",
+      `SELECT COUNT(*) AS order_count, ${COMPLETED_REVENUE} AS revenue FROM orders WHERE store_id = ? AND is_deleted = 0 AND created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)`,
       [storeId, `${today} 00:00:00`, `${today} 00:00:00`],
       )
       : Promise.resolve([[]]),
     yesterday
       ? db.query(
-      "SELECT COUNT(*) AS order_count, COALESCE(SUM(total_price), 0) AS revenue FROM orders WHERE store_id = ? AND is_deleted = 0 AND created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)",
+      `SELECT COUNT(*) AS order_count, ${COMPLETED_REVENUE} AS revenue FROM orders WHERE store_id = ? AND is_deleted = 0 AND created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)`,
       [storeId, `${yesterday} 00:00:00`, `${yesterday} 00:00:00`],
       )
       : Promise.resolve([[]]),
@@ -794,15 +930,71 @@ exports.getEmployeeApprovals = async (storeId, period) => {
   } else if (period && typeof period === "object") {
     addDateRangeConditions(conditions, params, performanceDate, period.from, period.to);
   }
+  const kpiRuleStart = await getKpiRuleStart();
+  if (!kpiRuleStart) {
+    const [rows] = await db.query(
+      `SELECT created_by, COUNT(*) AS approved_orders FROM orders WHERE ${conditions.join(" AND ")} GROUP BY created_by ORDER BY approved_orders DESC, created_by ASC`,
+      params,
+    );
+    return rows.map((row) => ({
+      employee_id: Number(row.created_by),
+      approved_orders: Number(row.approved_orders),
+    }));
+  }
+
+  // Đơn tạo trước mốc áp dụng: giữ cách tính cũ. Đơn tạo từ mốc: chỉ cộng khi đơn đã hoàn
+  // thành, nằm trong phiếu chốt ca được Admin duyệt và không bị Admin bỏ tick; ghi công cho
+  // credited_to của phiếu (người tạo đơn nếu là nhân viên, ngược lại người hoàn thành),
+  // theo thời điểm hoàn thành.
+  const legacyConditions = [...conditions, "created_at < ?"];
+  const legacyParams = [...params, kpiRuleStart];
+  const newConditions = [
+    "o.store_id = ?",
+    "o.is_deleted = 0",
+    "o.status = 'completed'",
+    "COALESCE(report_order.credited_to, o.completed_by) IS NOT NULL",
+    "report_order.legacy_rule = 0",
+    "o.created_at >= ?",
+  ];
+  const newParams = [Number(storeId), kpiRuleStart];
+  if (typeof period === "string" && period) {
+    const monthStart = `${period}-01 00:00:00`;
+    newConditions.push("o.completed_at >= ?", "o.completed_at < DATE_ADD(?, INTERVAL 1 MONTH)");
+    newParams.push(monthStart, monthStart);
+  } else if (period && typeof period === "object") {
+    addDateRangeConditions(newConditions, newParams, "o.completed_at", period.from, period.to);
+  }
   const [rows] = await db.query(
-    `SELECT created_by, COUNT(*) AS approved_orders FROM orders WHERE ${conditions.join(" AND ")} GROUP BY created_by ORDER BY approved_orders DESC, created_by ASC`,
-    params,
+    `SELECT employee_id, COUNT(*) AS approved_orders FROM (
+       SELECT created_by AS employee_id FROM orders WHERE ${legacyConditions.join(" AND ")}
+       UNION ALL
+       SELECT COALESCE(report_order.credited_to, o.completed_by) AS employee_id
+         FROM orders o
+         JOIN daily_report_orders report_order ON report_order.order_id = o.id AND report_order.included = 1
+         JOIN daily_reports report ON report.id = report_order.report_id AND report.status = 'approved'
+        WHERE ${newConditions.join(" AND ")}
+     ) kpi
+     GROUP BY employee_id ORDER BY approved_orders DESC, employee_id ASC`,
+    [...legacyParams, ...newParams],
   );
   return rows.map((row) => ({
-    employee_id: Number(row.created_by),
+    employee_id: Number(row.employee_id),
     approved_orders: Number(row.approved_orders),
   }));
 };
+
+// Mốc áp dụng quy tắc KPI theo báo cáo chốt ca; null nếu chưa chạy migration
+// add_daily_shift_reports.sql (khi đó giữ nguyên cách tính cũ).
+async function getKpiRuleStart() {
+  try {
+    const [rows] = await db.query("SELECT kpi_rule_started_at FROM kpi_rule_settings WHERE id = 1");
+    return rows[0]?.kpi_rule_started_at || null;
+  } catch (error) {
+    if (error.code === "ER_NO_SUCH_TABLE" || error.code === "ER_BAD_FIELD_ERROR") return null;
+    throw error;
+  }
+}
+exports.getKpiRuleStart = getKpiRuleStart;
 
 // GET ORDER DETAILS
 exports.getDetails = async (order_id) => {

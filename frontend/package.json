@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "test": "node --check server.js && node tests/dashboard-aggregation.test.js && node tests/dashboard-recent-orders.test.js && node tests/employee-ranking.test.js && node tests/list-sorting.test.js && node tests/order-data-change.test.js && node tests/product-stock-alert.test.js && node tests/store-context.test.js"
+    "test": "node --check server.js && node tests/dashboard-aggregation.test.js && node tests/dashboard-recent-orders.test.js && node tests/employee-ranking.test.js && node tests/list-sorting.test.js && node tests/order-data-change.test.js && node tests/product-stock-alert.test.js && node tests/store-context.test.js && node tests/order-approval.test.js && node tests/daily-report.test.js"
   },
   "dependencies": {
     "dotenv": "^17.4.2",

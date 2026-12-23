@@ -45,6 +45,8 @@ function authorize(service) {
       else if (method === "GET" && path === "/employees") roles = ["admin", "manager"];
       else if (method === "GET" && /^\/employees\/\d+$/.test(path)) roles = ["admin", "manager", "staff"];
       else if (method === "PATCH" && /^\/employees\/\d+$/.test(path)) roles = ["admin", "manager"];
+      else if (["GET", "PUT"].includes(method) && /^\/employees\/\d+\/approval-pin$/.test(path)) roles = ["admin", "manager"];
+      else if (method === "POST" && /^\/employees\/\d+\/approval-pin\/reveal$/.test(path)) roles = ["admin", "manager"];
       else if (method === "GET" && path === "/staff-counts") roles = ["admin", "manager"];
       else if (method === "GET" && /^\/stores\/\d+\/staff$/.test(path)) roles = ["admin", "manager"];
       else if (method === "GET" && /^\/stores\/\d+\/managers$/.test(path)) roles = ["admin", "manager", "staff"];
@@ -72,7 +74,16 @@ function authorize(service) {
       if (method === "GET" || method === "POST") roles = ["admin", "manager", "staff"];
       else if (["PUT", "PATCH", "DELETE"].includes(method)) roles = ["admin", "manager"];
     } else if (service === "orders") {
-      if (method === "POST") roles = ["admin", "manager", "staff"];
+      if (path === "/daily-reports" || path.startsWith("/daily-reports/")) {
+        // Báo cáo chốt ca: quản lý lập/gửi, Admin duyệt/đánh giá/từ chối; nhân viên không truy cập.
+        const sub = path.slice("/daily-reports".length) || "/";
+        if (method === "GET") roles = ["admin", "manager"];
+        else if (method === "POST" && sub === "/") roles = ["manager"];
+        else if (method === "PATCH" && /^\/\d+\/(approve|reject|rate)$/.test(sub)) roles = ["admin"];
+        else if (method === "PATCH" && (/^\/notifications\/\d+\/read$/.test(sub) || sub === "/notifications/read-all")) roles = ["manager"];
+      } else if (method === "PATCH" && /^\/\d+\/complete$/.test(path)) roles = ["admin", "manager", "staff"];
+      else if (method === "PATCH" && /^\/\d+\/approve-pin$/.test(path)) roles = ["staff"];
+      else if (method === "POST") roles = ["admin", "manager", "staff"];
       else if (method === "GET" && path === "/aggregate/customer-purchases") roles = ["admin", "manager", "staff"];
       else if (method === "GET" && path === "/aggregate/product-sales") roles = ["admin", "manager", "staff"];
       else if (method === "GET" && path.startsWith("/aggregate/")) roles = ["admin", "manager"];

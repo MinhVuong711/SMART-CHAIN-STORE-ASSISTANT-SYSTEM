@@ -7,6 +7,7 @@ export function sidebar(user) {
     ["people", "Khách hàng", "/customers"],
     ["receipt", "Đơn hàng", "/orders"],
     ...(user?.role === "admin" || user?.role === "manager" ? [
+      ["clipboard-check", "Báo cáo chốt ca", "/daily-reports"],
       ["person-badge", "Nhân viên", "/employees"],
       ["bar-chart", "Thống kê", "/analytics"],
       ["stars", "Trợ lý AI", "/ai"],

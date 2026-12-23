@@ -300,6 +300,50 @@
   overflow-wrap: anywhere;
 }
 
+/* Staff: chỉ có nút Xem nên thu hẹp cột Thao tác, chia lại cho các cột dữ liệu */
+.customer-table--staff {
+  min-width: 960px;
+}
+
+.customer-table--staff th:nth-child(1),
+.customer-table--staff td:nth-child(1) {
+  width: 19%;
+}
+
+.customer-table--staff th:nth-child(2),
+.customer-table--staff td:nth-child(2) {
+  width: 15%;
+}
+
+.customer-table--staff th:nth-child(3),
+.customer-table--staff td:nth-child(3) {
+  width: 25%;
+}
+
+.customer-table--staff th:nth-child(4),
+.customer-table--staff td:nth-child(4) {
+  width: 11%;
+}
+
+.customer-table--staff th:nth-child(5),
+.customer-table--staff td:nth-child(5) {
+  width: 20%;
+}
+
+.customer-table--staff th:nth-child(6),
+.customer-table--staff td:nth-child(6) {
+  width: 10%;
+}
+
+.customer-table--staff th {
+  white-space: nowrap;
+}
+
+.customer-table--staff .customer-missing {
+  font-size: 14px;
+  font-weight: 400;
+}
+
 .customer-avatar {
   display: inline-grid;
   width: 32px;

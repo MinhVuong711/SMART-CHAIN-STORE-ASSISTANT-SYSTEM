@@ -63,4 +63,51 @@ assert.deepStrictEqual(
   { nextCalled: false, statusCode: 403 },
 );
 
+// Luồng bán tại quầy: nhân viên hoàn thành đơn, xin duyệt đơn ngoại lệ bằng PIN quản lý.
+const expectRoute = (role, service, method, path, allowed) => assert.deepStrictEqual(
+  invokeAuthGuard(role, service, method, path),
+  allowed ? { nextCalled: true, statusCode: 200 } : { nextCalled: false, statusCode: 403 },
+  `${role} ${method} /${service}${path}`,
+);
+for (const role of ["staff", "manager", "admin"]) expectRoute(role, "orders", "PATCH", "/12/complete", true);
+expectRoute("staff", "orders", "PATCH", "/12/approve-pin", true);
+expectRoute("manager", "orders", "PATCH", "/12/approve-pin", false);
+expectRoute("admin", "orders", "PATCH", "/12/approve-pin", false);
+expectRoute("staff", "orders", "PATCH", "/12/approve", false);
+expectRoute("staff", "orders", "PUT", "/12", false);
+expectRoute("staff", "orders", "DELETE", "/12", false);
+
+// Báo cáo chốt ca: nhân viên không truy cập; quản lý lập/gửi; Admin duyệt/đánh giá/từ chối.
+for (const path of ["/daily-reports", "/daily-reports/5", "/daily-reports/preview", "/daily-reports/notifications"]) {
+  expectRoute("staff", "orders", "GET", path, false);
+  expectRoute("manager", "orders", "GET", path, true);
+  expectRoute("admin", "orders", "GET", path, true);
+}
+expectRoute("manager", "orders", "POST", "/daily-reports", true);
+expectRoute("admin", "orders", "POST", "/daily-reports", false);
+expectRoute("staff", "orders", "POST", "/daily-reports", false);
+for (const action of ["approve", "reject", "rate"]) {
+  expectRoute("admin", "orders", "PATCH", `/daily-reports/5/${action}`, true);
+  expectRoute("manager", "orders", "PATCH", `/daily-reports/5/${action}`, false);
+  expectRoute("staff", "orders", "PATCH", `/daily-reports/5/${action}`, false);
+}
+expectRoute("manager", "orders", "PATCH", "/daily-reports/notifications/3/read", true);
+expectRoute("manager", "orders", "PATCH", "/daily-reports/notifications/read-all", true);
+expectRoute("admin", "orders", "PATCH", "/daily-reports/notifications/read-all", false);
+expectRoute("manager", "orders", "DELETE", "/daily-reports/5", false);
+
+// Mã PIN: quản lý/Admin xem và đổi qua gateway; đường xác minh nội bộ không mở ra ngoài.
+for (const method of ["GET", "PUT"]) {
+  expectRoute("admin", "auth", method, "/employees/8/approval-pin", true);
+  expectRoute("manager", "auth", method, "/employees/8/approval-pin", true);
+  expectRoute("staff", "auth", method, "/employees/8/approval-pin", false);
+}
+expectRoute("admin", "auth", "POST", "/employees/8/approval-pin/reveal", true);
+expectRoute("manager", "auth", "POST", "/employees/8/approval-pin/reveal", true);
+expectRoute("staff", "auth", "POST", "/employees/8/approval-pin/reveal", false);
+expectRoute("manager", "auth", "GET", "/employees/8/approval-pin/reveal", false);
+for (const role of ["staff", "manager", "admin"]) {
+  expectRoute(role, "auth", "POST", "/internal/approval-pin/verify", false);
+}
+
 console.log("gateway auth authorization tests passed");

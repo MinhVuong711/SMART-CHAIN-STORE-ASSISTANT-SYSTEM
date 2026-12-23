@@ -2,8 +2,11 @@ import { getCurrentUser } from "../core/auth.js";
 import {
   createAccount,
   deleteAccount,
+  getApprovalPinStatus,
   getEmployees,
   getEmployee,
+  revealApprovalPin,
+  setApprovalPin,
   updateAccount,
   updateEmployee,
 } from "../services/auth.service.js";
@@ -288,6 +291,8 @@ function showProfile(employee, editing) {
   modal.show();
   element.addEventListener("hidden.bs.modal", () => element.remove());
 
+  if (!editing && canManageApprovalPin(employee)) renderApprovalPinSection(element, employee);
+
   element.querySelector("#employee-edit-from-detail")?.addEventListener("click", () => {
     modal.hide();
     element.addEventListener("hidden.bs.modal", () => showProfile(employee, true), { once: true });
@@ -341,6 +346,187 @@ function showProfile(employee, editing) {
       error.textContent = requestError.response?.data?.error
         || "Không thể cập nhật nhân viên. Vui lòng thử lại.";
       saveButton.disabled = false;
+    }
+  });
+}
+
+// Mã PIN duyệt đơn: quản lý tự đổi PIN của mình; Admin đổi PIN của mọi quản lý.
+function canManageApprovalPin(employee) {
+  return employee.role === "manager"
+    && (user.role === "admin" || (user.role === "manager" && Number(user.id) === Number(employee.id)));
+}
+
+const PIN_REVEAL_SECONDS = 30;
+
+function pinDigits(pin) {
+  const digits = pin ? String(pin).split("") : Array(6).fill("");
+  return digits.map((digit) => `<span class="employee-pin-digit${pin ? " revealed" : ""}">${pin ? escapeHtml(digit) : '<i aria-hidden="true"></i>'}</span>`).join("");
+}
+
+function renderApprovalPinSection(modalElement, employee) {
+  const body = modalElement.querySelector(".modal-body");
+  const isSelf = Number(user.id) === Number(employee.id);
+  body.insertAdjacentHTML("beforeend", `<section class="employee-pin-card" aria-labelledby="employee-pin-title"><div class="employee-pin-head"><div><h3 class="employee-pin-title" id="employee-pin-title"><i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Mã PIN duyệt đơn</h3><div class="employee-pin-status" id="employee-pin-status">Đang tải trạng thái...</div></div><div class="employee-pin-actions"><button type="button" class="btn btn-sm btn-outline-secondary" id="employee-pin-reveal" hidden><i class="bi bi-eye me-1" aria-hidden="true"></i>Xem mã PIN</button><button type="button" class="btn btn-sm btn-outline-primary" id="employee-pin-toggle" disabled>Đặt mã PIN</button></div></div><div class="employee-pin-display" id="employee-pin-display" hidden><div class="employee-pin-digits" id="employee-pin-digits" aria-label="Mã PIN đang ẩn">${pinDigits(null)}</div><div class="employee-pin-display-meta" id="employee-pin-display-meta"><span class="text-muted">Mã PIN đang được ẩn</span></div></div><div class="employee-pin-verify" id="employee-pin-verify" hidden><label class="form-label" for="employee-pin-password"><i class="bi bi-person-lock me-1" aria-hidden="true"></i>Xác thực để xem mã PIN${isSelf ? "" : ` của ${escapeHtml(employee.full_name || employee.username)}`}</label><div class="employee-pin-verify-row"><input id="employee-pin-password" class="form-control" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu đăng nhập của bạn"><button type="button" class="btn btn-sm btn-light" id="employee-pin-verify-cancel">Hủy</button><button type="button" class="btn btn-sm btn-primary" id="employee-pin-verify-submit">Xác nhận</button></div><div id="employee-pin-verify-error" class="text-danger small mt-1" role="alert"></div></div><p class="employee-sensitive-note mb-0" id="employee-pin-note">Dùng khi nhân viên cần duyệt đơn ngoại lệ (vượt ngưỡng giá trị) ngay tại quầy. Mã PIN được mã hóa; chỉ xem lại được sau khi nhập mật khẩu đăng nhập, tự ẩn sau ${PIN_REVEAL_SECONDS} giây và mọi lượt xem đều được ghi nhật ký.</p><div class="employee-pin-editor" id="employee-pin-editor" hidden><div id="employee-pin-error" class="text-danger small mb-2" role="alert"></div><div class="row g-2"><div class="col-sm-6"><label class="form-label" for="employee-pin-new">Mã PIN mới (6 chữ số)</label><input id="employee-pin-new" class="form-control pin-field" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div><div class="col-sm-6"><label class="form-label" for="employee-pin-confirm">Nhập lại mã PIN</label><input id="employee-pin-confirm" class="form-control pin-field" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div></div><div class="d-flex justify-content-end gap-2 mt-2"><button type="button" class="btn btn-sm btn-light" id="employee-pin-cancel">Hủy</button><button type="button" class="btn btn-sm btn-primary" id="employee-pin-save">Lưu mã PIN</button></div></div></section>`);
+  const status = body.querySelector("#employee-pin-status");
+  const toggle = body.querySelector("#employee-pin-toggle");
+  const revealButton = body.querySelector("#employee-pin-reveal");
+  const display = body.querySelector("#employee-pin-display");
+  const digits = body.querySelector("#employee-pin-digits");
+  const displayMeta = body.querySelector("#employee-pin-display-meta");
+  const verify = body.querySelector("#employee-pin-verify");
+  const password = body.querySelector("#employee-pin-password");
+  const verifySubmit = body.querySelector("#employee-pin-verify-submit");
+  const verifyError = body.querySelector("#employee-pin-verify-error");
+  const editor = body.querySelector("#employee-pin-editor");
+  const error = body.querySelector("#employee-pin-error");
+  const newPin = body.querySelector("#employee-pin-new");
+  const confirmPin = body.querySelector("#employee-pin-confirm");
+  const save = body.querySelector("#employee-pin-save");
+  let hideTimer = null;
+  let pinStatus = null;
+
+  // Ẩn mã PIN: xóa chữ số khỏi DOM, dừng đếm ngược.
+  const hidePin = () => {
+    if (hideTimer) window.clearInterval(hideTimer);
+    hideTimer = null;
+    digits.innerHTML = pinDigits(null);
+    digits.setAttribute("aria-label", "Mã PIN đang ẩn");
+    displayMeta.innerHTML = '<span class="text-muted">Mã PIN đang được ẩn</span>';
+    display.classList.remove("is-revealed");
+    if (pinStatus?.viewable) revealButton.hidden = false;
+  };
+  const showPin = (pin) => {
+    let remaining = PIN_REVEAL_SECONDS;
+    digits.innerHTML = pinDigits(pin);
+    digits.setAttribute("aria-label", `Mã PIN: ${String(pin).split("").join(" ")}`);
+    display.classList.add("is-revealed");
+    revealButton.hidden = true;
+    const renderMeta = () => {
+      displayMeta.innerHTML = `<span class="employee-pin-countdown"><i class="bi bi-clock-history me-1" aria-hidden="true"></i>Tự ẩn sau ${remaining} giây</span><button type="button" class="btn btn-sm btn-link p-0" id="employee-pin-hide"><i class="bi bi-eye-slash me-1" aria-hidden="true"></i>Ẩn ngay</button>`;
+      displayMeta.querySelector("#employee-pin-hide").addEventListener("click", hidePin);
+    };
+    renderMeta();
+    hideTimer = window.setInterval(() => {
+      remaining -= 1;
+      if (remaining <= 0 || !document.body.contains(display)) hidePin();
+      else renderMeta();
+    }, 1000);
+  };
+  modalElement.addEventListener("hide.bs.modal", hidePin);
+
+  const showStatus = (nextStatus) => {
+    pinStatus = nextStatus;
+    const legacyNote = nextStatus.has_pin && !nextStatus.viewable
+      ? ' <span class="employee-pin-legacy">· đặt trước khi có chức năng xem, đổi mã PIN để xem được</span>'
+      : "";
+    status.innerHTML = nextStatus.has_pin
+      ? `<span class="badge text-bg-success">Đã thiết lập</span>${nextStatus.updated_at ? ` <span class="text-muted">· cập nhật ${escapeHtml(dateLabel(nextStatus.updated_at))}</span>` : ""}${nextStatus.locked ? ' <span class="badge text-bg-warning">Đang tạm khóa do nhập sai</span>' : ""}${legacyNote}`
+      : '<span class="badge text-bg-secondary">Chưa thiết lập</span>';
+    toggle.textContent = nextStatus.has_pin ? "Đổi mã PIN" : "Đặt mã PIN";
+    toggle.disabled = false;
+    display.hidden = !nextStatus.has_pin;
+    revealButton.hidden = !nextStatus.viewable;
+    hidePin();
+  };
+  getApprovalPinStatus(employee.id)
+    .then(showStatus)
+    .catch((requestError) => {
+      status.textContent = requestError.response?.data?.error || "Không thể tải trạng thái mã PIN.";
+    });
+
+  const closeVerify = () => {
+    verify.hidden = true;
+    password.value = "";
+    verifyError.textContent = "";
+    if (pinStatus?.viewable && !display.classList.contains("is-revealed")) revealButton.hidden = false;
+  };
+  const closeEditor = () => {
+    editor.hidden = true;
+    toggle.hidden = false;
+    newPin.value = "";
+    confirmPin.value = "";
+    error.textContent = "";
+  };
+  revealButton.addEventListener("click", () => {
+    closeEditor();
+    verify.hidden = false;
+    revealButton.hidden = true;
+    password.focus();
+  });
+  body.querySelector("#employee-pin-verify-cancel").addEventListener("click", closeVerify);
+  password.addEventListener("input", () => { verifyError.textContent = ""; });
+  password.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      verifySubmit.click();
+    }
+  });
+  verifySubmit.addEventListener("click", async () => {
+    if (!password.value) {
+      verifyError.textContent = "Vui lòng nhập mật khẩu đăng nhập.";
+      return;
+    }
+    verifySubmit.disabled = true;
+    try {
+      const result = await revealApprovalPin(employee.id, password.value);
+      password.value = "";
+      verify.hidden = true;
+      verifyError.textContent = "";
+      showPin(result.pin);
+    } catch (requestError) {
+      password.value = "";
+      verifyError.textContent = requestError.response?.data?.error || "Không thể hiển thị mã PIN.";
+      if (requestError.response?.data?.code === "PIN_NOT_VIEWABLE") {
+        getApprovalPinStatus(employee.id).then(showStatus).catch(() => {});
+      }
+    } finally {
+      verifySubmit.disabled = false;
+    }
+  });
+
+  toggle.addEventListener("click", () => {
+    closeVerify();
+    hidePin();
+    revealButton.hidden = true;
+    editor.hidden = false;
+    toggle.hidden = true;
+    newPin.focus();
+  });
+  body.querySelector("#employee-pin-cancel").addEventListener("click", () => {
+    closeEditor();
+    if (pinStatus?.viewable) revealButton.hidden = false;
+  });
+  [newPin, confirmPin].forEach((input) => {
+    input.addEventListener("input", () => {
+      input.value = input.value.replace(/\D/g, "").slice(0, 6);
+      error.textContent = "";
+    });
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        save.click();
+      }
+    });
+  });
+  save.addEventListener("click", async () => {
+    if (!/^\d{6}$/.test(newPin.value)) {
+      error.textContent = "Mã PIN phải gồm đúng 6 chữ số.";
+      return;
+    }
+    if (newPin.value !== confirmPin.value) {
+      error.textContent = "Mã PIN nhập lại không khớp.";
+      return;
+    }
+    save.disabled = true;
+    try {
+      await setApprovalPin(employee.id, newPin.value);
+      toast("Đã cập nhật mã PIN duyệt đơn.", "success");
+      closeEditor();
+      showStatus(await getApprovalPinStatus(employee.id));
+    } catch (requestError) {
+      error.textContent = requestError.response?.data?.error || "Không thể cập nhật mã PIN.";
+    } finally {
+      save.disabled = false;
     }
   });
 }

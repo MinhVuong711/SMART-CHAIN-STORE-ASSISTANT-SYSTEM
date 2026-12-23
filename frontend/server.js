@@ -18,6 +18,7 @@ app.get(["/customers", "/customers/"], (_req, res) => res.sendFile(path.join(__d
 app.get(["/employees", "/employees/"], (_req, res) => res.sendFile(path.join(__dirname, "public/pages/employees/index.html")));
 app.get(["/profile", "/profile/"], (_req, res) => res.sendFile(path.join(__dirname, "public/pages/profile/index.html")));
 app.get(["/orders", "/orders/"], (_req, res) => res.sendFile(path.join(__dirname, "public/pages/orders/index.html")));
+app.get(["/daily-reports", "/daily-reports/"], (_req, res) => res.sendFile(path.join(__dirname, "public/pages/daily-reports/index.html")));
 app.get(["/analytics", "/analytics/"], (_req, res) => res.sendFile(path.join(__dirname, "public/pages/analytics/index.html")));
 app.get(["/ai", "/ai/"], (_req, res) => res.sendFile(path.join(__dirname, "public/pages/ai/index.html")));
 app.use(express.static(path.join(__dirname, "public")));

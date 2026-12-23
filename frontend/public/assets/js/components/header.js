@@ -1,6 +1,7 @@
 import { logout } from "../core/auth.js";
 import { changePassword, getMyProfile, updateMyProfile } from "../services/auth.service.js";
 import { toast } from "./toast.js";
+import { initReportBell, reportBellMarkup } from "./report-notifications.js";
 
 document.addEventListener("click", (event) => {
   const toggle = event.target instanceof Element ? event.target.closest("#sidebar-collapse-toggle") : null;
@@ -275,11 +276,16 @@ export function header(user, stores, selected) {
     "/profile": "Hồ sơ cá nhân",
     "/orders": "Đơn hàng",
     "/analytics": "Thống kê",
+    "/daily-reports": "Báo cáo chốt ca",
     "/ai": "Trợ lý AI",
   };
   const page = pageLabels[path] || "Trang chủ";
   const name = user?.full_name?.trim() || user?.username || user?.name || "Người dùng";
   const role = user?.role === "admin" ? "Admin" : user?.role === "manager" ? "Quản lý" : "Nhân viên";
+  if (logged && ["admin", "manager"].includes(user.role)) {
+    // Chuông được gắn sau khi trang chèn header vào DOM.
+    setTimeout(() => initReportBell(user, stores), 0);
+  }
 
   return `<header class="topbar">
     <button class="btn btn-light mobile-toggle me-3" id="menu-toggle" aria-label="Mở menu"><i class="bi bi-list"></i></button>
@@ -289,6 +295,7 @@ export function header(user, stores, selected) {
       ${!logged ? "" : admin
         ? `<label class="visually-hidden" for="store-select">Chọn cửa hàng</label><select id="store-select" class="form-select form-select-sm" style="max-width:210px">${showStorePrompt ? `<option value="">${stores.length ? "Chọn cửa hàng" : "Chưa có cửa hàng"}</option>` : ""}${stores.map((item) => `<option value="${item.id}" ${String(item.id) === String(selected) ? "selected" : ""}>${escapeHtml(item.name)}${item.address ? ` — ${escapeHtml(item.address)}` : ""}</option>`).join("")}</select>`
         : `<span class="small text-muted"><i class="bi bi-shop me-1"></i>${escapeHtml(store?.name || "Chưa được phân công cửa hàng")}</span>`}
+      ${logged ? reportBellMarkup(user) : ""}
       ${logged ? `<details class="account-menu" id="account-menu"><summary class="avatar" aria-label="Mở menu tài khoản">${escapeHtml(name[0]?.toUpperCase() || "U")}</summary><div class="account-menu-panel" role="menu"><button type="button" class="account-menu-item" role="menuitem" data-account-action="profile" data-store-name="${escapeHtml(profileStoreName)}"><i class="bi bi-person me-2" aria-hidden="true"></i>Hồ sơ cá nhân</button><button type="button" class="account-menu-item" role="menuitem" data-account-action="password"><i class="bi bi-key me-2" aria-hidden="true"></i>Đổi mật khẩu</button><button type="button" class="account-menu-item account-menu-logout" role="menuitem" data-account-action="logout"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Đăng xuất</button></div></details>` : '<div class="avatar"><i class="bi bi-person"></i></div>'}
       <div class="user-caption d-none d-sm-block">${logged ? `${escapeHtml(name)} - ${role}` : "Chưa đăng nhập"}</div>
       <button type="button" class="btn btn-sm btn-outline-secondary ${logged ? "" : "d-none"}" id="logout" aria-label="Đăng xuất"><i class="bi bi-box-arrow-right"></i></button>

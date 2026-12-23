@@ -3,15 +3,17 @@ import { getStores } from "../services/store.service.js";
 import {
   cancelOrder,
   approveOrder,
+  approveOrderWithPin,
   completeOrder,
   createOrder,
+  getApprovalSettings,
   getOrders,
   getOrderDetails,
   updateOrder,
 } from "../services/order.service.js";
 import { getCustomers } from "../services/customer.service.js";
 import { getProducts } from "../services/product.service.js";
-import { getStoreOrderCreators } from "../services/auth.service.js";
+import { getStoreManagers, getStoreOrderCreators } from "../services/auth.service.js";
 import { sidebar } from "../components/sidebar.js";
 import { header } from "../components/header.js";
 import { footer } from "../components/footer.js";
@@ -31,6 +33,7 @@ import {
 } from "../utils/order-filter-visibility.js";
 import { notifyOrderDataChanged } from "../utils/order-data-change.js";
 import { orderStatusClass, orderStatusLabel } from "../utils/order-status.js";
+import { ORDER_APPROVAL_THRESHOLD, staffOrderActions, staffOrderNeedsApproval } from "../utils/order-approval.js";
 
 let user;
 let stores = [];
@@ -48,6 +51,7 @@ let completionSort = "";
 let creatorsAvailable = true;
 let page = 1;
 let limit = 10;
+let approvalThreshold = ORDER_APPROVAL_THRESHOLD;
 const app = document.querySelector("#app");
 document.documentElement.classList.add("order-management-page");
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -322,10 +326,14 @@ function render() {
       const orderStatus = String(order.status || "").toLowerCase();
       const statusLabel = orderStatusLabel(order.status);
       const canManageOrders = ["admin", "manager"].includes(user.role);
+      // Nhân viên hoàn thành ngay đơn thường của mình; đơn ngoại lệ (> 10 triệu) nhờ quản lý nhập PIN.
+      const staffActions = staffOrderActions(order, user);
       const approvalButton = orderStatus === "pending_approval" && canManageOrders
         ? `<button class="btn btn-sm btn-approve-order approve-order" data-id="${order.id}">Duyệt đơn</button>`
-        : "";
-      const completeButton = orderStatus === "pending" && canManageOrders
+        : staffActions.canRequestPinApproval
+          ? `<button class="btn btn-sm btn-approve-order approve-pin-order" data-id="${order.id}" title="Quản lý nhập mã PIN để duyệt đơn vượt ${money(approvalThreshold)}"><i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Nhập PIN duyệt</button>`
+          : "";
+      const completeButton = orderStatus === "pending" && (canManageOrders || staffActions.canComplete)
         ? `<button class="btn btn-sm btn-primary complete-order" data-id="${order.id}">Hoàn thành</button>`
         : "";
       const canEditPendingOrder = ["pending", "pending_approval"].includes(orderStatus) && canManageOrders;
@@ -400,6 +408,9 @@ function render() {
   document.querySelectorAll(".approve-order").forEach((button) => {
     button.onclick = () => markOrderApproved(button.dataset.id, button);
   });
+  document.querySelectorAll(".approve-pin-order").forEach((button) => {
+    button.onclick = () => showPinApprovalModal(button.dataset.id);
+  });
   document.querySelectorAll(".edit-order").forEach((button) => {
     button.onclick = () => editOrder(button.dataset.id);
   });
@@ -408,12 +419,18 @@ function render() {
   });
 }
 
+// Báo cho chuông thông báo (đơn chờ duyệt) làm mới ngay sau thao tác trên tab này.
+function announceOrdersChanged() {
+  window.dispatchEvent(new CustomEvent("orders:changed"));
+}
+
 async function markOrderApproved(orderId, button) {
   if (!window.confirm(`Xác nhận duyệt đơn hàng #${orderId}?`)) return;
   button.disabled = true;
   try {
     const result = await approveOrder(orderId);
     toast(result.order?.already_approved ? "Đơn hàng đã được duyệt trước đó." : "Đã duyệt đơn hàng.", "success");
+    announceOrdersChanged();
     await load();
   } catch (error) {
     toast(error.response?.data?.error || "Không thể duyệt đơn hàng.", "danger");
@@ -422,16 +439,79 @@ async function markOrderApproved(orderId, button) {
 }
 
 async function markOrderComplete(orderId, button) {
-  if (!window.confirm(`Xác nhận chuyển đơn hàng #${orderId} sang Hoàn thành?`)) return;
+  const question = user.role === "staff"
+    ? `Khách đã thanh toán? Xác nhận hoàn thành đơn hàng #${orderId}.`
+    : `Xác nhận chuyển đơn hàng #${orderId} sang Hoàn thành?`;
+  if (!window.confirm(question)) return;
   button.disabled = true;
   try {
     const result = await completeOrder(orderId);
     toast(result.order?.already_completed ? "Đơn hàng đã được hoàn thành trước đó." : "Đã hoàn thành đơn hàng.", "success");
+    announceOrdersChanged();
     await load();
   } catch (error) {
     toast(error.response?.data?.error || "Không thể hoàn thành đơn hàng.", "danger");
     button.disabled = false;
   }
+}
+
+// Đơn ngoại lệ trên tài khoản nhân viên: quản lý có mặt chọn tên mình và nhập mã PIN để duyệt.
+async function showPinApprovalModal(orderId) {
+  let managers = [];
+  try {
+    managers = await getStoreManagers(storeId);
+  } catch (error) {
+    toast(error.response?.data?.error || "Không thể tải danh sách quản lý cửa hàng.", "danger");
+    return;
+  }
+  if (!managers.length) {
+    toast("Cửa hàng chưa có quản lý đang hoạt động để duyệt đơn.", "warning");
+    return;
+  }
+  const order = orders.find((item) => String(item.id) === String(orderId));
+  document.getElementById("pin-approval-modal")?.remove();
+  document.body.insertAdjacentHTML("beforeend", `<div class="modal fade" id="pin-approval-modal" tabindex="-1" aria-labelledby="pin-approval-title"><div class="modal-dialog modal-dialog-centered pin-approval-dialog"><div class="modal-content"><form id="pin-approval-form" autocomplete="off"><div class="modal-header"><h2 class="modal-title fs-5" id="pin-approval-title"><i class="bi bi-shield-lock me-2 text-primary" aria-hidden="true"></i>Duyệt đơn #${escapeHtml(orderId)} bằng mã PIN</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div><div class="modal-body"><p class="text-muted small mb-3">Đơn ${order ? `trị giá <strong>${money(order.total_price)}</strong> ` : ""}vượt ${money(approvalThreshold)} nên cần quản lý duyệt. Quản lý chọn tên và tự nhập mã PIN của mình.</p><div id="pin-approval-error" class="alert alert-danger py-2 small" role="alert" hidden></div><label class="form-label" for="pin-approval-manager">Quản lý duyệt</label><select id="pin-approval-manager" class="form-select mb-3" required>${managers.length > 1 ? '<option value="">Chọn quản lý</option>' : ""}${managers.map((manager) => `<option value="${manager.id}">${escapeHtml(manager.full_name?.trim() || manager.username)}</option>`).join("")}</select><label class="form-label" for="pin-approval-pin">Mã PIN (6 chữ số)</label><input id="pin-approval-pin" class="form-control pin-input" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required></div><div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-primary" id="pin-approval-submit">Duyệt đơn</button></div></form></div></div></div>`);
+  const element = document.querySelector("#pin-approval-modal");
+  const modal = new bootstrap.Modal(element);
+  element.addEventListener("hidden.bs.modal", () => element.remove());
+  element.addEventListener("shown.bs.modal", () => {
+    const managerSelect = element.querySelector("#pin-approval-manager");
+    (managerSelect.value ? element.querySelector("#pin-approval-pin") : managerSelect).focus();
+  });
+  modal.show();
+  const pinInput = element.querySelector("#pin-approval-pin");
+  pinInput.addEventListener("input", () => {
+    pinInput.value = pinInput.value.replace(/\D/g, "").slice(0, 6);
+  });
+  element.querySelector("#pin-approval-form").onsubmit = async (event) => {
+    event.preventDefault();
+    const errorBox = element.querySelector("#pin-approval-error");
+    const submit = element.querySelector("#pin-approval-submit");
+    const managerId = Number(element.querySelector("#pin-approval-manager").value);
+    const pin = pinInput.value.trim();
+    const showError = (message) => {
+      errorBox.textContent = message;
+      errorBox.hidden = false;
+    };
+    if (!Number.isInteger(managerId) || managerId <= 0) return showError("Vui lòng chọn quản lý duyệt đơn.");
+    if (!/^\d{6}$/.test(pin)) return showError("Mã PIN phải gồm đúng 6 chữ số.");
+    errorBox.hidden = true;
+    submit.disabled = true;
+    try {
+      const result = await approveOrderWithPin(orderId, managerId, pin);
+      modal.hide();
+      notifyOrderDataChanged(orderId);
+      announceOrdersChanged();
+      toast(`${result.order?.approved_by?.name || "Quản lý"} đã duyệt đơn #${orderId}. Bấm Hoàn thành khi khách đã thanh toán.`, "success");
+      await load();
+    } catch (error) {
+      pinInput.value = "";
+      pinInput.focus();
+      showError(error.response?.data?.error || "Không thể duyệt đơn bằng mã PIN.");
+      submit.disabled = false;
+      if (error.response?.status === 409 && error.response?.data?.code !== "PIN_NOT_SET") await load();
+    }
+  };
 }
 
 async function editOrder(orderId) {
@@ -453,6 +533,7 @@ async function cancelOrderFromList(orderId, button) {
   try {
     await cancelOrder(orderId);
     notifyOrderDataChanged(orderId);
+    announceOrdersChanged();
     toast("Đã hủy đơn hàng và hoàn lại tồn kho.", "danger");
     await load();
   } catch (error) {
@@ -514,6 +595,8 @@ function updateOrderEstimate() {
   }, 0);
   const estimate = document.querySelector("#order-estimate");
   if (estimate) estimate.textContent = money(total);
+  const approvalHint = document.querySelector("#order-approval-hint");
+  if (approvalHint) approvalHint.hidden = !staffOrderNeedsApproval(user.role, total, approvalThreshold);
 }
 
 function showCreateOrderModal(existingOrder = null, existingItems = []) {
@@ -527,7 +610,7 @@ function showCreateOrderModal(existingOrder = null, existingItems = []) {
   }
 
   const isEditing = Boolean(existingOrder);
-  document.body.insertAdjacentHTML("beforeend", `<div class="modal fade" id="create-order-modal" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content"><form id="create-order-form"><div class="modal-header"><h2 class="modal-title fs-5">${isEditing ? `Sửa đơn hàng #${existingOrder.id}` : "Tạo đơn hàng"}</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div><div class="modal-body"><div id="order-form-error" class="text-danger small mb-2" role="alert"></div><label class="form-label" for="order-customer">Khách hàng *</label><select id="order-customer" class="form-select mb-3" required><option value="">Chọn khách hàng</option>${customers.map((customer) => `<option value="${customer.id}" ${String(customer.id) === String(existingOrder?.customer_id) ? "selected" : ""}>${escapeHtml(customer.name)} · ${escapeHtml(customer.phone || "")}</option>`).join("")}</select><h3 class="h6 mb-2">Sản phẩm</h3><div class="dropdown order-product-dropdown"><button class="form-select text-start" type="button" id="order-product-dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">Chọn sản phẩm</button><div class="dropdown-menu order-product-menu w-100 p-2" aria-labelledby="order-product-dropdown-toggle"><label class="visually-hidden" for="order-product-filter">Tìm sản phẩm</label><input id="order-product-filter" class="form-control mb-2" type="search" placeholder="Tìm sản phẩm theo tên hoặc mã..." aria-label="Tìm sản phẩm theo tên hoặc mã"><div id="order-product-picker" class="order-product-picker" role="list"></div></div></div><div id="order-items" class="mt-3"></div><div class="text-end fw-semibold mt-3">Tạm tính: <span id="order-estimate">${money(0)}</span><div class="small text-muted fw-normal">Giá cuối cùng được tính lại từ dữ liệu sản phẩm trên máy chủ.</div></div></div><div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button><button class="btn btn-primary" id="save-order">${isEditing ? "Lưu thay đổi" : "Tạo đơn hàng"}</button></div></form></div></div></div>`);
+  document.body.insertAdjacentHTML("beforeend", `<div class="modal fade" id="create-order-modal" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content"><form id="create-order-form"><div class="modal-header"><h2 class="modal-title fs-5">${isEditing ? `Sửa đơn hàng #${existingOrder.id}` : "Tạo đơn hàng"}</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div><div class="modal-body"><div id="order-form-error" class="text-danger small mb-2" role="alert"></div><label class="form-label" for="order-customer">Khách hàng *</label><select id="order-customer" class="form-select mb-3" required><option value="">Chọn khách hàng</option>${customers.map((customer) => `<option value="${customer.id}" ${String(customer.id) === String(existingOrder?.customer_id) ? "selected" : ""}>${escapeHtml(customer.name)} · ${escapeHtml(customer.phone || "")}</option>`).join("")}</select><h3 class="h6 mb-2">Sản phẩm</h3><div class="dropdown order-product-dropdown"><button class="form-select text-start" type="button" id="order-product-dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">Chọn sản phẩm</button><div class="dropdown-menu order-product-menu w-100 p-2" aria-labelledby="order-product-dropdown-toggle"><label class="visually-hidden" for="order-product-filter">Tìm sản phẩm</label><input id="order-product-filter" class="form-control mb-2" type="search" placeholder="Tìm sản phẩm theo tên hoặc mã..." aria-label="Tìm sản phẩm theo tên hoặc mã"><div id="order-product-picker" class="order-product-picker" role="list"></div></div></div><div id="order-items" class="mt-3"></div><div class="text-end fw-semibold mt-3">Tạm tính: <span id="order-estimate">${money(0)}</span><div class="small text-muted fw-normal">Giá cuối cùng được tính lại từ dữ liệu sản phẩm trên máy chủ.</div>${user.role === "staff" && !isEditing ? `<div id="order-approval-hint" class="order-approval-hint" role="note" hidden><i class="bi bi-shield-exclamation me-1" aria-hidden="true"></i>Đơn trên ${money(approvalThreshold)} là đơn ngoại lệ: cần quản lý duyệt (hoặc nhập mã PIN) trước khi hoàn thành.</div>` : ""}</div></div><div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button><button class="btn btn-primary" id="save-order">${isEditing ? "Lưu thay đổi" : "Tạo đơn hàng"}</button></div></form></div></div></div>`);
 
   const element = document.querySelector("#create-order-modal");
   const modal = new bootstrap.Modal(element);
@@ -587,20 +670,23 @@ function showCreateOrderModal(existingOrder = null, existingItems = []) {
     saveButton.disabled = true;
     error.textContent = "";
     try {
+      let created = null;
       if (isEditing) {
         await updateOrder(existingOrder.id, { customer_id: customerId, items });
       } else {
-        await createOrder({ customer_id: customerId, items });
+        created = await createOrder({ customer_id: customerId, items });
       }
       modal.hide();
+      const createdMessage = user.role !== "staff"
+        ? "Tạo đơn hàng thành công."
+        : created?.status === "pending_approval"
+          ? `Tạo đơn #${created.order_id} thành công. Đơn vượt ${money(approvalThreshold)} cần quản lý duyệt hoặc nhập mã PIN trước khi hoàn thành.`
+          : `Tạo đơn #${created?.order_id ?? ""} thành công. Bấm Hoàn thành khi khách đã thanh toán.`;
       toast(
-        isEditing
-          ? "Cập nhật đơn hàng thành công."
-          : user.role === "staff"
-            ? "Tạo đơn hàng thành công. Đơn đang chờ Manager/Admin duyệt."
-            : "Tạo đơn hàng thành công.",
-        "success",
+        isEditing ? "Cập nhật đơn hàng thành công." : createdMessage,
+        created?.status === "pending_approval" ? "warning" : "success",
       );
+      announceOrdersChanged();
       await load();
     } catch (requestError) {
       error.textContent = requestError.response?.data?.error
@@ -689,8 +775,21 @@ async function init() {
     stores = [];
   }
   storeId = getInitialStoreId(user, stores);
+  // Mở từ chuông thông báo: /orders?status=pending_approval[&store_id=…] lọc sẵn đơn chờ duyệt.
+  const params = new URLSearchParams(location.search);
+  if (["pending_approval", "pending", "completed"].includes(params.get("status"))) status = params.get("status");
+  const linkedStoreId = params.get("store_id");
+  if (user.role === "admin" && linkedStoreId && stores.some((store) => String(store.id) === linkedStoreId)) {
+    storeId = linkedStoreId;
+    saveStoreContext(storeId);
+  }
   layout();
   load();
+  getApprovalSettings()
+    .then((settings) => {
+      if (Number(settings?.approval_threshold) > 0) approvalThreshold = Number(settings.approval_threshold);
+    })
+    .catch(() => {});
 }
 
 init();

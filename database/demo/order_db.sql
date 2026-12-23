@@ -64,6 +64,80 @@ CREATE TABLE IF NOT EXISTS order_details (
   KEY idx_product_id (product_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Mốc áp dụng quy tắc KPI mới: đơn tạo từ thời điểm này chỉ được cộng vào
+-- "Top nhân viên xuất sắc" khi nằm trong báo cáo chốt ca đã được Admin duyệt.
+-- Đơn tạo trước mốc giữ nguyên cách tính cũ.
+CREATE TABLE IF NOT EXISTS kpi_rule_settings (
+  id TINYINT NOT NULL,
+  kpi_rule_started_at DATETIME NOT NULL,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT IGNORE INTO kpi_rule_settings (id, kpi_rule_started_at) VALUES (1, NOW());
+
+-- Phiếu báo cáo chốt ca (17:00) của quản lý chi nhánh, gửi Admin duyệt.
+-- Ca của ngày D gồm các đơn hoàn thành trong [D-1 17:00, D 17:00).
+CREATE TABLE IF NOT EXISTS daily_reports (
+  id INT NOT NULL AUTO_INCREMENT,
+  store_id INT NOT NULL,
+  report_date DATE NOT NULL,
+  period_start DATETIME NOT NULL,
+  period_end DATETIME NOT NULL,
+  status ENUM('submitted', 'approved', 'rejected') NOT NULL DEFAULT 'submitted',
+  order_count INT NOT NULL DEFAULT 0,
+  total_revenue DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+  exception_count INT NOT NULL DEFAULT 0,
+  cancelled_count INT NOT NULL DEFAULT 0,
+  open_count INT NOT NULL DEFAULT 0,
+  manager_note TEXT NOT NULL,
+  submitted_by INT NOT NULL,
+  submitted_at DATETIME NOT NULL,
+  first_submitted_at DATETIME NULL,
+  reviewed_by INT NULL,
+  reviewed_at DATETIME NULL,
+  reject_reason VARCHAR(500) NULL,
+  rating TINYINT NULL,
+  rating_comment VARCHAR(500) NULL,
+  rated_by INT NULL,
+  rated_at DATETIME NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_daily_reports_store_date (store_id, report_date),
+  KEY idx_daily_reports_status (status, submitted_at),
+  KEY idx_daily_reports_store_status (store_id, status, report_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Danh sách đơn trong phiếu; included = 0 khi Admin bỏ tick (đơn không được tính KPI,
+-- doanh thu vẫn tính bình thường).
+CREATE TABLE IF NOT EXISTS daily_report_orders (
+  report_id INT NOT NULL,
+  order_id INT NOT NULL,
+  store_id INT NOT NULL,
+  created_by INT NULL,
+  completed_by INT NULL,
+  total_price DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+  completed_at DATETIME NULL,
+  requires_approval TINYINT(1) NOT NULL DEFAULT 0,
+  included TINYINT(1) NOT NULL DEFAULT 1,
+  credited_to INT NULL,
+  legacy_rule TINYINT(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (report_id, order_id),
+  UNIQUE KEY uq_daily_report_orders_order (order_id),
+  KEY idx_daily_report_orders_kpi (store_id, included, completed_by)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Thông báo gửi quản lý khi Admin duyệt, từ chối hoặc đánh giá phiếu.
+CREATE TABLE IF NOT EXISTS daily_report_notifications (
+  id INT NOT NULL AUTO_INCREMENT,
+  report_id INT NOT NULL,
+  store_id INT NOT NULL,
+  event ENUM('approved', 'rejected', 'rated') NOT NULL,
+  actor_id INT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  read_at DATETIME NULL,
+  PRIMARY KEY (id),
+  KEY idx_daily_report_notifications_store (store_id, read_at, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 INSERT INTO orders (id, created_by, customer_id, store_id, total_price, status, created_at) VALUES
   (9001, 1, 101, 1, 25.00, 'completed', '2026-01-05 10:00:00'),
   (9002, 1, 102, 1, 15.40, 'completed', '2026-01-06 11:30:00'),

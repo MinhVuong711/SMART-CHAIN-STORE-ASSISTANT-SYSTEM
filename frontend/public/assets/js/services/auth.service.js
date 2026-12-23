@@ -52,3 +52,13 @@ export const updateAccount = (accountId, payload) => api
 export const deleteAccount = (accountId) => api
   .delete(`/auth/accounts/${id(accountId)}`)
   .then((response) => response.data);
+export const getApprovalPinStatus = (employeeId) => api
+  .get(`/auth/employees/${id(employeeId)}/approval-pin`)
+  .then((response) => response.data);
+// Xem lại mã PIN: bắt buộc gửi kèm mật khẩu đăng nhập của người xem.
+export const revealApprovalPin = (employeeId, password) => api
+  .post(`/auth/employees/${id(employeeId)}/approval-pin/reveal`, { password })
+  .then((response) => response.data);
+export const setApprovalPin = (employeeId, pin) => api
+  .put(`/auth/employees/${id(employeeId)}/approval-pin`, { pin })
+  .then((response) => response.data);

@@ -292,6 +292,33 @@ exports.approveOrder = async (req, res) => {
   }
 };
 
+// Ngưỡng đơn ngoại lệ để giao diện hiển thị đúng cấu hình của order-service.
+exports.getApprovalSettings = (req, res) => res.json({ approval_threshold: service.APPROVAL_THRESHOLD });
+
+exports.approveOrderWithPin = async (req, res) => {
+  if (!req.user) return res.status(401).json({ error: "Unauthorized" });
+
+  const orderId = Number(req.params.order_id);
+  if (!Number.isInteger(orderId) || orderId <= 0) {
+    return res.status(400).json({ error: "Invalid order_id" });
+  }
+
+  try {
+    const order = await service.approveOrderWithPin(orderId, req.user, {
+      managerId: Number(req.body?.manager_id),
+      pin: typeof req.body?.pin === "string" ? req.body.pin.trim() : req.body?.pin,
+    });
+    return res.json({ order });
+  } catch (err) {
+    const statusCode = Number.isInteger(err.statusCode) ? err.statusCode : 500;
+    if (statusCode === 500) console.error("Failed to approve order with PIN:", err);
+    return res.status(statusCode).json({
+      error: statusCode === 500 ? "Không thể duyệt đơn bằng mã PIN." : err.message,
+      ...(err.code ? { code: err.code } : {}),
+    });
+  }
+};
+
 exports.getEmployeeCompletions = async (req, res) => {
   if (!req.user) return res.status(401).json({ error: "Unauthorized" });
 

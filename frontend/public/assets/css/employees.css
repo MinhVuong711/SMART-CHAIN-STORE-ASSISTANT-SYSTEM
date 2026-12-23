@@ -149,3 +149,149 @@
     grid-template-columns: 1fr;
   }
 }
+
+.employee-pin-card {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f8fbfa;
+}
+
+.employee-pin-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.employee-pin-title {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.employee-pin-status {
+  font-size: 13px;
+}
+
+.employee-pin-editor .pin-field {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .4em;
+}
+
+.employee-pin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.employee-pin-display {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px dashed #cfe0dc;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.employee-pin-display.is-revealed {
+  border-style: solid;
+  border-color: #9fd3c7;
+  background: #f1faf7;
+}
+
+.employee-pin-digits {
+  display: flex;
+  gap: 6px;
+}
+
+.employee-pin-digit {
+  display: inline-grid;
+  width: 34px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f8fbfa;
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.employee-pin-digit i {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #9aaeaa;
+}
+
+.employee-pin-digit.revealed {
+  border-color: #9fd3c7;
+  background: #fff;
+  color: #0b5f57;
+}
+
+.employee-pin-display-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.employee-pin-countdown {
+  color: #8a5a0b;
+  font-weight: 600;
+}
+
+.employee-pin-verify {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.employee-pin-verify .form-label {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.employee-pin-verify-row {
+  display: flex;
+  gap: 6px;
+}
+
+.employee-pin-verify-row .form-control {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.employee-pin-legacy {
+  color: #8a5a0b;
+  font-size: 12px;
+}
+
+@media (max-width: 575px) {
+  .employee-pin-head {
+    flex-direction: column;
+  }
+
+  .employee-pin-actions {
+    justify-content: flex-start;
+  }
+
+  .employee-pin-verify-row {
+    flex-wrap: wrap;
+  }
+}

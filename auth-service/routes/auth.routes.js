@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 
 const authController = require("../controllers/auth.controller");
+const approvalPinController = require("../controllers/approval-pin.controller");
 const { verifyToken, checkRole } = require("../../shared/auth.middleware");
 
 // REGISTER STAFF (admin only)
@@ -40,6 +41,32 @@ router.patch(
   verifyToken,
   checkRole(["admin", "manager"]),
   authController.updateEmployeeProfile,
+);
+
+// Mã PIN duyệt đơn của quản lý: quản lý đổi PIN của mình, Admin đổi PIN mọi quản lý.
+router.get(
+  "/employees/:employee_id/approval-pin",
+  verifyToken,
+  checkRole(["admin", "manager"]),
+  approvalPinController.getStatus,
+);
+router.put(
+  "/employees/:employee_id/approval-pin",
+  verifyToken,
+  checkRole(["admin", "manager"]),
+  approvalPinController.setPin,
+);
+router.post(
+  "/employees/:employee_id/approval-pin/reveal",
+  verifyToken,
+  checkRole(["admin", "manager"]),
+  approvalPinController.reveal,
+);
+// Nội bộ: chỉ order-service gọi trực tiếp (gateway không mở đường dẫn này).
+router.post(
+  "/internal/approval-pin/verify",
+  verifyToken,
+  approvalPinController.verify,
 );
 
 router.get(

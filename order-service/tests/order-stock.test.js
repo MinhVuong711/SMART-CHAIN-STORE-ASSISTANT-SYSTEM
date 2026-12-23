@@ -105,7 +105,20 @@ async function run() {
   assert.deepStrictEqual(stockCalls, [{ productId: 10, delta: -3 }]);
   assert.strictEqual(commitCount, 1);
   assert.strictEqual(rollbackCount, 0);
+  // Đơn thường của nhân viên (≤ 10.000.000 ₫) vào "Chờ xử lý" để hoàn thành ngay tại quầy.
+  assert.strictEqual(insertedStatuses.at(-1), "pending");
+
+  // Đơn ngoại lệ (> 10.000.000 ₫) của nhân viên phải chờ quản lý/Admin duyệt.
+  inventory.set(10, 5000000);
+  capacity.set(10, 6000000);
+  await createOrder([{ product_id: 10, store_id: 7, quantity: 1000001 }]);
   assert.strictEqual(insertedStatuses.at(-1), "pending_approval");
+  // Đúng 10.000.000 ₫ vẫn là đơn thường; quản lý tạo đơn lớn không cần duyệt.
+  await createOrder([{ product_id: 10, store_id: 7, quantity: 1000000 }]);
+  assert.strictEqual(insertedStatuses.at(-1), "pending");
+  await createOrder([{ product_id: 10, store_id: 7, quantity: 1000001 }], { id: 9, role: "manager", store_id: 7 });
+  assert.strictEqual(insertedStatuses.at(-1), "pending");
+  capacity.set(10, 100);
 
   inventory.set(10, 5);
   stockCalls.length = 0;

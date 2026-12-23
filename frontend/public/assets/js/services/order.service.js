@@ -37,3 +37,7 @@ export const completeOrder = (orderId) => api.patch(`/orders/${id(orderId)}/comp
 export const approveOrder = (orderId) => api.patch(`/orders/${id(orderId)}/approve`).then((response) => response.data);
 export const updateOrder = (orderId, payload) => api.put(`/orders/${id(orderId)}`, payload).then((response) => response.data);
 export const cancelOrder = (orderId) => api.delete(`/orders/${id(orderId)}`).then((response) => response.data);
+export const getApprovalSettings = () => api.get("/orders/approval-settings").then((response) => response.data);
+export const approveOrderWithPin = (orderId, managerId, pin) => api
+  .patch(`/orders/${id(orderId)}/approve-pin`, { manager_id: id(managerId), pin })
+  .then((response) => response.data);
