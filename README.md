@@ -55,7 +55,7 @@ Mục tiêu là cân bằng giữa chất lượng, độ trễ, chi phí, quy�
 - Quản lý khách hàng (chặn trùng số điện thoại trong cùng chi nhánh) và hồ sơ nhân viên (CCCD được mã hóa AES-256-GCM).
 - Quản lý đơn hàng bán tại quầy: tạo đơn (giữ tồn kho ngay khi tạo), duyệt đơn ngoại lệ, hoàn thành, hủy (hoàn lại tồn kho).
 - Báo cáo chốt ca 17:00 hằng ngày, Admin duyệt và đánh giá; KPI nhân viên và KPI quản lý theo tháng.
-- Thống kê doanh thu, đơn hàng, sản phẩm bán chạy, khách hàng và hiệu suất nhân viên theo thời gian và chi nhánh.
+- Thống kê doanh thu (chỉ tính đơn đã hoàn thành), đơn hàng, sản phẩm bán chạy, khách hàng và hiệu suất nhân viên theo thời gian và chi nhánh.
 - Chuông thông báo theo thời gian thực cho Admin và quản lý (đơn chờ duyệt, phiếu chốt ca, cửa hàng chưa gửi phiếu).
 
 ### 2.2. Luồng bán hàng tại quầy và chốt ca
@@ -86,6 +86,7 @@ flowchart TD
 
 - Tồn kho được giữ ngay khi tạo đơn và hoàn lại khi hủy. Chỉ hủy được đơn đang chờ duyệt hoặc chờ xử lý; **đơn đã hoàn thành không được hủy**.
 - Nhân viên không sửa, không hủy đơn và chỉ hoàn thành được đơn do chính mình tạo.
+- **Doanh thu chỉ tính đơn đã hoàn thành.** Đơn vừa tạo, đơn chờ duyệt hoặc chờ xử lý chưa được cộng vào doanh thu (Trang chủ, Thống kê, Trợ lý AI) cho đến khi nhân viên tạo đơn, quản lý hoặc Admin bấm **Hoàn thành**; số đơn vẫn đếm mọi đơn đã tạo và chưa bị hủy.
 
 **Mã PIN duyệt của quản lý**
 
@@ -168,7 +169,7 @@ flowchart LR
 | Order Service | Đơn hàng, duyệt đơn ngoại lệ, báo cáo chốt ca, KPI và số liệu tổng hợp đơn hàng | 3003 |
 | Customer Service | Khách hàng và phân loại khách | 3004 |
 | Store Service | Thông tin chi nhánh | 3005 |
-| Analytics Service | Chỉ số doanh thu và chuỗi thời gian | 3006 |
+| Analytics Service | Chỉ số doanh thu (chỉ tính đơn đã hoàn thành) và chuỗi thời gian | 3006 |
 | AI Service | Pipeline trợ lý AI điều phối Rule–LLM | 3007 |
 | Qwen adapter (tùy chọn) | Suy luận LoRA bằng Python | 8012 |
 
