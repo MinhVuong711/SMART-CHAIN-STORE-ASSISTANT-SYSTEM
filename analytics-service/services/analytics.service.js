@@ -16,27 +16,30 @@ function formatReportDate(dateValue) {
 }
 
 // Doanh thu chỉ tính đơn đã hoàn thành; số đơn vẫn đếm mọi đơn đã tạo.
-function completedRevenue(orders) {
-  return orders.reduce(
-    (sum, order) => (String(order.status || "").toLowerCase() === "completed" ? sum + Number(order.total_price) : sum),
-    0,
-  );
+function isCompleted(order) {
+  return String(order.status || "").toLowerCase() === "completed";
 }
 
-function summarizeOrders(orders) {
-  return {
-    order_count: orders.length,
-    revenue: completedRevenue(orders),
-  };
+function completedRevenue(orders) {
+  return orders.reduce((sum, order) => (isCompleted(order) ? sum + Number(order.total_price) : sum), 0);
+}
+
+// Ngày ghi nhận doanh thu là ngày hoàn thành (khớp phiếu chốt ca); đơn cũ chưa có completed_at lấy ngày tạo.
+function revenueDate(order) {
+  return order.completed_at || order.created_at;
 }
 
 function calculateRevenueComparison(orders, currentFrom, currentTo, previousFrom, previousTo) {
-  const inRange = (order, from, to) => {
-    const date = formatReportDate(order.created_at);
+  const inRange = (value, from, to) => {
+    const date = formatReportDate(value);
     return (!from || date >= from) && (!to || date <= to);
   };
-  const current = summarizeOrders(orders.filter((o) => inRange(o, currentFrom, currentTo)));
-  const previous = summarizeOrders(orders.filter((o) => inRange(o, previousFrom, previousTo)));
+  const summarize = (from, to) => ({
+    order_count: orders.filter((o) => inRange(o.created_at, from, to)).length,
+    revenue: completedRevenue(orders.filter((o) => isCompleted(o) && inRange(revenueDate(o), from, to))),
+  });
+  const current = summarize(currentFrom, currentTo);
+  const previous = summarize(previousFrom, previousTo);
   return {
     current: { ...current, from: currentFrom || null, to: currentTo || null },
     previous: { ...previous, from: previousFrom || null, to: previousTo || null },

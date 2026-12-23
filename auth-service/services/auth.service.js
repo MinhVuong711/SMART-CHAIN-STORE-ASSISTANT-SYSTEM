@@ -234,6 +234,12 @@ exports.getEmployees = async (viewer, storeId) => {
 };
 
 exports.getEmployeeProfile = async (employeeId, viewer) => {
+  // Nhân viên chỉ xem được hồ sơ của chính mình, không xem thông tin cá nhân của đồng nghiệp.
+  if (viewer.role === "staff" && Number(viewer.id) !== Number(employeeId)) {
+    const error = new Error("Forbidden");
+    error.statusCode = 403;
+    throw error;
+  }
   const allowedRoles = viewer.role === "staff" ? "('staff')" : "('staff', 'manager')";
   const [rows] = await db.query(
     `SELECT id, username, role, store_id, employee_code, full_name,

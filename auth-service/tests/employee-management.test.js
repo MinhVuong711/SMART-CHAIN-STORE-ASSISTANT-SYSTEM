@@ -360,9 +360,9 @@ async function run() {
     const ownProfile = await request(baseUrl, "GET", "/auth/employees/21", staffOne);
     assert.strictEqual(ownProfile.status, 200);
     assert.strictEqual(ownProfile.body.employee.national_id, "012345678901");
+    // Nhân viên không xem được hồ sơ của đồng nghiệp, kể cả cùng cửa hàng.
     const colleagueProfile = await request(baseUrl, "GET", "/auth/employees/21", staffTwo);
-    assert.strictEqual(colleagueProfile.status, 200);
-    assert.strictEqual(colleagueProfile.body.employee.national_id, "************");
+    assert.strictEqual(colleagueProfile.status, 403);
     const differentBranchProfile = await request(baseUrl, "GET", "/auth/employees/21", {
       id: 31,
       role: "staff",
@@ -382,7 +382,7 @@ async function run() {
     const otherManagerProfile = await request(baseUrl, "GET", "/auth/employees/42", manager);
     assert.strictEqual(otherManagerProfile.status, 403);
     const staffManagerProfile = await request(baseUrl, "GET", "/auth/employees/41", staffOne);
-    assert.strictEqual(staffManagerProfile.status, 404);
+    assert.strictEqual(staffManagerProfile.status, 403);
     const managerSelfProfile = await request(baseUrl, "GET", "/auth/profile", manager);
     assert.strictEqual(managerSelfProfile.status, 200);
     assert.strictEqual(managerSelfProfile.body.profile.national_id, "012345678901");

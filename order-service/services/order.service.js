@@ -797,74 +797,99 @@ exports.getNewCustomerAggregate = async (storeId, from, to) => {
   return { new_customer_count: Number(rows[0]?.new_customer_count || 0) };
 };
 
-// Doanh thu chỉ ghi nhận khi đơn đã hoàn thành (Staff tạo đơn, Manager hoặc Admin bấm Hoàn thành).
-const COMPLETED_REVENUE = "COALESCE(SUM(CASE WHEN status = 'completed' THEN total_price ELSE 0 END), 0)";
+// Doanh thu chỉ ghi nhận khi đơn đã hoàn thành (Staff tạo đơn, Manager hoặc Admin bấm Hoàn thành)
+// và được tính vào ngày hoàn thành, khớp với phiếu báo cáo chốt ca. Đơn cũ chưa có completed_at
+// thì lấy ngày tạo. Số đơn vẫn đếm theo ngày tạo.
+const REVENUE_DATE = "COALESCE(completed_at, created_at)";
 
 exports.getProductSalesAggregate = async (store_id, from, to) => {
   const conditions = ["o.store_id = ?", "o.is_deleted = 0", "o.status = 'completed'"];
   const params = [store_id];
-  addDateRangeConditions(conditions, params, "o.created_at", from, to);
+  addDateRangeConditions(conditions, params, `COALESCE(o.completed_at, o.created_at)`, from, to);
   const [rows] = await db.query(`SELECT od.product_id, SUM(od.quantity) AS total_quantity, SUM(od.price * od.quantity) AS total_revenue FROM orders o JOIN order_details od ON od.order_id = o.id WHERE ${conditions.join(" AND ")} GROUP BY od.product_id ORDER BY total_quantity DESC`, params);
   return rows;
 };
+
+function dateKey(value) {
+  if (value instanceof Date) {
+    const pad = (number) => String(number).padStart(2, "0");
+    return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
+  }
+  return String(value).slice(0, 10);
+}
+
+// Gộp số đơn theo ngày tạo và doanh thu theo ngày hoàn thành thành một chuỗi theo ngày (mới nhất trước).
+function mergeDailyRows(countRows, revenueRows) {
+  const byDate = new Map();
+  const entry = (date) => {
+    const key = dateKey(date);
+    if (!byDate.has(key)) byDate.set(key, { date: key, order_count: 0, revenue: 0 });
+    return byDate.get(key);
+  };
+  countRows.forEach((row) => { entry(row.date).order_count = Number(row.order_count) || 0; });
+  revenueRows.forEach((row) => { entry(row.date).revenue = Number(row.revenue) || 0; });
+  return [...byDate.values()].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+}
+
+exports.mergeDailyRows = mergeDailyRows;
 
 exports.getSummaryAggregate = async (storeId, { from, to, today, yesterday } = {}) => {
   const conditions = ["store_id = ?", "is_deleted = 0"];
   const params = [storeId];
   addDateRangeConditions(conditions, params, "created_at", from, to);
   const where = `WHERE ${conditions.join(" AND ")}`;
+  const revenueConditions = ["store_id = ?", "is_deleted = 0", "status = 'completed'"];
+  const revenueParams = [storeId];
+  addDateRangeConditions(revenueConditions, revenueParams, REVENUE_DATE, from, to);
+  const revenueWhere = `WHERE ${revenueConditions.join(" AND ")}`;
   const statusConditions = ["store_id = ?", "(is_deleted = 0 OR LOWER(status) IN ('cancelled', 'canceled'))"];
   const statusParams = [storeId];
   addDateRangeConditions(statusConditions, statusParams, "created_at", from, to);
+  const dayCount = (day) => db.query(
+    "SELECT COUNT(*) AS order_count FROM orders WHERE store_id = ? AND is_deleted = 0 AND created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)",
+    [storeId, `${day} 00:00:00`, `${day} 00:00:00`],
+  );
+  const dayRevenue = (day) => db.query(
+    `SELECT COALESCE(SUM(total_price), 0) AS revenue FROM orders WHERE store_id = ? AND is_deleted = 0 AND status = 'completed' AND ${REVENUE_DATE} >= ? AND ${REVENUE_DATE} < DATE_ADD(?, INTERVAL 1 DAY)`,
+    [storeId, `${day} 00:00:00`, `${day} 00:00:00`],
+  );
+  const empty = Promise.resolve([[]]);
   const [
     [totals],
+    [revenueTotals],
     [statuses],
-    [daily],
-    [todayRows],
-    [yesterdayRows],
+    [dailyCounts],
+    [dailyRevenue],
+    [todayCountRows],
+    [todayRevenueRows],
+    [yesterdayCountRows],
+    [yesterdayRevenueRows],
   ] = await Promise.all([
-    db.query(
-      `SELECT COUNT(*) AS total_orders, ${COMPLETED_REVENUE} AS total_revenue FROM orders ${where}`,
-      params,
-    ),
+    db.query(`SELECT COUNT(*) AS total_orders FROM orders ${where}`, params),
+    db.query(`SELECT COALESCE(SUM(total_price), 0) AS total_revenue FROM orders ${revenueWhere}`, revenueParams),
     db.query(
       `SELECT COALESCE(status, 'unknown') AS status, COUNT(*) AS count FROM orders WHERE ${statusConditions.join(" AND ")} GROUP BY status`,
       statusParams,
     ),
+    db.query(`SELECT DATE(created_at) AS date, COUNT(*) AS order_count FROM orders ${where} GROUP BY DATE(created_at)`, params),
     db.query(
-      `SELECT DATE(created_at) AS date, COUNT(*) AS order_count, ${COMPLETED_REVENUE} AS revenue FROM orders ${where} GROUP BY DATE(created_at) ORDER BY date DESC`,
-      params,
+      `SELECT DATE(${REVENUE_DATE}) AS date, COALESCE(SUM(total_price), 0) AS revenue FROM orders ${revenueWhere} GROUP BY DATE(${REVENUE_DATE})`,
+      revenueParams,
     ),
-    today
-      ? db.query(
-      `SELECT COUNT(*) AS order_count, ${COMPLETED_REVENUE} AS revenue FROM orders WHERE store_id = ? AND is_deleted = 0 AND created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)`,
-      [storeId, `${today} 00:00:00`, `${today} 00:00:00`],
-      )
-      : Promise.resolve([[]]),
-    yesterday
-      ? db.query(
-      `SELECT COUNT(*) AS order_count, ${COMPLETED_REVENUE} AS revenue FROM orders WHERE store_id = ? AND is_deleted = 0 AND created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)`,
-      [storeId, `${yesterday} 00:00:00`, `${yesterday} 00:00:00`],
-      )
-      : Promise.resolve([[]]),
+    today ? dayCount(today) : empty,
+    today ? dayRevenue(today) : empty,
+    yesterday ? dayCount(yesterday) : empty,
+    yesterday ? dayRevenue(yesterday) : empty,
   ]);
-  const todayOrders = Number(todayRows[0]?.order_count) || 0;
-  const todayRevenue = Number(todayRows[0]?.revenue) || 0;
-  const yesterdayOrders = Number(yesterdayRows[0]?.order_count) || 0;
-  const yesterdayRevenue = Number(yesterdayRows[0]?.revenue) || 0;
   return {
     total_orders: Number(totals[0].total_orders),
-    total_revenue: Number(totals[0].total_revenue),
-    today_orders: todayOrders,
-    today_revenue: todayRevenue,
-    yesterday_orders: yesterdayOrders,
-    yesterday_revenue: yesterdayRevenue,
+    total_revenue: Number(revenueTotals[0]?.total_revenue) || 0,
+    today_orders: Number(todayCountRows[0]?.order_count) || 0,
+    today_revenue: Number(todayRevenueRows[0]?.revenue) || 0,
+    yesterday_orders: Number(yesterdayCountRows[0]?.order_count) || 0,
+    yesterday_revenue: Number(yesterdayRevenueRows[0]?.revenue) || 0,
     status_counts: Object.fromEntries(statuses.map((row) => [row.status, Number(row.count)])),
-    daily_revenue: daily.map((row) => ({
-      date: row.date,
-      order_count: Number(row.order_count),
-      revenue: Number(row.revenue),
-    })),
+    daily_revenue: mergeDailyRows(dailyCounts, dailyRevenue),
   };
 };
 
