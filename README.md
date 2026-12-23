@@ -4,10 +4,10 @@
 
 ## Nhóm thực hiện
 
-| Họ và tên | Mã sinh viên |
-|---|---|
-| Phan Minh Vương | B22DCVT598 |
-| Trịnh Ngọc Lâm | B22DCVT304 |
+| Họ và tên | Mã sinh viên | Lớp | Đóng góp tổng |
+|---|---|---|---|
+| Phan Minh Vương | B22DCVT598 | E22CNPM04 | 60% |
+| Trịnh Ngọc Lâm | B22DCVT304 | E22CMPM04 | 40% |
 
 ### Phân công nhiệm vụ
 
