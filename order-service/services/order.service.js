@@ -35,6 +35,21 @@ function requiresManagerApproval(user, total) {
 }
 exports.requiresManagerApproval = requiresManagerApproval;
 
+// Sản phẩm ngừng bán (is_active = 0) không được bán thêm.
+// Khi sửa đơn, sản phẩm đã có sẵn trong đơn được giữ hoặc giảm số lượng,
+// nhưng không được thêm mới hay tăng số lượng.
+function isInactiveProduct(product) {
+  return product?.is_active !== undefined && product?.is_active !== null && Number(product.is_active) === 0;
+}
+
+function assertSellable(product, quantity, allowedQuantity = 0) {
+  if (isInactiveProduct(product) && Number(quantity) > Number(allowedQuantity)) {
+    const name = product.name ? `"${product.name}"` : `#${product.id}`;
+    throw orderError(`Sản phẩm ${name} đã ngừng bán, không thể thêm vào đơn hàng.`, 409);
+  }
+}
+exports.isInactiveProduct = isInactiveProduct;
+
 // CREATE
 exports.create = async (user, data, token) => {
   const { items, customer_id } = data;
@@ -114,6 +129,7 @@ exports.create = async (user, data, token) => {
   // CALCULATE TOTAL
   for (let i = 0; i < items.length; i++) {
     const product = productResponses[i].data;
+    assertSellable(product, items[i].quantity);
     const price = product.price;
 
     total += price * items[i].quantity;
@@ -462,7 +478,7 @@ exports.completeOrder = async (orderId, user) => {
   }
 };
 
-async function validateOrderContents(user, storeId, customerId, items, token) {
+async function validateOrderContents(user, storeId, customerId, items, token, existingQuantities = new Map()) {
   if (!Array.isArray(items) || items.length === 0) {
     throw orderError("Order must contain at least one product", 400);
   }
@@ -500,9 +516,13 @@ async function validateOrderContents(user, storeId, customerId, items, token) {
       throw orderError("Invalid product price", 502);
     }
     entry.quantity += item.quantity;
+    entry.product = response.data;
     consolidated.set(item.product_id, entry);
   });
-  const productList = [...consolidated.values()];
+  for (const entry of consolidated.values()) {
+    assertSellable(entry.product, entry.quantity, existingQuantities.get(entry.product_id) || 0);
+  }
+  const productList = [...consolidated.values()].map(({ product, ...item }) => item);
   return {
     productList,
     total: productList.reduce((sum, item) => sum + item.price * item.quantity, 0),
@@ -544,18 +564,20 @@ exports.updateOrder = async (orderId, user, data, token) => {
       throw orderError("Only pending orders can be edited", 409);
     }
     storeId = Number(order.store_id);
+    const [oldRows] = await connection.query(
+      "SELECT product_id, SUM(quantity) AS quantity FROM order_details WHERE order_id = ? GROUP BY product_id",
+      [orderId],
+    );
+    const oldQuantities = new Map(oldRows.map((row) => [Number(row.product_id), Number(row.quantity)]));
+    // Sản phẩm đã có trong đơn được phép giữ hoặc giảm dù nay đã ngừng bán.
     const { productList, total } = await validateOrderContents(
       user,
       storeId,
       customerId,
       data.items,
       token,
+      oldQuantities,
     );
-    const [oldRows] = await connection.query(
-      "SELECT product_id, SUM(quantity) AS quantity FROM order_details WHERE order_id = ? GROUP BY product_id",
-      [orderId],
-    );
-    const oldQuantities = new Map(oldRows.map((row) => [Number(row.product_id), Number(row.quantity)]));
     const newQuantities = new Map(productList.map((item) => [item.product_id, item.quantity]));
     const productIds = new Set([...oldQuantities.keys(), ...newQuantities.keys()]);
     for (const productId of productIds) {

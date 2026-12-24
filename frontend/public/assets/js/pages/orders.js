@@ -542,10 +542,15 @@ async function cancelOrderFromList(orderId, button) {
   }
 }
 
+// Sản phẩm ngừng bán không hiện khi chọn hàng; chỉ giữ lại nếu đã có sẵn trong đơn đang sửa.
+function isSellableProduct(product) {
+  return product?.is_active === undefined || product?.is_active === null || Number(product.is_active) !== 0;
+}
+
 function addOrderItemRow(container, productId = "", quantity = 1) {
   const row = document.createElement("div");
   row.className = "row g-2 align-items-end mb-2 order-item-row";
-  row.innerHTML = `<div class="col-md-7"><label class="form-label">Sản phẩm</label><select class="form-select order-product" required><option value="">Chọn sản phẩm</option>${products.map((product) => `<option value="${product.id}" ${String(product.id) === String(productId) ? "selected" : ""}>${escapeHtml(product.name)} · ${money(product.price)}</option>`).join("")}</select></div><div class="col-md-3"><label class="form-label">Số lượng</label><input class="form-control order-quantity" type="number" min="1" step="1" value="${Number.isInteger(Number(quantity)) && Number(quantity) > 0 ? Number(quantity) : 1}" required></div><div class="col-md-2"><button type="button" class="btn btn-outline-danger w-100 remove-order-item" aria-label="Xóa sản phẩm">Xóa</button></div>`;
+  row.innerHTML = `<div class="col-md-7"><label class="form-label">Sản phẩm</label><select class="form-select order-product" required><option value="">Chọn sản phẩm</option>${products.filter((product) => isSellableProduct(product) || String(product.id) === String(productId)).map((product) => `<option value="${product.id}" ${String(product.id) === String(productId) ? "selected" : ""}>${escapeHtml(product.name)}${isSellableProduct(product) ? "" : " (ngừng bán)"} · ${money(product.price)}</option>`).join("")}</select></div><div class="col-md-3"><label class="form-label">Số lượng</label><input class="form-control order-quantity" type="number" min="1" step="1" value="${Number.isInteger(Number(quantity)) && Number(quantity) > 0 ? Number(quantity) : 1}" required></div><div class="col-md-2"><button type="button" class="btn btn-outline-danger w-100 remove-order-item" aria-label="Xóa sản phẩm">Xóa</button></div>`;
   container.append(row);
   row.querySelector(".order-product").addEventListener("change", () => {
     updateOrderEstimate();
@@ -568,7 +573,7 @@ function renderOrderProductPicker() {
   const picker = document.querySelector("#order-product-picker");
   if (!picker) return;
   const filter = document.querySelector("#order-product-filter").value.trim().toLocaleLowerCase();
-  const matchingProducts = products.filter((product) => (
+  const matchingProducts = products.filter((product) => isSellableProduct(product) && (
     !filter || `${product.name} ${product.id}`.toLocaleLowerCase().includes(filter)
   ));
   const shownProducts = matchingProducts.slice(0, 50);
